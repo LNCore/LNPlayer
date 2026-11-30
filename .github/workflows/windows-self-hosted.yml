@@ -37,7 +37,6 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
-          toolset: 14.4
 
       - name: Install Qt 6.12
         uses: jurplel/install-qt-action@v4
@@ -47,7 +46,6 @@ jobs:
           target: desktop
           arch: win64_msvc2022_64
           modules: qtsvg
-          cache: true
 
       - name: Configure
         shell: pwsh
