@@ -1,4 +1,4 @@
-# LNPlayer Main Window Layout — v1.1
+# LNPlayer Main Window Layout — v1.2
 
 This document defines the canonical composition. The SVG preview must follow these dimensions and relationships.
 
@@ -33,13 +33,15 @@ The window is a two-column content layout beneath one title bar. The playback st
 - Video column: flexible; baseline x=32, width=1044 px.
 - Inter-column gap: 16 px.
 - Playlist: 316 px in the reference artboard; design baseline 320 px, user-resizable from 280 to 420 px.
-- Playback strip: 76 px high, contained entirely inside the video column at its bottom edge.
+- Playback strip: 76 px high, contained entirely inside the video column at its bottom edge. The upper 22 px is the timeline band; the lower 54 px is the transport band.
 - Main window minimum design width: 960 px. Below the comfortable two-column width, playlist may collapse to a toggleable panel.
 
 ## Playback strip geometry
 
 - One control strip only. Do not create a second timeline elsewhere in the window.
-- Timeline sits at the top of the 76 px strip.
+- Timeline sits at the top of the 76 px strip; elapsed time, track and total time share one baseline.
+- The lower 54 px contains the centered transport cluster and right-aligned utility controls.
+- The strip uses a dark translucent surface scoped to the video canvas for legibility; this does not change the global light Soft Modern palette.
 - Transport row sits below the timeline.
 - Time labels align with the timeline.
 - Previous / Play-Pause / Next cluster is centered on the video column.
