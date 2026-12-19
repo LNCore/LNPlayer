@@ -35,7 +35,7 @@ A change to one component must not silently change unrelated parts of the visual
 | `layouts/main-window-layout.md` | Main-window proportions and composition rules |
 | `lnplayer-ui-sketch-v2.svg` | Historical exploratory sketch; not the source of truth |
 
-## Canonical geometry (v1.1)
+## Canonical geometry (v1.2)
 
 - Title bar: 48 px.
 - Playlist: 320 px baseline (280–420 px adjustable); row height: 64 px.
@@ -44,7 +44,7 @@ A change to one component must not silently change unrelated parts of the visual
 - Volume slider: 88 px.
 - Main-window preview contains one timeline and one playback strip; the playlist item count matches the visible rows.
 
-`components/component-spec.md` is the component geometry source of truth. `layouts/main-window-layout.md` is the composition source of truth. The SVG previews must follow both.
+`components/component-spec.md` is the component geometry and state source of truth. The component sheet documents all seven playlist row states and the dedicated dark video-control surface. Main-window and component previews reference the shared SVG icon symbols. `layouts/main-window-layout.md` is the composition source of truth. The SVG previews must follow both.
 
 ## Design constraints
 
