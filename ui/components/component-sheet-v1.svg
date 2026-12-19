@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="980" viewBox="0 0 1440 980">
+<defs>
+ <style>
+  text{font-family:'Segoe UI Variable','Segoe UI','Microsoft YaHei UI',sans-serif}
+  .h{font-size:25px;font-weight:650;fill:#252B3A}
+  .section{font-size:15px;font-weight:650;fill:#252B3A}
+  .label{font-size:12px;font-weight:600;fill:#737C8F;letter-spacing:.4px}
+  .body{font-size:13px;fill:#252B3A}
+  .meta{font-size:11px;fill:#737C8F}
+  .icon{fill:none;stroke:#596477;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ </style>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1440" height="980" fill="#F3F5FA"/>
+<rect x="28" y="28" width="1384" height="924" rx="18" fill="#fff" stroke="#E7EAF1"/>
+<text x="64" y="88" class="h">LNPlayer · Component Library</text>
+<text x="64" y="116" class="meta">Soft Modern / Foundation v1 · reusable primitives, not a finished application screen</text>
+<path d="M64 142H1376" stroke="#E7EAF1"/>
+<!-- buttons -->
+<text x="64" y="184" class="section">01 / Buttons</text>
+<text x="64" y="211" class="label">QUIET ICON</text>
+<g transform="translate(64 230)">
+ <rect width="40" height="40" rx="9" fill="#fff" stroke="#E7EAF1"/><path class="icon" d="M14 20h12M20 14v12"/>
+ <rect x="56" width="40" height="40" rx="9" fill="#EEF1F8"/><path class="icon" d="M70 20h12M76 14v12"/>
+ <rect x="112" width="40" height="40" rx="9" fill="#EDF0FF"/><path d="M126 20h12M132 14v12" stroke="#7189D8" stroke-width="1.8" stroke-linecap="round"/>
+ <rect x="168" width="40" height="40" rx="9" fill="#7189D8"/><path d="M182 20h12M188 14v12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<text x="64" y="298" class="meta">Default · Hover · Pressed · Primary</text>
+<text x="320" y="211" class="label">TEXT ACTION</text>
+<g transform="translate(320 230)">
+ <rect width="112" height="40" rx="8" fill="#7189D8"/><text x="56" y="25" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">Open file</text>
+ <rect x="124" width="112" height="40" rx="8" fill="#F8F9FC" stroke="#E7EAF1"/><text x="180" y="25" text-anchor="middle" font-size="13" font-weight="600" fill="#252B3A">Cancel</text>
+</g>
+<text x="320" y="298" class="meta">Primary action · Secondary action</text>
+<text x="620" y="211" class="label">WINDOW CONTROLS</text>
+<g transform="translate(620 230)">
+ <rect width="44" height="36" rx="7" fill="#F8F9FC"/><path class="icon" d="M14 18h16"/>
+ <rect x="52" width="44" height="36" rx="7" fill="#F8F9FC"/><rect x="67" y="11" width="14" height="14" rx="1.5" class="icon"/>
+ <rect x="104" width="44" height="36" rx="7" fill="#FBEDEF"/><path d="m119 11 14 14m0-14-14 14" stroke="#D96C78" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<text x="620" y="298" class="meta">Minimize · Maximize · Close hover</text>
+<path d="M64 326H1376" stroke="#E7EAF1"/>
+<!-- seek / volume -->
+<text x="64" y="370" class="section">02 / Playback controls</text>
+<text x="64" y="402" class="label">SEEK BAR</text>
+<g transform="translate(64 425)">
+ <rect width="560" height="4" rx="2" fill="#E7EAF1"/>
+ <rect width="218" height="4" rx="2" fill="#7189D8"/>
+ <circle cx="218" cy="2" r="7" fill="#fff" stroke="#7189D8" stroke-width="2"/>
+ <text x="0" y="34" class="meta">00:12:34</text><text x="560" y="34" text-anchor="end" class="meta">00:24:17</text>
+</g>
+<text x="720" y="402" class="label">VOLUME</text>
+<g transform="translate(720 416)">
+ <path class="icon" d="M0 15v10h8l10 7V3L8 10H0zM23 11q8 9 0 18"/>
+ <rect x="48" y="17" width="250" height="4" rx="2" fill="#E7EAF1"/>
+ <rect x="48" y="17" width="174" height="4" rx="2" fill="#7189D8"/>
+ <circle cx="222" cy="19" r="7" fill="#fff" stroke="#7189D8" stroke-width="2"/>
+ <text x="314" y="24" class="body">70%</text>
+</g>
+<text x="64" y="510" class="label">TRANSPORT CLUSTER</text>
+<g transform="translate(64 530)">
+ <rect width="44" height="44" rx="11" fill="#F8F9FC"/><path class="icon" d="M14 11v22M30 13 16 22l14 9z"/>
+ <rect x="56" width="52" height="52" rx="15" fill="#7189D8"/><path d="M74 14v24m12-24v24" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+ <rect x="120" width="44" height="44" rx="11" fill="#F8F9FC"/><path class="icon" d="M30 11v22M14 13l14 9-14 9z" transform="translate(120 0)"/>
+ <rect x="176" width="44" height="44" rx="11" fill="#F8F9FC"/><path class="icon" d="M190 14h14v14h-14zM194 10h14v14"/>
+</g>
+<text x="64" y="600" class="meta">Previous · Play/Pause primary · Next · Picture-in-picture</text>
+<path d="M64 632H1376" stroke="#E7EAF1"/>
+<!-- playlist -->
+<text x="64" y="676" class="section">03 / Playlist row</text>
+<rect x="64" y="700" width="610" height="76" rx="12" fill="#F8F9FC" stroke="#E7EAF1"/>
+<rect x="76" y="712" width="76" height="52" rx="7" fill="#D9E2F4"/>
+<path d="M76 748l25-20 17 12 34-23v47H76z" fill="#A5B8DA"/>
+<circle cx="124" cy="728" r="8" fill="#F5D7B2"/>
+<text x="168" y="731" class="body" font-weight="600">A quiet afternoon.mp4</text>
+<text x="168" y="752" class="meta">00:24:17 · 4K · HEVC</text>
+<path class="icon" d="M624 720v24m-8-12h16"/>
+<rect x="64" y="790" width="610" height="76" rx="12" fill="#E8EEFF"/>
+<rect x="64" y="804" width="3" height="48" rx="1.5" fill="#7189D8"/>
+<rect x="76" y="802" width="76" height="52" rx="7" fill="#D9E2F4"/>
+<path d="M76 838l25-20 17 12 34-23v47H76z" fill="#A5B8DA"/>
+<circle cx="124" cy="818" r="8" fill="#F5D7B2"/>
+<text x="168" y="821" class="body" font-weight="600">Selected video.mkv</text>
+<text x="168" y="842" class="meta">00:18:42 · Playing</text>
+<circle cx="624" cy="828" r="3" fill="#7189D8"/>
+<text x="64" y="892" class="meta">Default row · Selected row · Hover state uses surface-hover, not selected tint</text>
+<!-- panel -->
+<text x="760" y="676" class="section">04 / Panel and surface</text>
+<rect x="760" y="700" width="560" height="166" rx="14" fill="#F8F9FC" stroke="#E7EAF1"/>
+<text x="784" y="735" class="body" font-weight="600">Playlist</text>
+<text x="784" y="758" class="meta">8 items · right-side utility panel</text>
+<rect x="784" y="780" width="512" height="1" fill="#E7EAF1"/>
+<rect x="784" y="800" width="512" height="42" rx="8" fill="#fff" stroke="#E7EAF1"/>
+<circle cx="804" cy="821" r="6" fill="none" stroke="#A0A7B5" stroke-width="1.5"/><path d="m809 826 5 5" stroke="#A0A7B5" stroke-width="1.5" stroke-linecap="round"/>
+<text x="824" y="826" class="meta">Search playlist</text>
+<text x="760" y="914" class="meta">Surface: white · Secondary: soft neutral · Divider: subtle</text>
+</svg>
