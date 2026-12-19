@@ -1,6 +1,6 @@
-# LNPlayer Component Library — v1.1
+# LNPlayer Component Library — v1.2
 
-All components use the tokens in [../design-system/tokens.md](../design-system/tokens.md) and icons from [../icons/lnplayer-icons.svg](../icons/lnplayer-icons.svg). This document is the single source of truth for component geometry.
+All components use [../design-system/tokens.md](../design-system/tokens.md). Icon artwork comes from the shared symbol library [../icons/lnplayer-icons.svg](../icons/lnplayer-icons.svg). Composed previews must reference these symbols rather than redraw equivalent icons.
 
 ## Button
 
@@ -10,7 +10,7 @@ All components use the tokens in [../design-system/tokens.md](../design-system/t
 - Quiet button has no visible container at rest.
 - Hover uses `surface-hover`; pressed uses `accent-soft`.
 - Only the primary Play/Pause action may use a filled accent container.
-- Do not scale icons or hit areas independently in composed screens.
+- Keep the hit area independent from the visible icon dimensions.
 
 ## Seek bar
 
@@ -25,7 +25,7 @@ All components use the tokens in [../design-system/tokens.md](../design-system/t
 - Icon hit area: 32 × 32 px.
 - Horizontal slider track width: 88 px; track height: 4 px.
 - Scrubber: 10 px circle.
-- Muted state uses the mute icon; do not communicate mute through color alone.
+- Muted state uses the shared `mute` symbol; do not communicate mute through color alone.
 - The 88 px width is fixed for the baseline composition. Responsive layouts may hide the percentage label, not stretch the slider arbitrarily.
 
 ## Playlist row
@@ -34,12 +34,15 @@ All components use the tokens in [../design-system/tokens.md](../design-system/t
 - Thumbnail: 72 × 44 px, radius 6 px; vertically centered.
 - Filename: 13 px medium, one line, ellipsis on overflow.
 - Duration/metadata: 11 px secondary, one line, ellipsis if needed.
-- Text column has a flexible width with a reserved trailing-action area; text must never overlap duration or actions.
-- Selected row: `surface-selected` with a 3 px accent marker.
-- Hover: `surface-hover`; hover and selected are mutually exclusive visual states.
-- Playing-but-not-selected uses a small accent playback indicator, not the selected background.
-- Missing thumbnail uses a neutral surface and media glyph.
-- Unavailable media uses muted text and a distinct unavailable indicator.
+- Text column is flexible and reserves a trailing-action area; text must never overlap duration or actions.
+- Default: `surface-soft` or transparent panel surface.
+- Hover: `surface-hover`; selected and hover are mutually exclusive visual states.
+- Selected: `surface-selected` with a 3 px accent marker.
+- Playing-but-not-selected: small accent playback indicator, without selected background.
+- Missing thumbnail: neutral thumbnail surface and media glyph; filename remains normal.
+- Unavailable media: muted filename and distinct unavailable indicator.
+- Long filename: single line with end ellipsis; never wrap or push metadata outside the row.
+- Every row state retains the same 64 px height and 72 × 44 px thumbnail geometry.
 
 ## Playlist panel
 
@@ -70,9 +73,17 @@ All components use the tokens in [../design-system/tokens.md](../design-system/t
 
 - Belongs exclusively to the video column; never spans underneath the playlist.
 - Baseline height: 76 px, including timeline and transport row.
-- Timeline occupies the upper 22 px; transport row occupies the remaining area.
-- Elapsed/total time labels align to the seek-bar baseline.
-- Transport cluster is centered relative to the video canvas, not the application window.
-- Volume, subtitles and fullscreen controls are grouped on the right of the video column.
+- Upper timeline band: 22 px. Put elapsed time, seek track and total time on one horizontal baseline.
+- Lower transport band: remaining 54 px. Put previous / play-pause / next in a centered cluster, centered on the video canvas.
+- Volume, subtitles and fullscreen controls share the lower band and align to its vertical center on the right.
+- Filename/status may appear at the left of the lower band; it must not collide with the centered transport cluster.
+- Use a dedicated dark translucent control surface over video for contrast. This is a playback-only surface treatment, not a change to the global light Soft Modern palette.
+- Timeline is the only progress track in the strip. Do not duplicate progress or time labels elsewhere in the strip.
 - The strip overlays the reserved bottom area of the video canvas or uses an equal reserved region; showing it must not resize the outer window.
 - There is exactly one timeline and one playback-control strip in the main-window composition.
+
+## Shared icon source
+
+- Use the symbol IDs in `lnplayer-icons.svg` for play, pause, previous, next, volume, mute, subtitles, fullscreen, minimize, maximize, restore, close, search and more.
+- Do not redraw an icon in a preview when a matching symbol exists.
+- Set icon color at the consuming SVG instance; do not fork symbol path geometry for light and dark surfaces.
