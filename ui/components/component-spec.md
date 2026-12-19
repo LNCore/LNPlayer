@@ -58,7 +58,7 @@ All components use [../design-system/tokens.md](../design-system/tokens.md). Ico
 
 - Three independent hit targets: 44 × 36 px.
 - Close uses the danger treatment only on hover.
-- Icons are 16–18 px and optically centered.
+- Icons are 16–18 px and optically centered. SVG previews must render the artwork at 18 × 18 px inside each 44 × 36 px hit target.
 - No pill-shaped group background around all three controls.
 
 ## Title bar
