@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1120" viewBox="0 0 1440 1120">
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1240" viewBox="0 0 1440 1240">
 <defs><style>
 text{font-family:'Segoe UI Variable','Segoe UI','Microsoft YaHei UI',sans-serif}
 .h{font-size:25px;font-weight:650;fill:#252B3A}.section{font-size:15px;font-weight:650;fill:#252B3A}
 .label{font-size:11px;font-weight:650;fill:#737C8F;letter-spacing:.5px}.body{font-size:13px;fill:#252B3A}.meta{font-size:11px;fill:#737C8F}
 .line{fill:none;stroke:#596477;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style></defs>
-<rect width="1440" height="1120" fill="#F3F5FA"/><rect x="28" y="28" width="1384" height="1064" rx="18" fill="#fff" stroke="#E7EAF1"/>
+<rect width="1440" height="1120" fill="#F3F5FA"/><rect x="28" y="28" width="1384" height="1184" rx="18" fill="#fff" stroke="#E7EAF1"/>
 <text x="64" y="88" class="h">LNPlayer · Component Library</text><text x="64" y="116" class="meta">Soft Modern / v1.2 · canonical dimensions and complete row states</text><path d="M64 142H1376" stroke="#E7EAF1"/>
 <text x="64" y="184" class="section">01 / Buttons and window controls</text>
 <text x="64" y="211" class="label">ICON BUTTON STATES · 36 × 36</text>
@@ -31,5 +31,10 @@ text{font-family:'Segoe UI Variable','Segoe UI','Microsoft YaHei UI',sans-serif}
 <text x="744" y="662" class="label">UNAVAILABLE MEDIA</text><rect x="744" y="676" width="620" height="64" rx="9" fill="#F8F9FC"/><rect x="756" y="686" width="72" height="44" rx="6" fill="#EEF1F8"/><path d="M779 698h26v20h-26zM775 694l34 28" fill="none" stroke="#A0A7B5" stroke-width="1.5"/><text x="844" y="704" font-size="13" fill="#A0A7B5">Unavailable media.mkv</text><text x="844" y="723" class="meta">Source file cannot be opened</text>
 <text x="744" y="768" class="label">LONG FILENAME · END ELLIPSIS</text><rect x="744" y="782" width="620" height="64" rx="9" fill="#F8F9FC"/><rect x="756" y="792" width="72" height="44" rx="6" fill="#D9E2F4"/><path d="M756 824l25-18 17 11 30-20v39h-72z" fill="#A5B8DA"/><text x="844" y="810" class="body" font-weight="600">A_very_long_filename_that_does_not_fit_in_the_available_row_width…</text><text x="844" y="829" class="meta">00:42:11 · 4K</text>
 <text x="744" y="874" class="label">ROW GEOMETRY INVARIANT</text><rect x="744" y="888" width="620" height="64" rx="9" fill="#F8F9FC" stroke="#E7EAF1"/><rect x="756" y="898" width="72" height="44" rx="6" fill="#D9E2F4"/><text x="844" y="916" class="body" font-weight="600">All states keep the same geometry</text><text x="844" y="935" class="meta">64 px row · 72 × 44 px thumbnail · 10 px inset</text>
-<path d="M64 984H1376" stroke="#E7EAF1"/><text x="64" y="1024" class="section">04 / Playlist panel structure</text><rect x="64" y="1040" width="1312" height="32" rx="8" fill="#F8F9FC"/><text x="84" y="1061" class="meta">48 px header · 36 px search · independent scroll viewport · resizable 280–420 px panel · fixed 64 px rows</text>
+<path d="M64 984H1376" stroke="#E7EAF1"/><text x="64" y="1024" class="section">04 / Playlist panel structure</text>
+<rect x="64" y="1040" width="1312" height="160" rx="12" fill="#F8F9FC" stroke="#E7EAF1"/>
+<text x="88" y="1072" class="body" font-weight="600">Playlist</text><text x="146" y="1072" class="meta">8 items</text>
+<g transform="translate(1300 1054)" class="line"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5M48 2v14m-5-7h10"/></g>
+<rect x="84" y="1084" width="1272" height="36" rx="8" fill="#fff" stroke="#E7EAF1"/><circle cx="102" cy="1102" r="5" fill="none" stroke="#A0A7B5" stroke-width="1.5"/><path d="m106 1106 4 4" stroke="#A0A7B5" stroke-width="1.5"/><text x="122" y="1106" class="meta">Search playlist</text>
+<rect x="84" y="1128" width="1272" height="64" rx="9" fill="#E8EEFF"/><rect x="84" y="1138" width="3" height="44" rx="1.5" fill="#7189D8"/><rect x="96" y="1138" width="72" height="44" rx="6" fill="#D9E2F4"/><text x="184" y="1156" class="body" font-weight="600">Selected playlist item</text><text x="184" y="1175" class="meta">00:24:17 · Playing · fixed 64 px row</text>
 </svg>
