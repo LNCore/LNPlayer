@@ -1,4 +1,4 @@
-# LNPlayer Design System — Soft Modern
+# LNPlayer Design System — Soft Modern Red & White
 
 Status: foundation draft v1  
 Scope: visual design only; no Qt implementation.
@@ -6,7 +6,7 @@ Scope: visual design only; no Qt implementation.
 ## Design principles
 
 - Soft modern desktop application, not a web dashboard and not a traditional dark media player.
-- Calm, warm-neutral surfaces with a restrained periwinkle-blue accent.
+- Clean white surfaces with a restrained warm-red accent. Keep red focused on selection, playback progress and primary actions.
 - Clear hierarchy through spacing, typography and surface contrast; avoid decorative glass, glow and excessive gradients.
 - One consistent icon grammar: rounded line caps, 1.8 px stroke, 24 × 24 viewBox.
 - Keep the video canvas visually dominant. The playlist is a distinct but quiet utility surface.
@@ -16,19 +16,19 @@ Scope: visual design only; no Qt implementation.
 
 | Token | Value | Usage |
 |---|---|---|
-| `canvas` | `#F3F5FA` | Outer application canvas |
+| `canvas` | `#F7F7F8` | Outer application canvas |
 | `surface` | `#FFFFFF` | Main panels |
-| `surface-soft` | `#F8F9FC` | Secondary panel and control backgrounds |
-| `surface-hover` | `#EEF1F8` | Hover states |
-| `surface-selected` | `#E8EEFF` | Selected playlist item |
-| `text-primary` | `#252B3A` | Primary text |
-| `text-secondary` | `#737C8F` | Secondary text and metadata |
-| `text-muted` | `#A0A7B5` | Disabled or tertiary text |
-| `border-subtle` | `#E7EAF1` | Quiet separators |
-| `accent` | `#7189D8` | Primary action and progress |
-| `accent-hover` | `#627ACB` | Accent hover |
-| `accent-soft` | `#EDF0FF` | Accent background |
-| `danger` | `#D96C78` | Close/destructive emphasis only |
+| `surface-soft` | `#F3F3F5` | Secondary panel and control backgrounds |
+| `surface-hover` | `#F0EFF0` | Hover states |
+| `surface-selected` | `#FCEBED` | Selected playlist item |
+| `text-primary` | `#29292D` | Primary text |
+| `text-secondary` | `#777780` | Secondary text and metadata |
+| `text-muted` | `#A2A0A4` | Disabled or tertiary text |
+| `border-subtle` | `#EAE8E9` | Quiet separators |
+| `accent` | `#D94A50` | Primary action and progress |
+| `accent-hover` | `#C83D44` | Accent hover |
+| `accent-soft` | `#FCEBED` | Accent background |
+| `danger` | `#C83D44` | Close/destructive emphasis only |
 
 ## Typography
 
