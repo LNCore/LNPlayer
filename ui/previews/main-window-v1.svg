@@ -31,6 +31,11 @@ text{font-family:'Segoe UI Variable','Segoe UI','Microsoft YaHei UI',sans-serif}
 <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#A6B8C8"/><stop offset="1" stop-color="#758CA8"/></linearGradient>
 <clipPath id="videoClip"><rect x="32" y="76" width="1044" height="742" rx="12"/></clipPath>
 <clipPath id="playlistClip"><rect x="1092" y="76" width="316" height="742" rx="12"/></clipPath>
+
+<style>
+.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.f{fill:currentColor;stroke:none}
+</style>
 </defs>
 <rect width="1440" height="900" fill="#F7F7F8"/><rect x="14" y="14" width="1412" height="872" rx="18" fill="#fff" stroke="#EAE8E9"/>
 <rect x="15" y="15" width="1410" height="48" rx="17" fill="#fff"/><path d="M15 62H1425" stroke="#EAE8E9"/>
