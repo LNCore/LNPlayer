@@ -27,7 +27,12 @@ text{font-family:'Segoe UI Variable','Segoe UI','Microsoft YaHei UI',sans-serif}
 .h{font-size:25px;font-weight:650;fill:#29292D}.section{font-size:15px;font-weight:650;fill:#29292D}
 .label{font-size:11px;font-weight:650;fill:#777780;letter-spacing:.5px}.body{font-size:13px;fill:#29292D}.meta{font-size:11px;fill:#777780}
 .line{fill:none;stroke:#55545A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-</style></defs>
+</style>
+<style>
+.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.f{fill:currentColor;stroke:none}
+</style>
+</defs>
 <rect width="1440" height="1240" fill="#F7F7F8"/><rect x="28" y="28" width="1384" height="1184" rx="18" fill="#fff" stroke="#EAE8E9"/>
 <text x="64" y="88" class="h">LNPlayer · Component Library</text><text x="64" y="116" class="meta">Soft Modern / v1.2 · canonical dimensions and complete row states</text><path d="M64 142H1376" stroke="#EAE8E9"/>
 <text x="64" y="184" class="section">01 / Buttons and window controls</text>
