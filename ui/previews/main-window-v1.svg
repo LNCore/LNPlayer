@@ -46,11 +46,11 @@ text{font-family:'Segoe UI Variable','Segoe UI','Microsoft YaHei UI',sans-serif}
 <rect x="52" y="96" width="78" height="30" rx="8" fill="#29292D" opacity=".42"/><text x="91" y="116" text-anchor="middle" font-size="11" font-weight="650" fill="#fff">4K · HDR</text>
 <rect x="32" y="742" width="1044" height="76" fill="#202A3A" opacity=".78"/>
 <text x="56" y="766" font-size="10.5" fill="#E6EAF2">00:12:34</text>
-<rect x="140" y="759" width="816" height="4" rx="2" fill="#fff" opacity=".32"/><rect x="140" y="759" width="336" height="4" rx="2" fill="#F08B91"/><circle cx="476" cy="761" r="5" fill="#fff" stroke="#D94A50" stroke-width="1.5"/>
+<rect x="140" y="759" width="816" height="4" rx="2" fill="#fff" opacity=".32"/><rect x="140" y="759" width="336" height="4" rx="2" fill="#D94A50"/><circle cx="476" cy="761" r="5" fill="#fff" stroke="#D94A50" stroke-width="1.5"/>
 <text x="1052" y="766" text-anchor="end" font-size="10.5" fill="#E6EAF2">00:24:17</text>
 <text x="56" y="799" font-size="12" font-weight="600" fill="#fff">A quiet afternoon</text>
 <g transform="translate(486 780)" color="#fff"><svg x="0" y="0" width="24" height="24" viewBox="0 0 24 24"><use href="#previous"/></svg><circle cx="68" cy="12" r="19" fill="#D94A50"/><svg x="56" y="0" width="24" height="24" viewBox="0 0 24 24"><use href="#pause"/></svg><svg x="112" y="0" width="24" height="24" viewBox="0 0 24 24"><use href="#next"/></svg></g>
-<g transform="translate(790 783)" color="#fff"><svg x="0" y="0" width="24" height="24" viewBox="0 0 24 24"><use href="#volume"/></svg><rect x="42" y="8" width="88" height="4" rx="2" fill="#fff" opacity=".35"/><rect x="42" y="8" width="62" height="4" rx="2" fill="#F08B91"/><circle cx="104" cy="10" r="5" fill="#fff" stroke="#D94A50" stroke-width="1.5"/><text x="140" y="14" font-size="10.5" fill="#fff">70%</text><svg x="184" y="0" width="24" height="24" viewBox="0 0 24 24"><use href="#subtitles"/></svg><svg x="238" y="0" width="24" height="24" viewBox="0 0 24 24"><use href="#fullscreen"/></svg></g>
+<g transform="translate(790 783)" color="#fff"><svg x="0" y="0" width="24" height="24" viewBox="0 0 24 24"><use href="#volume"/></svg><rect x="42" y="8" width="88" height="4" rx="2" fill="#fff" opacity=".35"/><rect x="42" y="8" width="62" height="4" rx="2" fill="#D94A50"/><circle cx="104" cy="10" r="5" fill="#fff" stroke="#D94A50" stroke-width="1.5"/><text x="140" y="14" font-size="10.5" fill="#fff">70%</text><svg x="184" y="0" width="24" height="24" viewBox="0 0 24 24"><use href="#subtitles"/></svg><svg x="238" y="0" width="24" height="24" viewBox="0 0 24 24"><use href="#fullscreen"/></svg></g>
 </g>
 
 <rect x="1092" y="76" width="316" height="742" rx="12" fill="#F3F3F5" stroke="#EAE8E9"/>
