@@ -44,7 +44,7 @@ Scope: visual design only; no Qt implementation.
 
 | Token | Value |
 |---|---:|
-| Window corner radius | 14 px |
+| Window corner radius | 18 px |
 | Main panel radius | 12 px |
 | Control radius | 8 px |
 | Small control radius | 6 px |
