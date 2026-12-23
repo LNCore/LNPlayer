@@ -3,11 +3,13 @@
 #ifdef _WIN32
 
 #include <algorithm>
+#include <chrono>
 #include <cstring>
 #include <deque>
 #include <iterator>
 #include <mutex>
 #include <utility>
+#include <vector>
 
 #include <d3d11.h>
 #include <d3d11_1.h>
@@ -490,7 +492,7 @@ public:
 
         reap_completed_hardware_frames();
         if (pending_hardware_frames_.size() >= 4)
-            return true;
+            return false;
 
         RECT client{};
         if (!GetClientRect(window_, &client))
@@ -973,20 +975,52 @@ private:
 
     void release_resources()
     {
-        if (context_ && !pending_hardware_frames_.empty())
+        if (!pending_hardware_frames_.empty())
         {
-            context_->Flush();
-            for (auto& frame : pending_hardware_frames_)
+            bool device_removed = device_ && FAILED(device_->GetDeviceRemovedReason());
+            if (context_ && !device_removed)
             {
-                HRESULT result = S_FALSE;
-                while (result == S_FALSE)
+                context_->Flush();
+                const auto deadline = std::chrono::steady_clock::now() +
+                    std::chrono::seconds(5);
+                while (!pending_hardware_frames_.empty())
                 {
-                    result = context_->GetData(frame.completion.Get(), nullptr, 0, 0);
-                    if (result == S_FALSE)
-                        Sleep(1);
+                    const HRESULT result = context_->GetData(
+                        pending_hardware_frames_.front().completion.Get(), nullptr, 0, 0);
+                    if (SUCCEEDED(result) && result != S_FALSE)
+                    {
+                        pending_hardware_frames_.pop_front();
+                        continue;
+                    }
+                    if (FAILED(result))
+                    {
+                        device_removed = device_ && FAILED(device_->GetDeviceRemovedReason());
+                        break;
+                    }
+                    if (std::chrono::steady_clock::now() >= deadline)
+                        break;
+                    Sleep(1);
                 }
             }
-            pending_hardware_frames_.clear();
+
+            if (device_removed)
+            {
+                pending_hardware_frames_.clear();
+            }
+            else if (!pending_hardware_frames_.empty())
+            {
+                // A timeout or failed query does not prove that the GPU has
+                // stopped reading these decoder surfaces. Keep their owners
+                // alive until process teardown rather than risk a use-after-free.
+                static auto* quarantine_mutex = new std::mutex;
+                static auto* quarantined_owners = new std::vector<std::shared_ptr<void>>;
+                std::lock_guard<std::mutex> quarantine_lock(*quarantine_mutex);
+                for (auto& frame : pending_hardware_frames_)
+                    quarantined_owners->push_back(std::move(frame.owner));
+                pending_hardware_frames_.clear();
+                OutputDebugStringA(
+                    "[LNPlayer] D3D11 GPU completion timed out; retained decoder frames.\n");
+            }
         }
         if (context_)
             context_->ClearState();
