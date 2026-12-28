@@ -1,9 +1,19 @@
 #include "video_device.h"
 
 #include <d3d11.h>
+
+extern "C"
+{
 #include <libavutil/error.h>
+#include <libavutil/frame.h>
+#include <libavutil/hwcontext.h>
 #include <libavutil/hwcontext_d3d11va.h>
+#include <libavutil/pixfmt.h>
 #include <libswscale/swscale.h>
+}
+
+#include <cstddef>
+#include <cstdint>
 
 #include <memory>
 #include <string>
@@ -43,6 +53,11 @@ public:
         d3d_context->device = device_;
         d3d_context->device->AddRef();
         d3d_context->device->GetImmediateContext(&d3d_context->device_context);
+        if (!d3d_context->device_context)
+        {
+            av_buffer_unref(&reference);
+            return nullptr;
+        }
 
         if (av_hwdevice_ctx_init(reference) < 0)
         {
