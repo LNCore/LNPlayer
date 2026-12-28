@@ -10,7 +10,7 @@ QString mainWindow()
         "QWidget { color: #202228; font-family: \"Segoe UI\"; font-size: 9pt; }"
         "QLabel { background: transparent; }"
         "QWidget#windowTitleBar { background: #FFFFFF; border-bottom: 1px solid #E2E5E9; }"
-        "QWidget#windowTitleBar QPushButton { background: transparent; border: 0; border-radius: 0; padding: 0; min-width: 46px; max-width: 46px; min-height: 36px; max-height: 36px; }"
+        "QWidget#windowTitleBar QPushButton { background: transparent; border: 0; border-radius: 0; padding: 0; min-width: 46px; max-width: 46px; min-height: 44px; max-height: 44px; }"
         "QWidget#windowTitleBar QPushButton:hover { background: #F0F2F4; }"
         "QWidget#windowTitleBar QPushButton#closeWindowButton:hover { background: #FCEBED; }"
         "QMenuBar { background: #FFFFFF; color: #202228; border-bottom: 1px solid #E2E5E9; spacing: 2px; }"
