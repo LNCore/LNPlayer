@@ -4,6 +4,16 @@ $ErrorActionPreference = "Stop"
 $stateDir = "C:\runner-state"
 New-Item -ItemType Directory -Force $stateDir | Out-Null
 
+$vsDevCmd = "C:\BuildTools\Common7\Tools\VsDevCmd.bat"
+if (-not (Test-Path $vsDevCmd)) { throw "Visual Studio Build Tools environment script is missing: $vsDevCmd" }
+$devCommand = '"' + $vsDevCmd + '" -arch=x64 -host_arch=x64 && set'
+$environmentLines = & cmd.exe /d /c $devCommand
+if ($LASTEXITCODE -ne 0) { throw "VsDevCmd failed with exit code $LASTEXITCODE." }
+foreach ($line in $environmentLines) {
+    if ($line -match "^([^=]+)=(.*)$") { Set-Item -Path "Env:$($matches[1])" -Value $matches[2] }
+}
+if (-not [string]::IsNullOrWhiteSpace($env:QT_ROOT)) { $env:PATH = "$env:QT_ROOT\bin;$env:PATH" }
+
 $provider = $env:RUNNER_PROVIDER
 if ([string]::IsNullOrWhiteSpace($provider)) { $provider = "github" }
 $provider = $provider.ToLowerInvariant()
