@@ -22,7 +22,7 @@ switch ($provider) {
     "github" {
         $runnerDir = $stateDir
         if (-not (Test-Path (Join-Path $runnerDir "config.cmd"))) {
-            Copy-Item -Path "C:\runner\github\*" -Destination $runnerDir -Recurse -Force
+            Get-ChildItem -LiteralPath "C:\runner\github" -Force | Copy-Item -Destination $runnerDir -Recurse -Force
         }
         if (-not (Test-Path (Join-Path $runnerDir "config.cmd"))) { throw "GitHub Actions runner files are missing from the image." }
 
