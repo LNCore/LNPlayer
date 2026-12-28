@@ -29,6 +29,7 @@ ARG NSIS_VERSION
 ARG NSIS_INSTALL_PATH
 ARG NSIS_INSTALLER_URL
 ARG FFMPEG_VERSION
+ARG FFMPEG_LICENSE
 ARG FFMPEG_ARCHIVE_URL
 ARG FFMPEG_SHA256
 ARG FFMPEG_INSTALL_PATH
@@ -36,6 +37,9 @@ ARG FFMPEG_INSTALL_PATH
 ENV QT_ROOT=C:/Qt/${QT_VERSION}/msvc2022_64
 ENV CMAKE_PREFIX_PATH=C:/Qt/${QT_VERSION}/msvc2022_64
 ENV LNPLAYER_FFMPEG_ROOT=${FFMPEG_INSTALL_PATH}
+ENV LNPLAYER_FFMPEG_VERSION=${FFMPEG_VERSION}
+ENV LNPLAYER_FFMPEG_LICENSE=${FFMPEG_LICENSE}
+ENV LNPLAYER_FFMPEG_SHA256=${FFMPEG_SHA256}
 ENV VSCMD_SKIP_SENDTELEMETRY=1
 
 RUN New-Item -ItemType Directory -Force $env:VS_INSTALL_PATH, C:/TEMP, C:/Tools | Out-Null; Invoke-WebRequest -Uri $env:VS_INSTALLER_URL -OutFile C:/TEMP/vs_BuildTools.exe; $installerArgs = @('--quiet', '--wait', '--norestart', '--nocache', '--installPath', $env:VS_INSTALL_PATH); $env:VS_COMPONENTS.Split(',') | ForEach-Object { $installerArgs += @('--add', $_) }; $installer = Start-Process C:/TEMP/vs_BuildTools.exe -ArgumentList $installerArgs -Wait -PassThru; if ($installer.ExitCode -notin @(0, 3010)) { throw "Visual Studio Build Tools installation failed: $($installer.ExitCode)" }; Remove-Item C:/TEMP/vs_BuildTools.exe -Force
