@@ -14,7 +14,15 @@ foreach ($line in $environmentLines) {
 }
 
 $env:QT_ROOT = "C:\Qt\6.12.0\msvc2022_64"
-$env:PATH = "$env:QT_ROOT\bin;$env:PATH"
+$toolPaths = @(
+    "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd",
+    "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin",
+    "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja",
+    "$env:QT_ROOT\bin"
+)
+foreach ($toolPath in $toolPaths) {
+    if (Test-Path $toolPath) { $env:PATH = "$toolPath;$env:PATH" }
+}
 
 foreach ($tool in @("git", "cmake", "ninja", "cl.exe", "nmake", "curl.exe")) {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
