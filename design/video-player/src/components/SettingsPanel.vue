@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, AlertCircle, Search, RotateCcw } from 'lucide-vue-next'
 
 const props=defineProps({autoNext:{type:Boolean,default:true}})
@@ -29,6 +29,8 @@ const defaults={
 }
 const draft=ref({...defaults})
 const active=ref('常规'),dirty=ref(false),saved=ref(false),query=ref('')
+const dialogRef=ref(null)
+let previousFocus=null
 const page=computed(()=>groups.find(x=>x.name===active.value))
 const shortcuts=[
  ['播放 / 暂停','Space'],['停止','S'],['上一项','Ctrl + ←'],['下一项','Ctrl + →'],['快退 5 秒','←'],['快进 5 秒','→'],
@@ -39,17 +41,39 @@ const filteredShortcuts=computed(()=>shortcuts.filter(x=>x.join(' ').toLocaleLow
 function changed(){dirty.value=true;saved.value=false}
 function set(key,value){draft.value[key]=value;changed()}
 function apply(){emit('update:auto-next',draft.value.autoNext);dirty.value=false;saved.value=true}
-function reset(){draft.value={...defaults,autoNext:props.autoNext};changed()}
-function close(){if(dirty.value&&!window.confirm('存在未应用的设置更改。关闭将放弃这些更改，是否继续？'))return;dirty.value=false;emit('close')}
+function reset(){
+  const keys={
+    '常规':['rememberWindow','rememberPosition','openLastQueue','confirmClear'],
+    '播放':['speed','repeat','autoNext','shuffle','rememberVolume'],
+    '界面':['theme','showPlaylist','autoHide','autoHideDelay','alwaysOnTop','mouseWheel','doubleClick'],
+    '视频输出':['renderer','decode','vsync'],
+    '画面调整':['aspect','scale','rotation','brightness','contrast','saturation','hue','sharpen','denoise','grayscale'],
+    '字幕':['autoSubtitle','subtitleEnabled','subtitleFont','subtitleSize','subtitleColor','subtitlePosition','subtitleDelay','subtitleEncoding'],
+    '音轨':['preferredAudio','channel','audioLanguage'],
+    '快捷键':[],
+    '截图':['shotFormat','shotDirectory','shotPattern','shotQuality'],
+    '性能':['diagnostics']
+  }[active.value]||[]
+  for(const key of keys)draft.value[key]=defaults[key]
+  changed()
+}
+function close(){if(dirty.value&&!window.confirm('存在未应用的设置更改。关闭将放弃这些更改，是否继续？'))return;dirty.value=false;emit('close');nextTick(()=>previousFocus?.focus?.())}
+function trapTab(e){
+  const nodes=[...(dialogRef.value?.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])')||[])].filter(x=>x.getClientRects().length)
+  if(!nodes.length)return
+  const first=nodes[0],last=nodes[nodes.length-1]
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+}
 function onKey(e){if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close()}}
-onMounted(()=>window.addEventListener('keydown',onKey,true))
+onMounted(()=>{previousFocus=document.activeElement;window.addEventListener('keydown',onKey,true);nextTick(()=>dialogRef.value?.querySelector('button')?.focus())})
 onBeforeUnmount(()=>window.removeEventListener('keydown',onKey,true))
 watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
 </script>
 
 <template>
 <div class="modal-backdrop" @click.self="close">
-  <section class="settings-window settings-window-expanded" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title">
+  <section ref="dialogRef" class="settings-window settings-window-expanded" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" @keydown.tab="trapTab">
     <header class="settings-header">
       <div class="settings-title"><span class="settings-logo">L</span><div><b id="settings-dialog-title">播放器设置</b><small>配置你的播放体验</small></div></div>
       <div class="settings-header-actions"><span class="prototype-label">交互原型 · 不写入配置</span><button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button></div>
@@ -184,7 +208,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
         </template>
       </main>
     </div>
-    <footer class="settings-footer"><span class="settings-footer-note">更改仅保存在原型内存中 · Qt 配置由桌面版本管理</span><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用（原型状态）</span><button class="secondary-button" @click="reset"><RotateCcw :size="14"/> 恢复本页默认值</button><button class="secondary-button" @click="close">关闭</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="15"/> 应用</button></div></footer>
+    <footer class="settings-footer"><span class="settings-footer-note">更改仅保存在原型内存中 · Qt 配置由桌面版本管理</span><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用（原型状态）</span><button class="secondary-button" @click="reset"><RotateCcw :size="14"/> 恢复当前分类默认值</button><button class="secondary-button" @click="close">关闭</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="15"/> 应用</button></div></footer>
   </section>
 </div>
 </template>
