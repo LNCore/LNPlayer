@@ -11,7 +11,7 @@
 - Windows 桌面视频播放器，Qt 6 Widgets。
 - 单窗口单进程、每进程一个 Player；多个窗口可独立启动和退出。
 - 视频文件打开、播放控制、画面呈现、播放队列、字幕、视频内音轨选择、截图、播放信息、视频设置和 Windows 文件关联。
-- PotPlayer 作为交互行为参考；采用现代、简洁、统一的深色 UI，不复制其过时视觉样式。
+- PotPlayer 仅作为交互行为参考；视觉统一遵循 docs/UI_DESIGN_SYSTEM.md 的商业化红白设计系统。普通应用界面采用白色/浅灰主画布与克制品牌红；视频画布和视频控制浮层保留专用深色主题，不复制 PotPlayer 的过时视觉样式。
 - 应用配置和数据优先位于程序目录 `Data/`，配置文件为 `Data/settings.ini`；仅在程序目录不可写时回退到当前用户专属 Local App Data。
 - Core 不依赖 Qt 或 Windows UI；UI 通过 C ABI 与 Core 通信。
 
