@@ -7,13 +7,12 @@ This image contains only the Windows C++/Qt build toolchain. It does not install
 All image configuration is in [versions.psd1](versions.psd1). Change that file to update:
 - Windows base image.
 - Qt SDK version and MSVC package.
-- Visual Studio Build Tools installer URL and component/workload IDs.
-- Windows SDK component (26100).
+- Visual Studio Build Tools installer URL and component/workload IDs, including the Windows SDK component.
 - Default image tag.
 
 The Dockerfile and build script consume this configuration. Avoid maintaining version numbers or component selections in multiple places.
 
-The Visual Studio Build Tools bootstrap URL currently selects Microsoft's latest VS 2022 release; the component IDs and Windows SDK selection are pinned in the configuration. The Qt online installer bootstrap is resolved from Qt's official installer index; the requested Qt SDK version and package are configured centrally.
+The Visual Studio Build Tools bootstrap URL currently selects Microsoft's latest VS 2022 release; the component IDs, including Windows SDK 26100, are listed in the configuration. The Qt online installer bootstrap is resolved from Qt's official installer index; the requested Qt SDK version and package are configured centrally.
 
 ## Build requirements
 
@@ -75,11 +74,10 @@ The container starts PowerShell in `C:\workspace`. Initialize the Visual Studio 
 cmd /c '"C:\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 && set' | ForEach-Object {
     if ($_ -match '^([^=]+)=(.*)$') { Set-Item "Env:$($matches[1])" $matches[2] }
 }
-$env:QT_ROOT = "C:\Qt\6.12.0\msvc2022_64"
+$config = Import-PowerShellDataFile ".\docker\windows\versions.psd1"
+$env:QT_ROOT = "C:\Qt\$($config.QtVersion)\msvc2022_64"
 $env:CMAKE_PREFIX_PATH = $env:QT_ROOT
 ~~~
-
-To avoid duplicating the Qt version, derive the path from the configuration file:
 
 ## Boundaries
 
