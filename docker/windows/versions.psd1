@@ -17,8 +17,6 @@
         "Microsoft.VisualStudio.Component.Git",
         "Microsoft.VisualStudio.Component.Windows11SDK.26100"
     )
-    WindowsSdkVersion = "10.0.26100"
-
     # Image default
     ImageName = "lnplayer-build-env:2026.12"
 }
