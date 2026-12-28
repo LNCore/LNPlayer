@@ -12,7 +12,14 @@ if ($LASTEXITCODE -ne 0) { throw "VsDevCmd failed with exit code $LASTEXITCODE."
 foreach ($line in $environmentLines) {
     if ($line -match "^([^=]+)=(.*)$") { Set-Item -Path "Env:$($matches[1])" -Value $matches[2] }
 }
+if (Test-Path "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd") { $env:PATH = "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd;$env:PATH" }
+if (Test-Path "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin") { $env:PATH = "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;$env:PATH" }
+if (Test-Path "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja") { $env:PATH = "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;$env:PATH" }
 if (-not [string]::IsNullOrWhiteSpace($env:QT_ROOT)) { $env:PATH = "$env:QT_ROOT\bin;$env:PATH" }
+foreach ($tool in @("git", "cmake", "ninja", "cl.exe")) {
+    if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "Required tool '$tool' is not available in the runner environment." }
+}
+if (-not (Test-Path (Join-Path $env:QT_ROOT "lib\cmake\Qt6\Qt6Config.cmake"))) { throw "Qt 6.12 CMake package is missing from QT_ROOT: $env:QT_ROOT" }
 
 $provider = $env:RUNNER_PROVIDER
 if ([string]::IsNullOrWhiteSpace($provider)) { $provider = "github" }
