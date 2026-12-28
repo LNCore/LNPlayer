@@ -2,7 +2,7 @@
 #include "subtitle_filter.h"
 
 #ifdef _WIN32
-#include "wasapi_audio_output.h"
+#include "audio_output.h"
 #include <d3d11.h>
 #endif
 
@@ -455,7 +455,7 @@ public:
                 lock.unlock();
                 if (playback_thread_.joinable())
                     playback_thread_.join();
-                return failure("Unable to initialize the Windows audio output device.");
+                return failure("Unable to initialize the platform audio output device.");
             }
         }
 
@@ -2167,15 +2167,15 @@ private:
 #ifdef _WIN32
     void audio_playback_loop()
     {
-        WasapiAudioOutput output;
-        const bool output_opened = output.open();
+        std::unique_ptr<AudioOutput> output = create_platform_audio_output();
+        const bool output_opened = output && output->open();
 
         {
             std::lock_guard<std::mutex> lock(playback_mutex_);
             playback_start_success_ = output_opened;
             playback_start_finished_ = true;
             if (output_opened)
-                output_sample_rate_ = output.sample_rate();
+                output_sample_rate_ = output->sample_rate();
             playback_condition_.notify_all();
         }
 
@@ -2197,7 +2197,7 @@ private:
                 {
                     playback_flush_requested_ = false;
                     lock.unlock();
-                    const bool flush_success = output.flush();
+                    const bool flush_success = output->flush();
                     audio_clock_valid_.store(false, std::memory_order_relaxed);
                     {
                         std::lock_guard<std::mutex> state_lock(playback_mutex_);
@@ -2212,7 +2212,7 @@ private:
                         playback_condition_.notify_all();
                     }
                     if (!flush_success && playback_error_callback_)
-                        playback_error_callback_("WASAPI failed to flush its render buffer.");
+                        playback_error_callback_("Platform audio output failed to flush its render buffer.");
                     continue;
                 }
                 decode_generation = playback_generation_;
@@ -2232,7 +2232,7 @@ private:
                         drain_audio = decode_generation == playback_generation_ && playback_active_;
                     }
                     if (drain_audio)
-                        drain_success = output.drain();
+                        drain_success = output->drain();
                 }
 
                 bool stale_result = false;
@@ -2263,7 +2263,7 @@ private:
                 else if ((!decode_result.success || !drain_success) && playback_error_callback_)
                     playback_error_callback_(
                         decode_result.success
-                            ? "Unable to drain the Windows audio output buffer."
+                            ? "Unable to drain the platform audio output buffer."
                             : decode_result.message);
                 continue;
             }
@@ -2290,7 +2290,7 @@ private:
                     sample *= volume;
             }
 
-            const bool write_success = output.write(
+            const bool write_success = output->write(
                 frame.samples.data(),
                 static_cast<uint32_t>(frame.samples.size() / frame.channels));
 
@@ -2307,7 +2307,7 @@ private:
             }
 
             if (!write_success && playback_error_callback_)
-                playback_error_callback_("Windows audio output failed while writing PCM samples.");
+                playback_error_callback_("Platform audio output failed while writing PCM samples.");
 
             if (write_success)
             {
@@ -2315,8 +2315,8 @@ private:
                 const int64_t media_duration_ms = static_cast<int64_t>(
                     frame.samples.size() / frame.channels * 1000.0 / frame.sample_rate);
                 uint64_t clock_frames = 0;
-                const bool has_clock = output.clock_position(clock_frames);
-                const bool has_padding = output.current_padding(queued_frames);
+                const bool has_clock = output->clock_position(clock_frames);
+                const bool has_padding = output->current_padding(queued_frames);
                 if (has_clock && output_sample_rate_ > 0)
                 {
                     if (!audio_clock_valid_.load(std::memory_order_relaxed))
@@ -2356,7 +2356,7 @@ private:
             }
         }
 
-        output.close();
+        output->close();
     }
 #endif
 

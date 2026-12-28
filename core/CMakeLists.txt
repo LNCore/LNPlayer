@@ -55,7 +55,7 @@ message(STATUS "[LNPlayer] Asio ready.")
 set(LNPLAYER_FFMPEG_VERSION "8.1.2" CACHE STRING
     "Pinned FFmpeg version used by the automatic SDK download" FORCE)
 set(LNPLAYER_FFMPEG_LICENSE "lgpl" CACHE STRING
-    "FFmpeg prebuilt license variant (lgpl or gpl)" FORCE)
+    "FFmpeg prebuilt license variant (lgpl or gpl)")
 set(LNPLAYER_FFMPEG_ROOT "${PROJECT_SOURCE_DIR}/3rd_cache/ffmpeg" CACHE PATH
     "Root directory of the FFmpeg development SDK")
 
@@ -278,7 +278,14 @@ find_library(FFMPEG_SWSCALE_LIBRARY
     REQUIRED
 )
 
-aux_source_directory("${CMAKE_CURRENT_SOURCE_DIR}" LNPLAYER_CORE_SOURCES)
+set(LNPLAYER_CORE_SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/ffmpeg_media_backend.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/lnplayer.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/music_library.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/playback_session.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/runtime.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/subtitle_filter.cpp"
+)
 
 add_library(lnplayer SHARED
     ${LNPLAYER_CORE_SOURCES}
@@ -314,11 +321,9 @@ target_link_libraries(lnplayer
         "${FFMPEG_AVUTIL_LIBRARY}"
         "${FFMPEG_SWRESAMPLE_LIBRARY}"
         "${FFMPEG_SWSCALE_LIBRARY}"
+        lnplayer_platform
 )
 
-if(WIN32)
-    target_link_libraries(lnplayer PRIVATE ole32 uuid)
-endif()
 
 set_target_properties(lnplayer PROPERTIES
     OUTPUT_NAME "lnplayer"

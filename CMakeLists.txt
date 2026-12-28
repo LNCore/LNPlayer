@@ -41,6 +41,7 @@ if(WIN32)
     )
 endif()
 
+add_subdirectory(platform)
 add_subdirectory(core)
 
 if(WIN32)

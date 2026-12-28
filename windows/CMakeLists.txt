@@ -1,7 +1,17 @@
 find_package(Qt6 6.12 REQUIRED COMPONENTS Widgets Svg)
 
-aux_source_directory("${CMAKE_CURRENT_SOURCE_DIR}" LNPLAYER_WINDOWS_SOURCES)
-# Includes the shared Asio UI task runtime and its per-window bridges.
+set(LNPLAYER_WINDOWS_SOURCES
+    main.cpp
+    main_window.cpp
+    main_window_media.cpp
+    main_window_settings.cpp
+    main_window_video.cpp
+    subtitle_manager.cpp
+    ui_task_runtime.cpp
+    video_surface.cpp
+    d3d11_video_renderer.cpp
+)
+# Keep the application source list explicit so new files cannot be silently omitted.
 
 qt_add_executable(LNPlayerApp WIN32
     ${LNPLAYER_WINDOWS_SOURCES}

@@ -11,12 +11,14 @@
 #include <audioclient.h>
 #include <mmdeviceapi.h>
 
+#include "audio_output.h"
+
 #include <cstdint>
 
 namespace lnplayer
 {
 
-class WasapiAudioOutput
+class WasapiAudioOutput final : public AudioOutput
 {
 public:
     WasapiAudioOutput() = default;
@@ -25,16 +27,16 @@ public:
     WasapiAudioOutput(const WasapiAudioOutput&) = delete;
     WasapiAudioOutput& operator=(const WasapiAudioOutput&) = delete;
 
-    bool open();
-    bool write(const float* interleaved_stereo, uint32_t frames);
-    bool flush();
-    bool current_padding(uint32_t& frames) const;
-    bool clock_position(uint64_t& frames) const;
-    bool drain();
-    void close();
+    bool open() override;
+    bool write(const float* interleaved_stereo, uint32_t frames) override;
+    bool flush() override;
+    bool current_padding(uint32_t& frames) const override;
+    bool clock_position(uint64_t& frames) const override;
+    bool drain() override;
+    void close() override;
 
-    int sample_rate() const;
-    int channels() const;
+    int sample_rate() const override;
+    int channels() const override;
 
 private:
     bool initialize_com();
