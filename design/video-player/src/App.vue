@@ -1,104 +1,130 @@
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Maximize, Minimize,
-  ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, ChevronDown,
-  FolderOpen, MonitorPlay, PictureInPicture2, Repeat, Shuffle, X, Check,
-  Captions, SlidersHorizontal, Gauge, Info, RotateCcw, MousePointer2, Film
+  ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, FolderOpen,
+  Repeat, X, Check, Captions, Gauge, Film, Search, Plus, Trash2, ChevronDown,
+  Info, RotateCcw, Monitor, Keyboard, Camera, SlidersHorizontal, CircleAlert,
+  PanelRightClose, PanelRightOpen, PictureInPicture2, Expand, FileVideo
 } from 'lucide-vue-next'
 import PlaylistPanel from './components/PlaylistPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
 
-const items = [
-  { name:'沿海公路 · 4K 演示片', resolution:'3840×2160', size:'1.82 GB', duration:'08:42' },
-  { name:'山谷晨雾 · 自然风光', resolution:'2560×1440', size:'946 MB', duration:'12:16' },
-  { name:'城市夜景 · 延时摄影', resolution:'1920×1080', size:'624 MB', duration:'06:38' },
-  { name:'海岸线 · 航拍素材', resolution:'3840×2160', size:'2.14 GB', duration:'14:52' },
-  { name:'建筑光影 · 视觉测试', resolution:'1920×1080', size:'512 MB', duration:'09:50' }
+const demoItems = [
+  { id: 1, name: '沿海公路 · 4K 演示片', resolution: '3840 × 2160', duration: 522, size: '1.82 GB', codec: 'H.265', fps: '23.976', demo: true },
+  { id: 2, name: '山谷晨雾 · 自然风光', resolution: '2560 × 1440', duration: 736, size: '946 MB', codec: 'H.264', fps: '25', demo: true },
+  { id: 3, name: '城市夜景 · 延时摄影', resolution: '1920 × 1080', duration: 398, size: '624 MB', codec: 'H.264', fps: '30', demo: true },
+  { id: 4, name: '海岸线 · 航拍素材', resolution: '3840 × 2160', duration: 892, size: '2.14 GB', codec: 'H.265', fps: '29.97', demo: true }
 ]
-const current = ref(0), playing = ref(false), muted = ref(false), volume = ref(68), progress = ref(36)
-const playlistOpen = ref(true), settingsOpen = ref(false), menuOpen = ref(false), submenu = ref('')
-const popup = ref(''), osd = ref(''), fullscreen = ref(false), repeatMode = ref('off')
-let osdTimer
-const currentItem = computed(() => items[current.value])
-const elapsed = computed(() => formatTime(Math.round(522 * progress.value / 100)))
-function formatTime(seconds) { return [Math.floor(seconds/3600), Math.floor(seconds%3600/60), seconds%60].map((v,i)=>i===0&&v===0?null:String(v).padStart(2,'0')).filter(v=>v!==null).join(':') }
-function showOsd(text) { osd.value=text; clearTimeout(osdTimer); osdTimer=setTimeout(()=>osd.value='',1450) }
-function togglePlay() { playing.value=!playing.value; showOsd(playing.value?'播放':'暂停') }
-function selectItem(i) { current.value=i; progress.value=0; playing.value=true; showOsd('切换视频') }
-function seek(e) { progress.value=Number(e.target.value); showOsd('定位到 '+elapsed.value) }
-function setVolume(e) { volume.value=Number(e.target.value); muted.value=volume.value===0 }
-function toggleMute() { muted.value=!muted.value; showOsd(muted.value?'静音':'音量 '+volume.value+'%') }
-function toggleFullscreen() { fullscreen.value=!fullscreen.value; showOsd(fullscreen.value?'全屏':'退出全屏') }
+const items = ref([])
+const currentId = ref(null)
+const current = computed(() => items.value.find(x => x.id === currentId.value) || null)
+const playing = ref(false), progress = ref(0), volume = ref(68), muted = ref(false)
+const playlistOpen = ref(true), settingsOpen = ref(false), fullscreen = ref(false)
+const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref('')
+const repeatMode = ref('off'), speed = ref('1.0×'), search = ref('')
+const elapsed = computed(() => formatTime(current.value ? Math.floor(current.value.duration * progress.value / 100) : 0))
+const durationText = computed(() => formatTime(current.value?.duration || 0))
+const filteredItems = computed(() => items.value.filter(x => x.name.toLocaleLowerCase().includes(search.value.toLocaleLowerCase())))
+let osdTimer, noticeTimer
+function formatTime(s) { if (!s) return '00:00'; const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60; return h ? [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':') : [m,sec].map(v=>String(v).padStart(2,'0')).join(':') }
+function feedback(message) { osd.value=message; clearTimeout(osdTimer); osdTimer=setTimeout(()=>osd.value='',1600) }
+function notify(message) { notice.value=message; clearTimeout(noticeTimer); noticeTimer=setTimeout(()=>notice.value='',3200) }
+function loadDemo() { items.value=[...demoItems]; currentId.value=1; progress.value=0; playing.value=false; feedback('已载入演示队列'); }
+function selectItem(item) { currentId.value=item.id; progress.value=0; playing.value=true; feedback('切换到演示视频') }
+function togglePlay() { if (!current.value) { notify('请先载入演示视频；真实文件选择由 Qt 播放器提供。'); return } playing.value=!playing.value; feedback(playing.value?'播放':'暂停') }
+function seek(value) { progress.value=Number(value); feedback('定位到 '+elapsed.value) }
+function setVolume(value) { volume.value=Number(value); if(volume.value>0) muted.value=false; else muted.value=true }
+function toggleMute() { muted.value=!muted.value; feedback(muted.value?'静音':'取消静音') }
+function toggleFullscreen() { fullscreen.value=!fullscreen.value; feedback(fullscreen.value?'全屏预览':'退出全屏预览') }
+function closeTransient() { popup.value=''; menuOpen.value=false }
 function openPopup(name) { popup.value=popup.value===name?'':name; menuOpen.value=false }
-function closeTransient() { popup.value=''; menuOpen.value=false; submenu.value='' }
+function removeItem(item) { const index=items.value.findIndex(x=>x.id===item.id); items.value=items.value.filter(x=>x.id!==item.id); if(currentId.value===item.id){const next=items.value[Math.min(index,items.value.length-1)];currentId.value=next?.id??null;progress.value=0;playing.value=false} }
+function clearQueue() { items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空') }
 function onKey(e) {
-  if (e.target?.tagName==='INPUT' || e.target?.tagName==='SELECT') return
-  if (e.key==='Escape') { closeTransient(); if(settingsOpen.value) settingsOpen.value=false; else if(fullscreen.value) fullscreen.value=false }
-  if (e.code==='Space') { e.preventDefault(); togglePlay() }
-  if (e.key.toLowerCase()==='f') toggleFullscreen()
-  if (e.key.toLowerCase()==='m') toggleMute()
-  if (e.key==='ArrowRight') { progress.value=Math.min(100,progress.value+2); showOsd('快进') }
-  if (e.key==='ArrowLeft') { progress.value=Math.max(0,progress.value-2); showOsd('快退') }
+  if (settingsOpen.value) { if(e.key==='Escape') settingsOpen.value=false; return }
+  if (['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)) return
+  if(e.key==='Escape'){closeTransient();if(fullscreen.value)fullscreen.value=false;return}
+  if(e.code==='Space'){e.preventDefault();togglePlay()}
+  if(e.key.toLowerCase()==='f')toggleFullscreen()
+  if(e.key.toLowerCase()==='m')toggleMute()
+  if(e.key==='ArrowRight'&&current.value)seek(Math.min(100,progress.value+1))
+  if(e.key==='ArrowLeft'&&current.value)seek(Math.max(0,progress.value-1))
 }
 onMounted(()=>window.addEventListener('keydown',onKey))
-onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(osdTimer)})
+onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(osdTimer);clearTimeout(noticeTimer)})
 </script>
 
 <template>
-  <main class="desktop-shell" :class="{ 'is-fullscreen': fullscreen }" @click="closeTransient">
+  <main class="app-frame" :class="{ 'is-fullscreen': fullscreen }" @click="closeTransient">
     <header class="titlebar">
-      <div class="brand-lockup"><span class="brand-symbol"><Play :size="13" fill="white"/></span><strong>LNPlayer</strong><span class="title-divider"></span><span class="window-media-title">{{ currentItem.name }}</span></div>
-      <div class="title-actions"><button class="title-action" title="打开文件"><FolderOpen :size="16"/></button><button class="title-action" title="设置" @click.stop="settingsOpen=true"><Settings :size="16"/></button><span class="window-controls"><button aria-label="最小化">—</button><button aria-label="最大化">□</button><button class="close-window" aria-label="关闭">×</button></span></div>
+      <div class="brand-area"><span class="brand-mark"><Play :size="13" fill="currentColor"/></span><strong>LNPlayer</strong><span class="title-separator"></span><span class="window-title">{{ current?.name || '视频播放器' }}</span><span v-if="current" class="preview-pill">演示数据</span></div>
+      <div class="title-actions">
+        <button class="title-button" aria-label="载入演示视频" title="载入演示视频" @click.stop="loadDemo"><FolderOpen :size="17"/></button>
+        <button class="title-button" aria-label="打开设置" title="设置" @click.stop="settingsOpen=true"><Settings :size="17"/></button>
+        <div class="window-buttons"><button aria-label="最小化" title="最小化">−</button><button aria-label="最大化" title="最大化">□</button><button class="window-close" aria-label="关闭" title="关闭">×</button></div>
+      </div>
     </header>
-    <section class="player-workspace">
-      <section class="video-stage" @contextmenu.prevent.stop="menuOpen=!menuOpen;popup=''">
-        <div class="video-art" aria-label="视频画面示意">
-          <div class="scene-sky"></div><div class="scene-sun"></div><div class="scene-cloud cloud-one"></div><div class="scene-cloud cloud-two"></div>
-          <div class="mountain mountain-back"></div><div class="mountain mountain-mid"></div><div class="mountain mountain-front"></div><div class="scene-water"></div><div class="scene-reflection"></div>
-          <div class="scene-grain"></div>
+
+    <section class="workspace">
+      <section class="stage" @contextmenu.prevent.stop="menuOpen=!menuOpen;popup=''">
+        <template v-if="current">
+          <div class="demo-scene" aria-label="仅用于界面预览的示意视频画面">
+            <div class="scene-horizon"></div><div class="scene-sun"></div><div class="scene-ridge ridge-back"></div><div class="scene-ridge ridge-mid"></div><div class="scene-ridge ridge-front"></div><div class="scene-lake"></div><div class="scene-reflection"></div>
+          </div>
+          <div class="stage-shade"></div>
+          <div class="stage-meta"><span class="meta-chip">UI PREVIEW</span><span class="meta-chip">{{ current.resolution }}</span><span class="meta-name">{{ current.name }}</span></div>
+          <div class="demo-disclaimer"><Info :size="13"/> 演示画面与媒体参数，不代表真实解码输出</div>
+          <button v-if="!playing" class="stage-play" aria-label="播放演示视频" @click.stop="togglePlay"><Play :size="27" fill="currentColor"/></button>
+        </template>
+        <div v-else class="empty-stage">
+          <div class="empty-orbit"><div class="empty-screen"><Film :size="32" stroke-width="1.4"/></div><span class="orbit-dot"></span></div>
+          <h1>让精彩，即刻开始</h1>
+          <p>打开本地视频，或先载入演示场景预览播放器界面</p>
+          <div class="empty-actions"><button class="primary-button" @click.stop="loadDemo"><Play :size="16" fill="currentColor"/> 载入演示场景</button><button class="outline-button" @click.stop="notify('原生文件选择器将在 Qt 桌面版本中打开。')"><FolderOpen :size="16"/> 打开本地文件</button></div>
+          <span class="drop-hint"><FileVideo :size="15"/> 也可以将视频文件拖放到此区域</span>
         </div>
-        <div class="video-vignette"></div>
-        <div class="video-top-meta"><span class="video-tag">4K UHD</span><span class="video-tag hdr">HDR</span><span class="video-meta-name">{{ currentItem.name }}</span></div>
-        <div v-if="!playing" class="center-play"><button class="hero-play" @click.stop="togglePlay" aria-label="播放"><Play :size="27" fill="white"/></button></div>
-        <div v-if="osd" class="osd-message"><span>{{ osd }}</span></div>
-        <div class="video-watermark">LNPLAYER <span>VIDEO PREVIEW</span></div>
-        <div v-if="menuOpen" class="context-menu" @click.stop>
+
+        <div v-if="osd" class="osd-toast">{{ osd }}</div>
+        <div v-if="menuOpen" class="stage-context" @click.stop>
           <button @click="togglePlay"><component :is="playing?Pause:Play" :size="15"/>{{ playing?'暂停':'播放' }}<kbd>Space</kbd></button>
-          <button @mouseenter="submenu='ratio'"><MonitorPlay :size="15"/>画面比例 <span class="menu-arrow">›</span></button>
-          <div v-if="submenu==='ratio'" class="context-submenu"><button @click="showOsd('画面比例：自动')">自动 <Check :size="13"/></button><button @click="showOsd('画面比例：16:9')">16:9</button><button @click="showOsd('画面比例：4:3')">4:3</button><button @click="showOsd('画面比例：铺满')">铺满</button></div>
-          <button @mouseenter="submenu='subtitle'"><Captions :size="15"/>字幕 <span class="menu-arrow">›</span></button>
-          <div v-if="submenu==='subtitle'" class="context-submenu"><button @click="showOsd('字幕：关闭')">关闭</button><button @click="showOsd('字幕：中文')">中文 <Check :size="13"/></button><button @click="showOsd('字幕：English')">English</button></div>
-          <button @mouseenter="submenu='audio'"><AudioLines :size="15"/>音轨 <span class="menu-arrow">›</span></button>
-          <div v-if="submenu==='audio'" class="context-submenu"><button @click="showOsd('音轨：默认')">默认音轨 <Check :size="13"/></button><button @click="showOsd('音轨：立体声')">立体声</button></div>
-          <div class="menu-separator"></div><button @click="playlistOpen=!playlistOpen"><ListVideo :size="15"/>播放列表</button><button @click="settingsOpen=true"><Settings :size="15"/>播放器设置</button>
+          <button @click="playlistOpen=!playlistOpen"><ListVideo :size="15"/>播放列表</button>
+          <button @click="settingsOpen=true"><Settings :size="15"/>播放器设置</button>
         </div>
+
         <div class="control-dock" @click.stop>
-          <div class="timeline-row"><span class="timecode">{{ elapsed }}</span><input class="timeline" type="range" min="0" max="100" :value="progress" :style="{ '--progress': progress+'%' }" @input="seek"/><span class="timecode total-time">08:42</span></div>
-          <div class="control-row">
-            <div class="control-cluster left-controls">
-              <button class="control-icon" title="上一条" @click="selectItem((current+items.length-1)%items.length)"><SkipBack :size="18"/></button>
-              <button class="main-play" :title="playing?'暂停':'播放'" @click="togglePlay"><component :is="playing?Pause:Play" :size="19" fill="currentColor"/></button>
-              <button class="control-icon" title="下一条" @click="selectItem((current+1)%items.length)"><SkipForward :size="18"/></button>
-              <button class="control-icon secondary-control" title="循环模式" @click="repeatMode=repeatMode==='off'?'all':repeatMode==='all'?'one':'off';showOsd('循环：'+(repeatMode==='off'?'关闭':repeatMode==='all'?'列表循环':'单个循环'))"><Repeat :size="17" :class="{ 'active-icon':repeatMode!=='off' }"/></button>
+          <div class="timeline-line">
+            <span class="time-label">{{ elapsed }}</span>
+            <input aria-label="播放进度" class="timeline" type="range" min="0" max="100" :value="progress" :disabled="!current" :style="{ '--value': progress+'%' }" @input="seek($event.target.value)"/>
+            <span class="time-label">{{ durationText }}</span>
+          </div>
+          <div class="control-line">
+            <div class="transport">
+              <button class="control-button" title="上一条" aria-label="上一条" :disabled="!items.length" @click="selectItem(items[(items.findIndex(x=>x.id===currentId)-1+items.length)%items.length])"><SkipBack :size="18"/></button>
+              <button class="play-button" :aria-label="playing?'暂停':'播放'" :title="playing?'暂停':'播放'" :disabled="!current" @click="togglePlay"><component :is="playing?Pause:Play" :size="19" fill="currentColor"/></button>
+              <button class="control-button" title="下一条" aria-label="下一条" :disabled="!items.length" @click="selectItem(items[(items.findIndex(x=>x.id===currentId)+1)%items.length])"><SkipForward :size="18"/></button>
+              <button class="control-button optional-control" title="循环模式" aria-label="循环模式" @click="repeatMode=repeatMode==='off'?'all':repeatMode==='all'?'one':'off';feedback('循环：'+({off:'关闭',all:'列表',one:'单个'}[repeatMode]))"><Repeat :size="17" :class="{ 'is-active':repeatMode!=='off' }"/></button>
             </div>
-            <div class="control-cluster center-controls"><span class="now-playing">{{ currentItem.name }}</span></div>
-            <div class="control-cluster right-controls">
-              <div class="volume-control"><button class="control-icon" @click="toggleMute" :title="muted?'取消静音':'静音'"><component :is="muted?VolumeX:Volume2" :size="18"/></button><input aria-label="音量" type="range" min="0" max="100" :value="muted?0:volume" @input="setVolume" class="volume-range"/><span class="volume-value">{{ muted?0:volume }}%</span></div>
-              <div class="control-pop-wrap"><button class="control-icon" title="字幕" @click="openPopup('subtitle')"><Subtitles :size="18"/></button><div v-if="popup==='subtitle'" class="mini-popover"><b>字幕</b><button @click="showOsd('字幕：关闭');closeTransient()">关闭</button><button @click="showOsd('字幕：中文');closeTransient()">中文（默认）</button><button @click="showOsd('字幕：English');closeTransient()">English</button></div></div>
-              <div class="control-pop-wrap"><button class="control-icon" title="音轨" @click="openPopup('audio')"><AudioLines :size="18"/></button><div v-if="popup==='audio'" class="mini-popover"><b>音轨</b><button @click="showOsd('音轨：默认');closeTransient()">默认音轨</button><button @click="showOsd('音轨：立体声');closeTransient()">立体声</button></div></div>
-              <div class="control-pop-wrap"><button class="control-icon" title="播放速度" @click="openPopup('speed')"><Gauge :size="18"/></button><div v-if="popup==='speed'" class="mini-popover"><b>播放速度</b><button v-for="speed in ['0.5×','0.75×','正常','1.25×','1.5×','2×']" @click="showOsd('播放速度：'+speed);closeTransient()">{{ speed }}</button></div></div>
-              <button class="control-icon" title="播放列表" :class="{ 'active-control':playlistOpen }" @click="playlistOpen=!playlistOpen"><ListVideo :size="18"/></button>
-              <button class="control-icon" title="更多选项" @click="openPopup('more')"><MoreHorizontal :size="19"/></button>
-              <button class="control-icon" title="全屏" @click="toggleFullscreen"><component :is="fullscreen?Minimize:Maximize" :size="18"/></button>
+            <div class="playing-label"><span class="playing-indicator" :class="{live:playing}"></span><span>{{ current?.name || '尚未载入视频' }}</span></div>
+            <div class="utility-controls">
+              <div class="volume-wrap"><button class="control-button" :aria-label="muted?'取消静音':'静音'" :title="muted?'取消静音':'静音'" @click="toggleMute"><component :is="muted?VolumeX:Volume2" :size="18"/></button><input aria-label="音量" class="volume-slider" type="range" min="0" max="100" :value="muted?0:volume" :style="{ '--value': (muted?0:volume)+'%' }" @input="setVolume($event.target.value)"/><span class="volume-number">{{ muted?0:volume }}%</span></div>
+              <div class="popup-anchor"><button class="control-button" title="字幕" aria-label="字幕" @click="openPopup('subtitle')"><Subtitles :size="18"/></button><div v-if="popup==='subtitle'" class="control-popover"><b>字幕</b><button @click="feedback('演示：关闭字幕');closeTransient()">关闭</button><button @click="feedback('演示：默认字幕');closeTransient()">默认字幕（演示）</button><span class="popover-note">真实轨道由媒体文件提供</span></div></div>
+              <div class="popup-anchor"><button class="control-button" title="音轨" aria-label="音轨" @click="openPopup('audio')"><AudioLines :size="18"/></button><div v-if="popup==='audio'" class="control-popover"><b>音轨</b><button @click="feedback('演示：默认音轨');closeTransient()">默认音轨（演示）</button><span class="popover-note">真实轨道由媒体文件提供</span></div></div>
+              <div class="popup-anchor"><button class="control-button" title="播放速度" aria-label="播放速度" @click="openPopup('speed')"><Gauge :size="18"/></button><div v-if="popup==='speed'" class="control-popover"><b>播放速度</b><button v-for="v in ['0.5×','0.75×','1.0×','1.25×','1.5×','2.0×']" :key="v" @click="speed=v;feedback('演示速度：'+v);closeTransient()">{{ v }} <Check v-if="speed===v" :size="14"/></button></div></div>
+              <button class="control-button" :class="{chosen:playlistOpen}" title="播放列表" aria-label="切换播放列表" @click="playlistOpen=!playlistOpen"><ListVideo :size="18"/></button>
+              <button class="control-button" title="更多选项" aria-label="更多选项" @click="openPopup('more')"><MoreHorizontal :size="19"/></button>
+              <button class="control-button" title="全屏" aria-label="切换全屏" @click="toggleFullscreen"><component :is="fullscreen?Minimize:Maximize" :size="18"/></button>
+              <div v-if="popup==='more'" class="control-popover more-menu"><button @click="feedback('截图为原型演示动作');closeTransient()"><Camera :size="14"/> 截取当前画面</button><button @click="settingsOpen=true;closeTransient()"><Settings :size="14"/> 设置</button></div>
             </div>
           </div>
         </div>
       </section>
-      <PlaylistPanel :items="items" :current="current" :collapsed="!playlistOpen" @select="selectItem" @close="playlistOpen=false"/>
+
+      <PlaylistPanel v-if="playlistOpen" :items="filteredItems" :all-count="items.length" :current-id="currentId" :search="search" @update:search="search=$event" @select="selectItem" @remove="removeItem" @clear="clearQueue" @add-demo="loadDemo" @close="playlistOpen=false"/>
     </section>
-    <footer class="statusbar"><div><span class="status-dot"></span> 就绪 <span class="status-separator">|</span> 本地播放模式</div><div><span>H.265</span><span class="status-separator">·</span><span>3840 × 2160</span><span class="status-separator">·</span><span>23.976 FPS</span><span class="status-separator">·</span><span>立体声</span></div></footer>
-    <div v-if="popup==='more'" class="more-popover" @click.stop><button @click="showOsd('画面截图');closeTransient()">截图 <kbd>Ctrl+S</kbd></button><button @click="showOsd('画面比例：自动');closeTransient()">画面比例</button><button @click="settingsOpen=true;closeTransient()">更多设置</button></div>
+
+    <footer class="statusbar"><span><span class="status-light"></span>{{ current ? (playing?'演示播放中':'已载入演示媒体') : '就绪' }}</span><span class="status-right">{{ current ? '媒体参数为演示数据' : '本地视频播放器' }} <span class="status-divider">·</span> Vue 3 交互原型</span></footer>
+    <div v-if="notice" class="notice-toast"><Info :size="15"/>{{ notice }}<button aria-label="关闭提示" @click="notice=''"><X :size="14"/></button></div>
     <SettingsPanel v-if="settingsOpen" @close="settingsOpen=false"/>
   </main>
 </template>

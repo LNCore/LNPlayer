@@ -1,29 +1,28 @@
 <script setup>
-import { Search, ListVideo, MoreHorizontal, Play, Film, Clock3, FolderOpen, ChevronDown, X } from 'lucide-vue-next'
-defineProps({ items: { type: Array, required: true }, current: { type: Number, required: true }, collapsed: Boolean })
-const emit = defineEmits(['select', 'close'])
+import { computed } from 'vue'
+import { Search, ListVideo, MoreHorizontal, Play, Film, Clock3, FolderOpen, X, Trash2, Plus, MoreVertical } from 'lucide-vue-next'
+const props=defineProps({items:{type:Array,required:true},allCount:{type:Number,default:0},currentId:{type:Number,default:null},search:{type:String,default:''}})
+const emit=defineEmits(['update:search','select','remove','clear','add-demo','close'])
+const total=computed(()=>props.items.reduce((n,x)=>n+x.duration,0))
+function time(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return h?[h,m,sec].map(v=>String(v).padStart(2,'0')).join(':'):[m,sec].map(v=>String(v).padStart(2,'0')).join(':')}
 </script>
-
 <template>
-  <aside v-if="!collapsed" class="playlist-panel">
-    <header class="panel-heading">
-      <div><div class="panel-title">播放列表 <span class="count-pill">{{ items.length }}</span></div><div class="panel-subtitle">当前播放队列</div></div>
-      <button class="icon-button light" aria-label="关闭播放列表" @click="emit('close')"><X :size="17"/></button>
-    </header>
-    <div class="playlist-toolbar">
-      <button class="tool-chip active"><ListVideo :size="15"/> 当前列表</button>
-      <button class="icon-button light" title="打开文件夹"><FolderOpen :size="17"/></button>
-      <button class="icon-button light" title="更多操作"><MoreHorizontal :size="18"/></button>
+  <aside class="playlist-panel">
+    <header class="playlist-header"><div><div class="playlist-heading">播放队列 <span class="queue-count">{{ allCount }}</span></div><p>当前会话 · 不会修改原文件</p></div><button class="quiet-icon" aria-label="关闭播放列表" title="关闭" @click="emit('close')"><X :size="17"/></button></header>
+    <div class="playlist-actions"><span class="section-eyebrow">播放列表</span><div><button class="quiet-icon" title="载入演示队列" aria-label="载入演示队列" @click="emit('add-demo')"><Plus :size="17"/></button><button class="quiet-icon" title="清空队列" aria-label="清空队列" :disabled="!allCount" @click="emit('clear')"><Trash2 :size="16"/></button></div></div>
+    <label class="queue-search"><Search :size="15"/><input :value="search" placeholder="搜索队列中的视频" aria-label="搜索队列" @input="emit('update:search',$event.target.value)"/><button v-if="search" aria-label="清除搜索" @click="emit('update:search','')"><X :size="13"/></button></label>
+    <div class="queue-summary"><span>视频 <b>{{ allCount }}</b></span><span>筛选结果 <b>{{ items.length }}</b></span></div>
+    <div class="queue-list" role="list">
+      <div v-for="(item,index) in items" :key="item.id" class="queue-item" :class="{active:currentId===item.id}" role="listitem">
+        <button class="queue-item-main" @click="emit('select',item)">
+          <span class="queue-thumb"><Film v-if="currentId!==item.id" :size="17"/><span v-else class="equalizer"><i></i><i></i><i></i></span></span>
+          <span class="queue-copy"><strong>{{ item.name }}</strong><small>{{ item.resolution }} <span>·</span> {{ item.size }}</small></span>
+          <span class="queue-duration">{{ time(item.duration) }}</span>
+        </button>
+        <button class="queue-remove" :aria-label="'从队列移除 '+item.name" title="从队列移除" @click="emit('remove',item)"><X :size="14"/></button>
+      </div>
+      <div v-if="!items.length" class="queue-empty"><div class="queue-empty-icon"><ListVideo :size="22"/></div><b>{{ search?'没有匹配的视频':'播放队列为空' }}</b><p>{{ search?'尝试其他关键词，或清除搜索条件。':'载入演示队列预览列表样式。真实文件由桌面版本添加。' }}</p><button v-if="search" class="text-action" @click="emit('update:search','')">清除搜索</button><button v-else class="small-primary" @click="emit('add-demo')"><Plus :size="14"/> 载入演示队列</button></div>
     </div>
-    <div class="playlist-search"><Search :size="15"/><input placeholder="搜索播放列表" aria-label="搜索播放列表"/></div>
-    <div class="playlist-section-label"><span>正在播放</span><span>{{ current + 1 }} / {{ items.length }}</span></div>
-    <div class="playlist-items">
-      <button v-for="(item, index) in items" :key="item.name" class="playlist-item" :class="{ selected: current === index }" @click="emit('select', index)">
-        <span class="item-thumb"><span class="thumb-shape"></span><Play v-if="current === index" :size="13" fill="currentColor"/></span>
-        <span class="item-copy"><strong>{{ item.name }}</strong><small>{{ item.resolution }} · {{ item.size }}</small></span>
-        <span class="item-duration">{{ item.duration }}</span>
-      </button>
-    </div>
-    <footer class="playlist-footer"><span><Film :size="14"/> 本地视频</span><span><Clock3 :size="14"/> 总时长 01:42:18</span></footer>
+    <footer class="queue-footer"><span><Film :size="14"/> {{ allCount }} 个视频</span><span><Clock3 :size="14"/> {{ allCount?time(total):'—' }}</span></footer>
   </aside>
 </template>

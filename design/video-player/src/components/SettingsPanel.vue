@@ -1,65 +1,46 @@
 <script setup>
-import { ref, computed } from 'vue'
-import { X, RotateCcw, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2 } from 'lucide-vue-next'
-const emit = defineEmits(['close'])
-const groups = [
-  { name:'常规', icon:Settings2, desc:'启动、文件关联与数据目录' },
-  { name:'播放', icon:PlayCircle, desc:'播放行为、循环与默认速度' },
-  { name:'界面', icon:Palette, desc:'窗口、主题与控制栏显示' },
-  { name:'视频输出', icon:Monitor, desc:'渲染器、显示器与色彩输出' },
-  { name:'画面调整', icon:SlidersHorizontal, desc:'比例、缩放、旋转与图像滤镜' },
-  { name:'字幕', icon:Captions, desc:'字幕加载、样式与同步' },
-  { name:'音轨', icon:AudioLines, desc:'音频输出、声道与同步' },
-  { name:'快捷键', icon:Keyboard, desc:'键盘操作与快捷键映射' },
-  { name:'截图', icon:Camera, desc:'截图格式、质量与保存位置' },
-  { name:'性能', icon:Gauge, desc:'硬件解码、缓存与性能策略' }
+import { computed, ref } from 'vue'
+import { X, RotateCcw, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, AlertCircle } from 'lucide-vue-next'
+const emit=defineEmits(['close'])
+const groups=[
+{name:'常规',icon:Settings2,desc:'启动行为与播放器基础选项'},
+{name:'播放',icon:PlayCircle,desc:'默认播放行为与队列策略'},
+{name:'界面',icon:Palette,desc:'窗口、播放列表与控制栏'},
+{name:'视频输出',icon:Monitor,desc:'渲染器与硬件解码状态'},
+{name:'画面调整',icon:SlidersHorizontal,desc:'比例、缩放与图像滤镜'},
+{name:'字幕',icon:Captions,desc:'字幕加载、样式与同步'},
+{name:'音轨',icon:AudioLines,desc:'音频输出与轨道选择'},
+{name:'快捷键',icon:Keyboard,desc:'查看播放器键盘操作'},
+{name:'截图',icon:Camera,desc:'截图格式与保存位置'},
+{name:'性能',icon:Gauge,desc:'解码与渲染性能信息'}
 ]
-const active = ref('常规')
-const page = computed(() => groups.find(x => x.name === active.value))
+const active=ref('常规'), dirty=ref(false), saved=ref(false)
+const page=computed(()=>groups.find(x=>x.name===active.value))
+function changed(){dirty.value=true;saved.value=false}
+function apply(){dirty.value=false;saved.value=true}
+function close(){if(dirty.value){saved.value=false;dirty.value=false}emit('close')}
 </script>
-
 <template>
-  <div class="modal-backdrop" @click.self="emit('close')">
-    <section class="settings-window" role="dialog" aria-modal="true" aria-label="播放器设置">
-      <header class="settings-titlebar"><div class="settings-brand"><span class="mini-brand">▶</span><div><strong>播放器设置</strong><small>配置 LNPlayer 的播放体验</small></div></div><button class="icon-button light" @click="emit('close')" aria-label="关闭"><X :size="18"/></button></header>
-      <div class="settings-body">
-        <nav class="settings-nav"><div class="nav-caption">设置</div><button v-for="group in groups" :key="group.name" class="settings-nav-item" :class="{ active: active === group.name }" @click="active = group.name"><component :is="group.icon" :size="17"/><span>{{ group.name }}</span></button><div class="nav-version">LNPlayer · Desktop<br/>设计预览版本</div></nav>
-        <main class="settings-content">
-          <div class="settings-page-heading"><div><h2>{{ active }}</h2><p>{{ page.desc }}</p></div><span class="settings-page-index">{{ String(groups.findIndex(x => x.name === active) + 1).padStart(2,'0') }} / 10</span></div>
-          <template v-if="active === '常规'">
-            <section class="setting-group"><h3>启动行为</h3><label class="setting-row"><span><b>启动时恢复上次播放位置</b><small>继续上次关闭播放器时的视频进度</small></span><input type="checkbox" checked/></label><label class="setting-row"><span><b>启动时检查更新</b><small>仅在有可用更新时显示提示</small></span><input type="checkbox" checked/></label><label class="setting-row"><span><b>记住窗口大小与位置</b><small>下次启动时恢复窗口布局</small></span><input type="checkbox" checked/></label></section>
-            <section class="setting-group"><h3>文件与目录</h3><div class="setting-field"><label>截图保存目录</label><div class="field-with-action"><input value="程序目录 / Data / Screenshots" readonly/><button class="secondary-button">浏览…</button></div></div><div class="setting-field"><label>配置文件</label><div class="field-with-action"><input value="程序目录 / Data / settings.ini" readonly/><button class="secondary-button">打开目录</button></div></div></section>
-          </template>
-          <template v-else-if="active === '播放'">
-            <section class="setting-group"><h3>播放行为</h3><label class="setting-row"><span><b>自动播放下一个文件</b><small>当前视频结束后继续播放队列</small></span><input type="checkbox" checked/></label><label class="setting-row"><span><b>记住每个视频的播放位置</b><small>按文件分别保存播放进度</small></span><input type="checkbox" checked/></label><div class="setting-field"><label>默认播放速度</label><select><option>1.0×（正常）</option><option>1.25×</option><option>1.5×</option><option>2.0×</option></select></div><div class="setting-field"><label>结束后的行为</label><select><option>播放下一个文件</option><option>停止播放</option><option>退出播放器</option></select></div></section>
-          </template>
-          <template v-else-if="active === '界面'">
-            <section class="setting-group"><h3>外观</h3><div class="setting-field"><label>界面主题</label><select><option>浅色（红白）</option><option>跟随系统</option><option>深色</option></select></div><div class="setting-field"><label>界面语言</label><select><option>简体中文</option><option>English</option></select></div><label class="setting-row"><span><b>窗口化时显示标题栏</b><small>鼠标移至窗口顶部时显示</small></span><input type="checkbox" checked/></label><label class="setting-row"><span><b>自动隐藏播放控制栏</b><small>鼠标静止一段时间后隐藏</small></span><input type="checkbox"/></label></section>
-          </template>
-          <template v-else-if="active === '视频输出'">
-            <section class="setting-group"><h3>视频渲染</h3><div class="setting-field"><label>视频渲染器</label><select><option>自动选择</option><option>Direct3D 11</option></select></div><div class="setting-field"><label>硬件解码</label><select><option>自动</option><option>启用</option><option>禁用</option></select></div><label class="setting-row"><span><b>垂直同步</b><small>减少画面撕裂</small></span><input type="checkbox" checked/></label></section>
-          </template>
-          <template v-else-if="active === '画面调整'">
-            <section class="setting-group"><h3>画面显示</h3><div class="setting-field"><label>默认画面比例</label><select><option>自动（原始比例）</option><option>16:9</option><option>4:3</option><option>铺满窗口</option></select></div><div class="setting-field"><label>缩放模式</label><select><option>保持宽高比</option><option>适应窗口</option><option>实际尺寸</option></select></div><div class="setting-field"><label>旋转</label><select><option>0°</option><option>90°</option><option>180°</option><option>270°</option></select></div></section>
-          </template>
-          <template v-else-if="active === '字幕'">
-            <section class="setting-group"><h3>字幕显示</h3><label class="setting-row"><span><b>自动加载同名字幕</b><small>从视频所在目录查找字幕文件</small></span><input type="checkbox" checked/></label><div class="setting-field"><label>默认字幕语言</label><select><option>跟随文件</option><option>简体中文</option><option>English</option></select></div><div class="setting-field"><label>字幕字号</label><select><option>标准</option><option>较大</option><option>较小</option></select></div></section>
-          </template>
-          <template v-else-if="active === '音轨'">
-            <section class="setting-group"><h3>音频输出</h3><div class="setting-field"><label>输出设备</label><select><option>系统默认设备</option></select></div><div class="setting-field"><label>声道布局</label><select><option>自动</option><option>立体声</option><option>5.1 环绕声</option></select></div><label class="setting-row"><span><b>音频独占模式</b><small>由系统与输出设备能力决定</small></span><input type="checkbox"/></label></section>
-          </template>
-          <template v-else-if="active === '快捷键'">
-            <section class="setting-group"><h3>常用快捷键</h3><div class="shortcut-row"><span>播放 / 暂停</span><kbd>Space</kbd></div><div class="shortcut-row"><span>快退 5 秒</span><kbd>←</kbd></div><div class="shortcut-row"><span>快进 5 秒</span><kbd>→</kbd></div><div class="shortcut-row"><span>全屏切换</span><kbd>F</kbd></div><div class="shortcut-row"><span>静音切换</span><kbd>M</kbd></div></section>
-          </template>
-          <template v-else-if="active === '截图'">
-            <section class="setting-group"><h3>截图输出</h3><div class="setting-field"><label>图片格式</label><select><option>PNG（无损）</option><option>JPEG</option></select></div><div class="setting-field"><label>JPEG 质量</label><select><option>高（90）</option><option>最高（100）</option></select></div><label class="setting-row"><span><b>截图时隐藏控制栏</b><small>仅保留视频画面</small></span><input type="checkbox" checked/></label></section>
-          </template>
-          <template v-else>
-            <section class="setting-group"><h3>性能策略</h3><div class="setting-field"><label>硬件解码策略</label><select><option>自动选择最佳方式</option><option>优先硬件解码</option><option>软件解码</option></select></div><div class="setting-field"><label>预读缓存</label><select><option>自动</option><option>低</option><option>标准</option><option>高</option></select></div><label class="setting-row"><span><b>允许多线程解码</b><small>由解码器与视频格式共同决定</small></span><input type="checkbox" checked/></label></section>
-          </template>
-        </main>
-      </div>
-      <footer class="settings-footer"><button class="text-button"><RotateCcw :size="14"/> 恢复默认</button><div><button class="secondary-button" @click="emit('close')">取消</button><button class="primary-button" @click="emit('close')"><Check :size="15"/> 应用</button></div></footer>
-    </section>
-  </div>
+<div class="modal-backdrop" @click.self="close">
+  <section class="settings-window" role="dialog" aria-modal="true" aria-label="播放器设置">
+    <header class="settings-header"><div class="settings-title"><span class="settings-logo">L</span><div><b>播放器设置</b><small>配置你的播放体验</small></div></div><button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button></header>
+    <div class="settings-layout">
+      <nav class="settings-nav" aria-label="设置分类"><span class="nav-overline">偏好设置</span><button v-for="g in groups" :key="g.name" :class="{active:active===g.name}" @click="active=g.name"><component :is="g.icon" :size="17"/>{{g.name}}</button><div class="settings-nav-foot">LNPlayer 桌面播放器<br/>交互设计预览</div></nav>
+      <main class="settings-main">
+        <div class="settings-page-title"><div><h2>{{active}}</h2><p>{{page.desc}}</p></div><span>{{String(groups.findIndex(x=>x.name===active)+1).padStart(2,'0')}} <i>/ 10</i></span></div>
+        <div v-if="active==='常规'" class="settings-section"><h3>启动与行为</h3><label class="setting-toggle"><span><b>记住窗口大小与位置</b><small>下次启动时恢复上次窗口布局</small></span><input type="checkbox" checked @change="changed"/></label><label class="setting-toggle"><span><b>记住每个视频的播放位置</b><small>重新打开视频时从上次位置继续</small></span><input type="checkbox" checked @change="changed"/></label><label class="setting-toggle"><span><b>播放结束后自动播放下一个</b><small>按当前队列顺序继续播放</small></span><input type="checkbox" checked @change="changed"/></label></div>
+        <div v-else-if="active==='播放'" class="settings-section"><h3>默认播放行为</h3><div class="setting-field"><label>默认播放速度</label><select @change="changed"><option>1.0×（正常）</option><option>1.25×</option><option>1.5×</option><option>2.0×</option></select></div><div class="setting-field"><label>播放结束后</label><select @change="changed"><option>播放队列中的下一个视频</option><option>停止播放</option></select></div><p class="settings-note"><Info :size="15"/> 选项为原型交互示例；Qt 版本以实际保存的播放器配置为准。</p></div>
+        <div v-else-if="active==='界面'" class="settings-section"><h3>窗口与外观</h3><div class="setting-field"><label>界面主题</label><select @change="changed"><option>浅色 · 红白</option><option>跟随系统</option></select></div><label class="setting-toggle"><span><b>默认显示播放列表</b><small>打开播放器时显示右侧队列面板</small></span><input type="checkbox" checked @change="changed"/></label><label class="setting-toggle"><span><b>全屏时自动隐藏控制栏</b><small>鼠标移动或键盘操作时重新显示</small></span><input type="checkbox" @change="changed"/></label></div>
+        <div v-else-if="active==='视频输出'" class="settings-section"><h3>当前输出能力</h3><div class="info-row"><span>Windows 视频渲染</span><b>Direct3D 11</b></div><div class="info-row"><span>硬件解码</span><b>由 Core / FFmpeg 自动选择</b></div><p class="settings-note"><Info :size="15"/> 实际设备和解码状态应由运行时检测；此处不模拟设备检测结果。</p></div>
+        <div v-else-if="active==='画面调整'" class="settings-section"><h3>画面显示</h3><div class="setting-field"><label>默认画面比例</label><select @change="changed"><option>自动（保持原始比例）</option><option>16:9</option><option>4:3</option><option>铺满窗口</option></select></div><div class="setting-field"><label>画面缩放</label><select @change="changed"><option>适应窗口</option><option>实际尺寸</option></select></div><p class="settings-note"><Info :size="15"/> 旋转和滤镜选项仅在 Qt 对应功能开放后显示。</p></div>
+        <div v-else-if="active==='字幕'" class="settings-section"><h3>字幕偏好</h3><label class="setting-toggle"><span><b>自动加载同名外挂字幕</b><small>从视频文件所在目录查找字幕</small></span><input type="checkbox" checked @change="changed"/></label><div class="setting-field"><label>默认字幕字号</label><select @change="changed"><option>自动</option><option>较小</option><option>标准</option><option>较大</option></select></div><div class="setting-field"><label>默认字幕颜色</label><select @change="changed"><option>白色</option><option>黄色</option><option>青色</option></select></div></div>
+        <div v-else-if="active==='音轨'" class="settings-section"><h3>音频输出</h3><div class="info-row"><span>输出设备</span><b>系统默认设备</b></div><div class="setting-field"><label>默认声道布局</label><select @change="changed"><option>自动</option><option>立体声</option></select></div><p class="settings-note"><Info :size="15"/> 可用设备与声道能力由系统音频后端提供。</p></div>
+        <div v-else-if="active==='快捷键'" class="settings-section"><h3>常用快捷键</h3><div class="shortcut-line"><span>播放 / 暂停</span><kbd>Space</kbd></div><div class="shortcut-line"><span>快退 / 快进</span><kbd>← / →</kbd></div><div class="shortcut-line"><span>全屏切换</span><kbd>F</kbd></div><div class="shortcut-line"><span>静音切换</span><kbd>M</kbd></div><div class="shortcut-line"><span>关闭菜单 / 退出全屏</span><kbd>Esc</kbd></div><p class="settings-note"><Info :size="15"/> 原型展示默认快捷键；自定义编辑需与 Qt 快捷键配置同步后开放。</p></div>
+        <div v-else-if="active==='截图'" class="settings-section"><h3>截图保存</h3><div class="setting-field"><label>默认图片格式</label><select @change="changed"><option>PNG（无损）</option><option>JPEG</option><option>BMP</option></select></div><p class="settings-note"><Info :size="15"/> 保存目录由桌面端配置；原型不访问本地文件系统。</p></div>
+        <div v-else class="settings-section"><h3>性能与诊断</h3><div class="info-row"><span>解码后端</span><b>运行时决定</b></div><div class="info-row"><span>视频渲染器</span><b>运行时检测</b></div><div class="info-row"><span>缓存策略</span><b>自动</b></div><p class="settings-note"><AlertCircle :size="15"/> 不展示伪造的 FPS、GPU 占用或硬件解码状态。具体诊断信息由播放器运行时提供。</p></div>
+      </main>
+    </div>
+    <footer class="settings-footer"><button class="restore-button" @click="dirty=false;saved=false"><RotateCcw :size="14"/> 恢复本页默认</button><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用（原型状态）</span><button class="secondary-button" @click="close">关闭</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="15"/> 应用</button></div></footer>
+  </section>
+</div>
 </template>
