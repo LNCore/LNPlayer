@@ -108,7 +108,9 @@ if(NOT EXISTS "${LNPLAYER_FFMPEG_ROOT}/include/libavformat/avformat.h")
         message(FATAL_ERROR "LNPLAYER_FFMPEG_LICENSE must be 'lgpl' or 'gpl'.")
     endif()
 
-    if(NOT LNPLAYER_FFMPEG_SHA256 MATCHES "^[0-9A-Fa-f]{64}$")
+    string(LENGTH "${LNPLAYER_FFMPEG_SHA256}" _ffmpeg_sha256_length)
+    if(NOT _ffmpeg_sha256_length EQUAL 64
+       OR NOT LNPLAYER_FFMPEG_SHA256 MATCHES "^[0-9A-Fa-f]+$")
         message(FATAL_ERROR
             "LNPLAYER_FFMPEG_SHA256 must contain the verified 64-character archive SHA-256.")
     endif()
