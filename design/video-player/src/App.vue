@@ -51,6 +51,8 @@ function toggleMaximized() { maximized.value=!maximized.value; feedback(maximize
 function closeTransient() { popup.value=''; menuOpen.value=false }
 function openPopup(name) { popup.value=popup.value===name?'':name; menuOpen.value=false }
 function removeItem(item) { const index=items.value.findIndex(x=>x.id===item.id); items.value=items.value.filter(x=>x.id!==item.id); if(currentId.value===item.id){const next=items.value[Math.min(index,items.value.length-1)];currentId.value=next?.id??null;progress.value=0;playing.value=false} }
+function moveItem(id,delta){const from=items.value.findIndex(x=>x.id===id),to=from+delta;if(from<0||to<0||to>=items.value.length)return;const next=[...items.value];[next[from],next[to]]=[next[to],next[from]];items.value=next}
+function removeSelected(ids){if(!ids?.length)return;const removedCurrent=ids.includes(currentId.value);items.value=items.value.filter(x=>!ids.includes(x.id));if(removedCurrent){currentId.value=items.value[0]?.id??null;progress.value=0;playing.value=false}}
 function clearQueue() { if(!window.confirm('确定清空当前演示队列？')) return; items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空') }
 function onKey(e) {
   if (settingsOpen.value) return
@@ -133,7 +135,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
         </div>
       </section>
 
-      <PlaylistPanel v-if="playlistOpen" :items="filteredItems" :all-count="items.length" :current-id="currentId" :search="search" @update:search="search=$event" @select="selectItem" @remove="removeItem" @clear="clearQueue" @add-demo="loadDemo" @close="playlistOpen=false"/>
+      <PlaylistPanel v-if="playlistOpen" :items="filteredItems" :all-count="items.length" :current-id="currentId" :search="search" @update:search="search=$event" @select="selectItem" @remove="removeItem" @move="moveItem" @remove-selected="removeSelected" @clear="clearQueue" @add-demo="loadDemo" @close="playlistOpen=false"/>
     </section>
 
     <footer class="statusbar"><span><span class="status-light"></span>{{ current ? (playing?'演示播放中':'已载入演示媒体') : '就绪' }}</span><span class="status-right">{{ current ? '媒体参数为演示数据' : '本地视频播放器' }} <span class="status-divider">·</span> Vue 3 交互原型</span></footer>
