@@ -1,10 +1,8 @@
 #include "playback_session.h"
+#include "video_device.h"
 
 #include <utility>
 
-#ifdef _WIN32
-#include <d3d11.h>
-#endif
 
 namespace lnplayer
 {
@@ -21,22 +19,15 @@ PlaybackSession::~PlaybackSession()
         backend_->close();
         backend_.reset();
     }
-#ifdef _WIN32
-    if (video_device_)
-        static_cast<ID3D11Device*>(video_device_)->Release();
-#endif
 }
 
-#ifdef _WIN32
-SessionResult PlaybackSession::set_video_device(void* device)
+SessionResult PlaybackSession::set_video_device(std::shared_ptr<VideoDevice> device)
 {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (device == video_device_)
-    {
-        if (device)
-            static_cast<ID3D11Device*>(device)->Release();
+    if ((!device && !video_device_) ||
+        (device && video_device_ &&
+         device->native_identity() == video_device_->native_identity()))
         return make_result(true);
-    }
 
     const SessionState previous_state = snapshot_.state;
     const int64_t previous_position = backend_
@@ -48,18 +39,11 @@ SessionResult PlaybackSession::set_video_device(void* device)
     {
         const MediaBackendResult close_result = backend_->close();
         if (!close_result.success)
-        {
-            if (device)
-                static_cast<ID3D11Device*>(device)->Release();
             return make_result(false, close_result.message);
-        }
         backend_.reset();
     }
 
-    if (video_device_)
-        static_cast<ID3D11Device*>(video_device_)->Release();
-    video_device_ = device;
-
+    video_device_ = std::move(device);
     if (source_.empty() || !backend_factory_)
         return make_result(true);
 
@@ -67,7 +51,7 @@ SessionResult PlaybackSession::set_video_device(void* device)
     if (!backend_)
     {
         snapshot_.state = SessionState::Error;
-        return make_result(false, "Unable to recreate media backend after D3D11 device change.");
+        return make_result(false, "Unable to recreate media backend after video-device change.");
     }
 
     backend_->set_video_device(video_device_);
@@ -83,7 +67,7 @@ SessionResult PlaybackSession::set_video_device(void* device)
     {
         backend_.reset();
         snapshot_.state = SessionState::Error;
-        return make_result(false, "Unable to reopen media after D3D11 device change: " + result.message);
+        return make_result(false, "Unable to reopen media after video-device change: " + result.message);
     }
 
     snapshot_.duration_ms = info.duration_ms;
@@ -99,7 +83,7 @@ SessionResult PlaybackSession::set_video_device(void* device)
             backend_->close();
             backend_.reset();
             snapshot_.state = SessionState::Error;
-            return make_result(false, "Unable to restore playback position after D3D11 device change: " + result.message);
+            return make_result(false, "Unable to restore playback position after video-device change: " + result.message);
         }
     }
 
@@ -112,7 +96,7 @@ SessionResult PlaybackSession::set_video_device(void* device)
             backend_->close();
             backend_.reset();
             snapshot_.state = SessionState::Error;
-            return make_result(false, "Unable to resume playback after D3D11 device change: " + result.message);
+            return make_result(false, "Unable to resume playback after video-device change: " + result.message);
         }
         if (previous_state == SessionState::Paused)
         {
@@ -122,7 +106,7 @@ SessionResult PlaybackSession::set_video_device(void* device)
                 backend_->close();
                 backend_.reset();
                 snapshot_.state = SessionState::Error;
-                return make_result(false, "Unable to restore paused state after D3D11 device change: " + result.message);
+                return make_result(false, "Unable to restore paused state after video-device change: " + result.message);
             }
         }
         snapshot_.state = previous_state;
@@ -136,7 +120,6 @@ SessionResult PlaybackSession::set_video_device(void* device)
 
     return make_result(true);
 }
-#endif
 
 SessionResult PlaybackSession::open(const std::string& source)
 {
@@ -179,9 +162,7 @@ SessionResult PlaybackSession::open(const std::string& source)
         return make_result(false, "Unable to create media backend.");
     }
 
-#ifdef _WIN32
     backend_->set_video_device(video_device_);
-#endif
     backend_->set_volume(volume_);
     backend_->set_playback_rate(playback_rate_);
     backend_->set_subtitles_enabled(subtitles_enabled_);
@@ -328,13 +309,8 @@ MediaBackendResult PlaybackSession::read_video_frame(VideoFrame& frame, bool& en
     if (!result.success || end_of_stream)
         return result;
 
-#ifdef _WIN32
-    if (frame.bgra.empty() && !frame.d3d11_texture)
+    if (frame.bgra.empty() && !frame.native_video_handle)
         return result;
-#else
-    if (frame.bgra.empty())
-        return result;
-#endif
     frame.generation = snapshot_.generation;
     return result;
 }

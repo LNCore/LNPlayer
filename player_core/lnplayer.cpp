@@ -3,6 +3,7 @@
 #include "runtime.h"
 #include "ffmpeg_media_backend.h"
 #include "playback_session.h"
+#include "video_device.h"
 #ifdef _WIN32
 #include "lnplayer_windows.h"
 #endif
@@ -360,11 +361,11 @@ public:
     }
 
 #ifdef _WIN32
-    lnplayer_result_t set_video_device(void* device)
+    lnplayer_result_t set_video_device(std::shared_ptr<lnplayer::VideoDevice> device)
     {
-        return invoke_sync([this, device]
+        return invoke_sync([this, device = std::move(device)]() mutable
         {
-            return session_.set_video_device(device);
+            return session_.set_video_device(std::move(device));
         });
     }
 
@@ -452,7 +453,7 @@ public:
 
         *end_of_stream = read.end_of_stream ? 1 : 0;
         if (!read.end_of_stream && callback &&
-            (!read.frame.bgra.empty() || read.frame.d3d11_texture ||
+            (!read.frame.bgra.empty() || read.frame.native_video_handle ||
              read.frame.generation != 0))
         {
             const lnplayer_windows_video_frame_t frame{
@@ -464,9 +465,9 @@ public:
                 read.frame.pts_ms,
                 read.frame.generation,
                 read.frame.display_aspect_ratio,
-                read.frame.d3d11_texture,
-                read.frame.d3d11_array_slice,
-                read.frame.dxgi_format,
+                read.frame.native_video_handle,
+                read.frame.native_video_array_slice,
+                read.frame.native_video_format,
                 read.frame.hardware_frame_owner
                     ? static_cast<const void*>(&read.frame.hardware_frame_owner)
                     : nullptr,
@@ -1064,7 +1065,18 @@ lnplayer_result_t lnplayer_windows_set_d3d11_device(
     PlayerAccess access(player);
     if (!access)
         return set_error(LNPLAYER_RESULT_INVALID_HANDLE, "Invalid Player handle.");
-    const lnplayer_result_t result = player->controller->set_video_device(d3d11_device);
+    std::shared_ptr<lnplayer::VideoDevice> device;
+    try
+    {
+        device = lnplayer::create_platform_video_device(d3d11_device);
+    }
+    catch (...)
+    {
+        return set_error(LNPLAYER_RESULT_OUT_OF_MEMORY, "Unable to create the platform video device.");
+    }
+    if (d3d11_device && !device)
+        return set_error(LNPLAYER_RESULT_INTERNAL_ERROR, "The platform video device could not be initialized.");
+    const lnplayer_result_t result = player->controller->set_video_device(std::move(device));
     if (result != LNPLAYER_RESULT_OK)
         return result;
     return finish_result(LNPLAYER_RESULT_OK);
@@ -1081,8 +1093,8 @@ lnplayer_result_t lnplayer_windows_retain_video_frame(
     try
     {
         const auto* owner =
-            static_cast<const std::shared_ptr<void>*>(frame->frame_owner);
-        *retained_owner = new std::shared_ptr<void>(*owner);
+            static_cast<const std::shared_ptr<lnplayer::RetainedVideoFrame>*>(frame->frame_owner);
+        *retained_owner = new std::shared_ptr<lnplayer::RetainedVideoFrame>(*owner);
         return finish_result(LNPLAYER_RESULT_OK);
     }
     catch (...)
@@ -1093,7 +1105,7 @@ lnplayer_result_t lnplayer_windows_retain_video_frame(
 
 void lnplayer_windows_release_video_frame(void* retained_owner)
 {
-    delete static_cast<std::shared_ptr<void>*>(retained_owner);
+    delete static_cast<std::shared_ptr<lnplayer::RetainedVideoFrame>*>(retained_owner);
 }
 
 lnplayer_result_t lnplayer_windows_convert_video_frame(
@@ -1110,14 +1122,14 @@ lnplayer_result_t lnplayer_windows_convert_video_frame(
 
     try
     {
-        const auto& owner = *static_cast<std::shared_ptr<void>*>(retained_owner);
+        const auto& owner = *static_cast<std::shared_ptr<lnplayer::RetainedVideoFrame>*>(retained_owner);
         std::vector<uint8_t> pixels;
         int width = 0;
         int height = 0;
         int stride = 0;
         float display_aspect_ratio = 0.0f;
         std::string error;
-        if (!lnplayer::convert_d3d11_frame_to_bgra(
+        if (!lnplayer::convert_hardware_frame_to_bgra(
                 owner, pixels, width, height, stride, display_aspect_ratio,
                 ycbcr_matrix, ycbcr_full_range, error))
             return set_error(LNPLAYER_RESULT_INTERNAL_ERROR, error.c_str());

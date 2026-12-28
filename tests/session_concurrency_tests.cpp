@@ -29,9 +29,7 @@ public:
     {
     }
 
-#ifdef _WIN32
-    void set_video_device(void*) override {}
-#endif
+    void set_video_device(std::shared_ptr<lnplayer::VideoDevice>) override {}
 
     lnplayer::MediaBackendResult open(const std::string&, lnplayer::MediaInfo& info) override
     {

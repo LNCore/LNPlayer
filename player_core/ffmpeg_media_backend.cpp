@@ -1,10 +1,7 @@
 #include "ffmpeg_media_backend.h"
 #include "subtitle_filter.h"
 #include "audio_output.h"
-
-#ifdef _WIN32
-#include <d3d11.h>
-#endif
+#include "video_device.h"
 
 extern "C"
 {
@@ -14,7 +11,6 @@ extern "C"
 #include <libavutil/display.h>
 #include <libavutil/error.h>
 #include <libavutil/hwcontext.h>
-#include <libavutil/hwcontext_d3d11va.h>
 #include <libavutil/mathematics.h>
 #include <libavutil/mastering_display_metadata.h>
 #include <libavutil/pixdesc.h>
@@ -295,23 +291,24 @@ public:
                 return failure(message);
             }
 
-#ifdef _WIN32
-            if (create_video_hardware_device())
+            if (video_device_)
             {
-                video_decoder_->hw_device_ctx = av_buffer_ref(hw_device_context_);
-                video_decoder_->get_format = select_video_pixel_format;
-                video_hardware_decode_ = true;
+                hw_device_context_ = video_device_->create_device_context();
+                if (hw_device_context_)
+                {
+                    video_decoder_->hw_device_ctx = av_buffer_ref(hw_device_context_);
+                    video_decoder_->opaque = video_device_.get();
+                    video_decoder_->get_format = select_video_pixel_format;
+                    video_hardware_decode_ = true;
+                }
             }
-#endif
 
             result = avcodec_open2(video_decoder_, decoder, nullptr);
-#ifdef _WIN32
             if (result < 0 && video_hardware_decode_)
             {
                 avcodec_free_context(&video_decoder_);
                 av_buffer_unref(&hw_device_context_);
                 video_hardware_decode_ = false;
-                video_device_shared_ = false;
 
                 video_decoder_ = avcodec_alloc_context3(decoder);
                 if (!video_decoder_)
@@ -323,7 +320,6 @@ public:
                 if (result >= 0)
                     result = avcodec_open2(video_decoder_, decoder, nullptr);
             }
-#endif
             if (result < 0)
             {
                 const std::string message =
@@ -331,10 +327,9 @@ public:
                 close();
                 return failure(message);
             }
-#ifdef _WIN32
             info.video.hardware_decoding =
-                video_hardware_decode_ && video_decoder_->pix_fmt == AV_PIX_FMT_D3D11;
-#endif
+                video_hardware_decode_ && video_device_ &&
+                video_decoder_->pix_fmt == static_cast<AVPixelFormat>(video_device_->hardware_pixel_format());
 
             video_packet_ = av_packet_alloc();
             video_frame_ = av_frame_alloc();
@@ -649,7 +644,6 @@ public:
         avcodec_free_context(&video_decoder_);
         av_buffer_unref(&hw_device_context_);
         video_hardware_decode_ = false;
-        video_device_shared_ = false;
         av_frame_free(&audio_frame_);
         av_packet_free(&audio_packet_);
         avcodec_free_context(&audio_decoder_);
@@ -1947,42 +1941,36 @@ private:
             frame_color_space == AVCOL_SPC_BT709 ||
             frame_color_space == AVCOL_SPC_BT470BG ||
             frame_color_space == AVCOL_SPC_SMPTE170M;
-#ifdef _WIN32
-        if (video_frame_->format == AV_PIX_FMT_D3D11 &&
-            video_device_shared_ && frame_rotation == 0 && output.hdr_transfer == 0 &&
+        if (video_device_ && video_device_->is_hardware_frame(video_frame_) &&
+            frame_rotation == 0 && output.hdr_transfer == 0 &&
             output.color_primaries == 0 && hardware_matrix_supported)
         {
             AVFrame* retained_frame = av_frame_clone(video_frame_);
             if (!retained_frame)
             {
                 av_frame_unref(video_frame_);
-                return failure("Unable to retain the D3D11 video frame.");
+                return failure("Unable to retain the hardware video frame.");
             }
 
-            ID3D11Texture2D* texture =
-                reinterpret_cast<ID3D11Texture2D*>(retained_frame->data[0]);
-            if (!texture)
+            PlatformVideoFrame platform_frame;
+            std::string retain_error;
+            if (!video_device_->retain_frame(retained_frame, platform_frame, retain_error))
             {
                 av_frame_free(&retained_frame);
                 av_frame_unref(video_frame_);
-                return failure("The D3D11 video frame has no texture.");
+                return failure(retain_error.empty()
+                    ? "Unable to retain the platform video frame."
+                    : retain_error);
             }
 
-            D3D11_TEXTURE2D_DESC texture_desc{};
-            texture->GetDesc(&texture_desc);
             output.width = retained_frame->width;
             output.height = retained_frame->height;
-            output.d3d11_texture = texture;
-            output.d3d11_array_slice = static_cast<uint32_t>(
-                reinterpret_cast<uintptr_t>(retained_frame->data[1]));
-            output.dxgi_format = static_cast<uint32_t>(texture_desc.Format);
-            output.hardware_frame_owner = std::shared_ptr<void>(
-                retained_frame,
-                [](void* frame)
-                {
-                    AVFrame* owned_frame = static_cast<AVFrame*>(frame);
-                    av_frame_free(&owned_frame);
-                });
+            output.native_video_handle = platform_frame.native_handle;
+            output.native_video_array_slice = platform_frame.array_slice;
+            output.native_video_format = platform_frame.format;
+            output.hardware_frame_owner = std::make_shared<RetainedVideoFrame>();
+            output.hardware_frame_owner->device = video_device_;
+            output.hardware_frame_owner->frame = std::move(platform_frame.owner);
 
             const AVStream* stream = format_context_->streams[video_stream_index_];
             AVRational sample_aspect_ratio = retained_frame->sample_aspect_ratio;
@@ -2004,31 +1992,28 @@ private:
             av_frame_unref(video_frame_);
             return success();
         }
-#endif
-#ifdef _WIN32
-        if (video_frame_->format == AV_PIX_FMT_D3D11)
+        if (video_device_ && video_device_->is_hardware_frame(video_frame_))
         {
             if (!transfer_frame_)
                 transfer_frame_ = av_frame_alloc();
             if (!transfer_frame_)
             {
                 av_frame_unref(video_frame_);
-                return failure("Unable to allocate a D3D11 video transfer frame.");
+                return failure("Unable to allocate a hardware video transfer frame.");
             }
 
             av_frame_unref(transfer_frame_);
-            const int transfer_result = av_hwframe_transfer_data(
-                transfer_frame_, video_frame_, 0);
-            if (transfer_result < 0)
+            std::string transfer_error;
+            if (!video_device_->transfer_frame(video_frame_, transfer_frame_, transfer_error))
             {
                 av_frame_unref(transfer_frame_);
                 av_frame_unref(video_frame_);
-                return failure("Unable to transfer a D3D11 video frame: " +
-                    ffmpeg_error(transfer_result));
+                return failure(transfer_error.empty()
+                    ? "Unable to transfer a platform video frame."
+                    : transfer_error);
             }
             source_frame = transfer_frame_;
         }
-#endif
         const int width = source_frame->width;
         const int height = source_frame->height;
         if (width <= 0 || height <= 0)
@@ -2408,52 +2393,31 @@ private:
         return success();
     }
 
-#ifdef _WIN32
-    void set_video_device(void* device) override
+    void set_video_device(std::shared_ptr<VideoDevice> device) override
     {
         std::lock_guard<std::mutex> lock(video_decode_mutex_);
-        video_device_ = static_cast<ID3D11Device*>(device);
-    }
-
-    bool create_video_hardware_device()
-    {
-        video_device_shared_ = false;
-        if (video_device_)
-        {
-            hw_device_context_ = av_hwdevice_ctx_alloc(AV_HWDEVICE_TYPE_D3D11VA);
-            if (hw_device_context_)
-            {
-                auto* device_context = static_cast<AVD3D11VADeviceContext*>(
-                    reinterpret_cast<AVHWDeviceContext*>(hw_device_context_->data)->hwctx);
-                device_context->device = video_device_;
-                device_context->device->AddRef();
-                device_context->device->GetImmediateContext(&device_context->device_context);
-                if (av_hwdevice_ctx_init(hw_device_context_) >= 0)
-                {
-                    video_device_shared_ = true;
-                    return true;
-                }
-                av_buffer_unref(&hw_device_context_);
-            }
-        }
-
-        return false;
+        video_device_ = std::move(device);
     }
 
     static AVPixelFormat select_video_pixel_format(
-        AVCodecContext*,
+        AVCodecContext* context,
         const AVPixelFormat* formats)
     {
+        auto* device = context
+            ? static_cast<VideoDevice*>(context->opaque)
+            : nullptr;
+        const AVPixelFormat preferred = device
+            ? static_cast<AVPixelFormat>(device->hardware_pixel_format())
+            : AV_PIX_FMT_NONE;
         for (const AVPixelFormat* format = formats;
              *format != AV_PIX_FMT_NONE;
              ++format)
         {
-            if (*format == AV_PIX_FMT_D3D11)
+            if (*format == preferred)
                 return *format;
         }
         return formats[0];
     }
-#endif
 
     int64_t video_clock_position_locked() const
     {
@@ -2503,9 +2467,7 @@ private:
     std::atomic<bool> audio_clock_valid_{false};
     std::atomic<bool> playback_ended_{false};
     std::atomic<bool> playback_failed_{false};
-#ifdef _WIN32
-    ID3D11Device* video_device_ = nullptr;
-#endif
+    std::shared_ptr<VideoDevice> video_device_;
     std::atomic<float> volume_{1.0f};
     std::atomic<float> playback_rate_{1.0f};
     std::function<void()> playback_end_callback_;
@@ -2529,7 +2491,6 @@ private:
     SwsContext* video_scaler_ = nullptr;
     AVBufferRef* hw_device_context_ = nullptr;
     bool video_hardware_decode_ = false;
-    bool video_device_shared_ = false;
     std::deque<AVPacket*> audio_packet_queue_;
     std::deque<AVPacket*> video_packet_queue_;
     std::deque<AVPacket*> subtitle_packet_queue_;
@@ -2654,8 +2615,8 @@ bool probe_ffmpeg_media(const std::string& source, MediaInfo& info, std::string&
     return true;
 }
 
-bool convert_d3d11_frame_to_bgra(
-    const std::shared_ptr<void>& frame_owner,
+bool convert_hardware_frame_to_bgra(
+    const std::shared_ptr<RetainedVideoFrame>& frame_owner,
     std::vector<uint8_t>& pixels,
     int& width,
     int& height,
@@ -2665,111 +2626,15 @@ bool convert_d3d11_frame_to_bgra(
     int ycbcr_full_range,
     std::string& error)
 {
-#ifdef _WIN32
-    auto* hardware_frame = static_cast<AVFrame*>(frame_owner.get());
-    if (!hardware_frame || hardware_frame->format != AV_PIX_FMT_D3D11)
+    if (!frame_owner || !frame_owner->device || !frame_owner->frame)
     {
-        error = "The retained frame is not a D3D11 hardware frame.";
+        error = "The retained hardware frame is no longer available.";
         return false;
     }
-
-    AVFrame* software_frame = av_frame_alloc();
-    if (!software_frame)
-    {
-        error = "Unable to allocate a software video frame.";
-        return false;
-    }
-
-    const int transfer_result = av_hwframe_transfer_data(
-        software_frame, hardware_frame, 0);
-    if (transfer_result < 0)
-    {
-        error = "Unable to download the D3D11 video frame: " +
-            ffmpeg_error(transfer_result);
-        av_frame_free(&software_frame);
-        return false;
-    }
-
-    SwsContext* scaler = sws_getContext(
-        software_frame->width,
-        software_frame->height,
-        static_cast<AVPixelFormat>(software_frame->format),
-        software_frame->width,
-        software_frame->height,
-        AV_PIX_FMT_BGRA,
-        SWS_BILINEAR,
-        nullptr,
-        nullptr,
-        nullptr);
-    if (!scaler)
-    {
-        error = "Unable to initialize hardware-frame BGRA conversion.";
-        av_frame_free(&software_frame);
-        return false;
-    }
-
-    int sws_color_space = ycbcr_matrix == 1 ? SWS_CS_ITU709 : SWS_CS_ITU601;
-    if (ycbcr_matrix > 1)
-    {
-        if (hardware_frame->colorspace == AVCOL_SPC_BT2020_NCL ||
-            hardware_frame->colorspace == AVCOL_SPC_BT2020_CL)
-            sws_color_space = SWS_CS_BT2020;
-        else if (hardware_frame->colorspace == AVCOL_SPC_SMPTE240M)
-            sws_color_space = SWS_CS_SMPTE240M;
-        else if (hardware_frame->colorspace == AVCOL_SPC_FCC)
-            sws_color_space = SWS_CS_FCC;
-    }
-    sws_setColorspaceDetails(
-        scaler,
-        sws_getCoefficients(sws_color_space),
-        ycbcr_full_range,
-        sws_getCoefficients(SWS_CS_DEFAULT),
-        1,
-        0,
-        1 << 16,
-        1 << 16);
-
-    width = software_frame->width;
-    height = software_frame->height;
-    stride = width * 4;
-    pixels.resize(static_cast<size_t>(stride) * height);
-    uint8_t* destination[] = {pixels.data()};
-    int destination_stride[] = {stride};
-    const int rows = sws_scale(
-        scaler,
-        software_frame->data,
-        software_frame->linesize,
-        0,
-        height,
-        destination,
-        destination_stride);
-    sws_freeContext(scaler);
-    av_frame_free(&software_frame);
-    if (rows != height)
-    {
-        pixels.clear();
-        error = "Unable to convert the downloaded video frame.";
-        return false;
-    }
-
-    AVRational sample_aspect_ratio = hardware_frame->sample_aspect_ratio;
-    if (sample_aspect_ratio.num > 0 && sample_aspect_ratio.den > 0)
-        display_aspect_ratio =
-            static_cast<float>(width) * sample_aspect_ratio.num /
-            (static_cast<float>(height) * sample_aspect_ratio.den);
-    else
-        display_aspect_ratio = static_cast<float>(width) / height;
-    return true;
-#else
-    (void)frame_owner;
-    (void)pixels;
-    (void)width;
-    (void)height;
-    (void)stride;
-    (void)display_aspect_ratio;
-    error = "D3D11 frame conversion is only available on Windows.";
-    return false;
-#endif
+    return frame_owner->device->convert_frame(
+        frame_owner->frame, pixels, width, height, stride,
+        display_aspect_ratio, ycbcr_matrix, ycbcr_full_range, error);
+}
 }
 
 }

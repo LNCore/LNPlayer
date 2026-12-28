@@ -301,6 +301,9 @@ target_include_directories(lnplayer
         "${SQLITE_INCLUDE_DIR}"
 )
 
+target_include_directories(lnplayer_platform SYSTEM PRIVATE "${FFMPEG_INCLUDE_DIR}")
+target_link_libraries(lnplayer_platform PRIVATE "${FFMPEG_AVUTIL_LIBRARY}" "${FFMPEG_SWSCALE_LIBRARY}")
+
 target_include_directories(lnplayer SYSTEM
     PRIVATE
         "${ASIO_INCLUDE_DIR}"

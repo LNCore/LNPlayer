@@ -10,7 +10,7 @@
 |---|---|---|
 | Player Core | Runtime、Player Instance、Playback Controller、Playback Session、播放时钟、命令协调、事件管理 | 目标目录 `player_player_core/`；当前源码仍位于 `player_core/` |
 | Codec / Media Pipeline | FFmpeg 适配、媒体探测、解封装、音视频/字幕解码、媒体滤镜 | 当前实现位于 `player_core/ffmpeg_media_backend.*`，后续归入 `player_player_core/` 内部媒体处理子系统 |
-| Platform Output | WASAPI、D3D11 等平台音视频设备输出、渲染和平台资源生命周期 | 当前分布于 `player_core/` 与 `windows/`，边界尚待整理 |
+| Platform Output | WASAPI、D3D11 等平台音视频设备输出、渲染和平台资源生命周期 | 音频与 D3D11 设备适配位于 `platform/`；Windows UI Renderer 位于 `windows/` |
 | Media Library | SQLite、音乐元数据、目录扫描、索引与查询 | 当前位于 `player_core/music_library.*` |
 | Public API | 稳定 C ABI 公共头文件及平台调用边界 | 当前位于 `player_core/include/` |
 
@@ -412,7 +412,7 @@ Windows 应用使用单一 `LNPlayer.exe`，通过启动参数选择音频或视
 - 视频 Seek 后刷新解码器和 Packet Queue；暂停保留最后一帧。
 - 全屏、快捷键、右键菜单、截图和逐帧操作的基础实现；支持加载外挂 SRT 字幕并在视频帧上叠加显示。
 
-Windows 视频链路现状：D3D11 Renderer 的 Device 通过 Windows 专用 C ABI 注入 FFmpeg D3D11VA；AVFrame 引用由可 retain/release 的帧所有者维持，Renderer 使用 Video Processor 将 NV12/P010 转为 BGRA 输出纹理，并通过 GPU event query 延迟释放硬件帧。软件解码帧走 BGRA 上传路径；硬件 Video Processor 失败时可按需下载硬件帧并转软件呈现。软件路径已解析 Display Matrix 旋转；视频帧携带色彩矩阵、范围和 PQ/HLG/BT.2020 基础元数据。D3D11 Pixel Shader 已提供基础亮度、对比度、饱和度、色调、锐化、降噪、灰度和基础 SDR Tone Mapping。字幕文本和位图已接入视频帧交付及 overlay。播放队列已支持 QSettings 持久化，视频多音轨和内嵌字幕轨道已接入。
+Windows 视频链路现状：D3D11 Renderer 的 Device 通过 Windows 专用 C ABI 注入平台 VideoDevice，再由平台适配器创建 FFmpeg D3D11VA 设备上下文；Core 只处理通用 VideoDevice/AVFrame 生命周期，不直接包含 D3D11 API。AVFrame 引用由可 retain/release 的帧所有者维持，Renderer 使用 Video Processor 将 NV12/P010 转为 BGRA 输出纹理，并通过 GPU event query 延迟释放硬件帧。软件解码帧走 BGRA 上传路径；硬件 Video Processor 失败时可按需下载硬件帧并转软件呈现。软件路径已解析 Display Matrix 旋转；视频帧携带色彩矩阵、范围和 PQ/HLG/BT.2020 基础元数据。D3D11 Pixel Shader 已提供基础亮度、对比度、饱和度、色调、锐化、降噪、灰度和基础 SDR Tone Mapping。字幕文本和位图已接入视频帧交付及 overlay。播放队列已支持 QSettings 持久化，视频多音轨和内嵌字幕轨道已接入。
 
 尚未完成或尚未验收的重点包括：ASS/SSA 完整样式/定位/特效；HDR10 Mastering Display、MaxCLL/MaxFALL 及更完整的色域/色调映射；滤镜管线的质量、组合和参数持久化；硬件旋转路径一致性；Core 独立 Video Frame Queue/显示 Scheduler 是否必要；视频帧 Pull 与命令控制之间的阻塞关系；Windows 多进程窗口模型、文件打开分发和安装部署。D3D11 实际设备和长时间播放验证尚未完成。GPU 拔出、驱动重置和多显卡异常恢复按当前项目约定延期。
 

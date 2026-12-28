@@ -51,9 +51,7 @@ public:
     PlaybackSession& operator=(const PlaybackSession&) = delete;
 
     SessionResult open(const std::string& source);
-#ifdef _WIN32
-    SessionResult set_video_device(void* device);
-#endif
+    SessionResult set_video_device(std::shared_ptr<VideoDevice> device);
     SessionResult play();
     SessionResult pause();
     SessionResult seek(int64_t position_ms);
@@ -81,9 +79,7 @@ private:
     void reset_media_state();
     void advance_generation();
 
-#ifdef _WIN32
-    void* video_device_ = nullptr;
-#endif
+    std::shared_ptr<VideoDevice> video_device_;
     MediaBackendFactory backend_factory_;
     mutable std::mutex mutex_;
     std::shared_ptr<MediaBackend> backend_;

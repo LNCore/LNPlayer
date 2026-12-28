@@ -58,6 +58,7 @@ add_executable(LNPlayerSessionConcurrencyTests
 target_include_directories(LNPlayerSessionConcurrencyTests
     PRIVATE
         "${PROJECT_SOURCE_DIR}/player_core"
+        "${PROJECT_SOURCE_DIR}/platform/interfaces"
 )
 
 add_test(NAME LNPlayer.SessionConcurrency COMMAND LNPlayerSessionConcurrencyTests)

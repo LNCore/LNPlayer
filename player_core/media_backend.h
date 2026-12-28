@@ -10,6 +10,9 @@
 namespace lnplayer
 {
 
+class VideoDevice;
+struct RetainedVideoFrame;
+
 struct MediaVideoInfo
 {
     std::string container_format;
@@ -115,20 +118,16 @@ struct VideoFrame
     int subtitle_width = 0;
     int subtitle_height = 0;
     int subtitle_stride = 0;
-#ifdef _WIN32
-    void* d3d11_texture = nullptr;
-    uint32_t d3d11_array_slice = 0;
-    uint32_t dxgi_format = 0;
-    std::shared_ptr<void> hardware_frame_owner;
-#endif
+    void* native_video_handle = nullptr;
+    uint32_t native_video_array_slice = 0;
+    uint32_t native_video_format = 0;
+    std::shared_ptr<RetainedVideoFrame> hardware_frame_owner;
 };
 
 class MediaBackend
 {
 public:
-#ifdef _WIN32
-    virtual void set_video_device(void* device) = 0;
-#endif
+    virtual void set_video_device(std::shared_ptr<VideoDevice> device) = 0;
     virtual ~MediaBackend() = default;
 
     virtual MediaBackendResult open(const std::string& source, MediaInfo& info) = 0;
