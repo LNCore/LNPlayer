@@ -1,19 +1,31 @@
-# LNPlayer Windows CI Runner image
+# LNPlayer Windows build environment
 
-This image is a reusable, self-contained Windows CI runner environment, not a build wrapper. It includes the LNPlayer Windows toolchain and both runner agents. Select GitHub Actions or GitLab Runner when starting the container with RUNNER_PROVIDER.
+This image contains only the Windows C++/Qt build toolchain. It does not install, configure, or start GitHub Actions Runner or GitLab Runner. The CI runner is managed separately and may use this image according to its supported executor model.
+
+## Centralized versions and components
+
+All image configuration is in [versions.psd1](versions.psd1). Change that file to update:
+- Windows base image.
+- Qt SDK version and MSVC package.
+- Visual Studio Build Tools installer URL and component/workload IDs.
+- Windows SDK version.
+- Default image tag.
+
+The Dockerfile and build script consume this configuration. Avoid maintaining version numbers or component selections in multiple places.
+
+The Visual Studio Build Tools bootstrap URL currently selects Microsoft's latest VS 2022 release; the component IDs and Windows SDK selection are pinned in the configuration. The Qt online installer bootstrap is resolved from Qt's official installer index; the requested Qt SDK version and package are configured centrally.
 
 ## Build requirements
 
-The build machine needs only:
+The build host needs:
+- Windows Docker host with Windows containers enabled.
+- Windows Server 2022 container compatibility and Hyper-V isolation.
+- Network access to Microsoft, Qt, and project dependency endpoints.
+- A Qt account installer JWT in the current PowerShell process as `QT_INSTALLER_JWT_TOKEN`.
 
-- Windows with Docker Desktop switched to Windows containers (or a compatible Windows Server Docker host).
-- Docker configured to build Windows Server 2022 containers with Hyper-V isolation.
-- Network access to Microsoft, Qt, GitHub, GitLab, and the dependency download endpoints.
-- A Qt account JWT for the official Qt online installer, supplied as the QT_INSTALLER_JWT_TOKEN process environment variable during the build.
+The build host does not need Visual Studio, MSVC, CMake, Ninja, Git, Qt, or an LNPlayer checkout. All development tools are installed inside the image.
 
-The build machine does not need Visual Studio, MSVC, CMake, Ninja, Git, Qt, Python, or an LNPlayer checkout. The build script does not read or copy any host development environment.
-
-Set the Qt installer token in the current PowerShell process without putting it in the command history:
+Set the Qt token without placing it in command history:
 
 ~~~powershell
 $secureToken = Read-Host "Qt installer JWT" -AsSecureString
@@ -28,71 +40,49 @@ finally {
 }
 ~~~
 
-The token is passed only to the intermediate Qt installation stage. The final runner image copies the Qt SDK directory, not the Qt account configuration. Docker may retain intermediate build cache metadata; use a short-lived Qt token and remove the build cache after the image is built if the build host is shared.
+The current Docker build passes the token as a build argument. This is not a secret-safe transport. Use a short-lived token and a trusted, non-shared build host; do not publish build logs or intermediate cache metadata containing credentials.
 
-## Image contents
-
-- Windows Server Core LTSC 2022 with .NET Framework 4.8.1 runtime.
-- Visual Studio 2022 Build Tools with MSVC x64, Windows SDK 10.0.26100, CMake, Ninja, Git, curl and NMake.
-- Qt 6.12.0 MSVC 2022 x64, including the Qt SVG add-on required by the current CMake project.
-- GitHub Actions Runner and GitLab Runner binaries, downloaded during the image build.
-- No repository checkout, runner registration token, Qt account file, or project build command is embedded in the final image.
-
-FFmpeg 8.1.2, Asio 1.38.2 and SQLite 3.54.1 are downloaded and prepared by LNPlayer's CMake configuration in the runner workspace. Keep runner workspaces persistent if you want the repository-local dependency cache reused across jobs.
-
-## Build the image
-
-The script uses its own directory as the Docker build context:
+## Build
 
 ~~~powershell
 .\docker\windows\build-image.ps1
 ~~~
 
-The script resolves the latest stable GitHub Actions Runner and GitLab Runner versions, then passes those exact versions into the image build. Pin versions explicitly for repeatable rebuilds:
+Override only the image tag when needed:
 
 ~~~powershell
-.\docker\windows\build-image.ps1 -ImageName "lnplayer-runner:2026.12" -GitHubRunnerVersion "2.x.x" -GitLabRunnerVersion "19.x.x"
+.\docker\windows\build-image.ps1 -ImageName "lnplayer-build-env:custom"
 ~~~
 
-The Dockerfile downloads and installs Visual Studio Build Tools, Qt, and both runner agents inside the image. The resulting image is independent of the build machine's installed software.
+## Image contents
 
-## Start as a GitHub Actions runner
+- Windows Server Core LTSC 2022 with .NET Framework 4.8.1 runtime.
+- Visual Studio 2022 Build Tools with MSVC x64, Windows SDK, CMake, Ninja, Git, curl and NMake.
+- Qt SDK for MSVC 2022 x64, including Qt SVG.
+- No CI runner binaries, runner registration, repository checkout, project-specific build wrapper, or embedded credentials.
 
-Create a repository-level or organization-level self-hosted runner registration token in GitHub. Pass the URL and short-lived token only at container startup; never put them in the Dockerfile or image.
+LNPlayer's CMake configuration downloads FFmpeg, Asio and SQLite dependencies in the checked-out workspace. Keep the workspace/dependency cache persistent if you want reuse between builds.
+
+## Run interactively
 
 ~~~powershell
-docker run -d --name lnplayer-github-runner --restart unless-stopped --isolation=hyperv -e RUNNER_PROVIDER=github -e GITHUB_URL="https://github.com/OWNER/REPOSITORY" -e GITHUB_TOKEN="REGISTRATION_TOKEN" -e RUNNER_NAME="lnplayer-windows-01" -e GITHUB_LABELS="self-hosted,Windows,X64,LNPlayer,MSVC2022,Qt6" -v lnplayer-github-state:C:\runner-state lnplayer-runner:2026.12
+docker run --rm -it --isolation=hyperv -v "${PWD}:C:\workspace" lnplayer-build-env:2026.12
 ~~~
 
-The runner runs in the foreground. Its registration data and work directory live in the named volume. To create an ephemeral runner that accepts one job and exits, set GITHUB_EPHEMERAL=true and use --restart no (do not use --restart unless-stopped); the container manager must then create a fresh container with a fresh registration token.
-
-This is a Windows shell runner. GitHub documents that Docker container actions and service containers require a Linux runner; do not route such jobs to this Windows runner.
-
-## Start as a GitLab Runner
-
-Create a GitLab project/group/instance runner and obtain its runner authentication token (usually prefixed glrt-):
+The container starts PowerShell in `C:\workspace`. Initialize the Visual Studio x64 developer environment before invoking CMake:
 
 ~~~powershell
-docker run -d --name lnplayer-gitlab-runner --restart unless-stopped --isolation=hyperv -e RUNNER_PROVIDER=gitlab -e GITLAB_URL="https://gitlab.example.com" -e GITLAB_RUNNER_TOKEN="glrt-REPLACE_ME" -v lnplayer-gitlab-state:C:\runner-state lnplayer-runner:2026.12
+cmd /c '"C:\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 && set' | ForEach-Object {
+    if ($_ -match '^([^=]+)=(.*)$') { Set-Item "Env:$($matches[1])" $matches[2] }
+}
+$env:QT_ROOT = "C:\Qt\6.12.0\msvc2022_64"
+$env:CMAKE_PREFIX_PATH = $env:QT_ROOT
 ~~~
 
-Create the runner in GitLab first and set its description and tags in the GitLab UI (for example, windows, lnplayer, msvc2022, qt6). With a runner authentication token, GitLab owns those runner attributes; the entrypoint only registers the token and selects the local shell executor. It then starts GitLab Runner in the foreground. The config and working directory persist in the named volume. Jobs execute inside this container; this image is not a Docker executor manager and does not run nested Docker containers.
+The Qt path must match `QtVersion` in `versions.psd1`.
 
-## Distribute to other Windows devices
+## Boundaries
 
-Export/import the image:
-
-~~~powershell
-docker save -o LNPlayer-runner-2026.12.tar lnplayer-runner:2026.12
-docker load -i LNPlayer-runner-2026.12.tar
-~~~
-
-Alternatively, push/pull through a private container registry. Other devices need a compatible Windows Docker host configured for Windows containers and Hyper-V isolation, with Windows Server 2022 container compatibility. The runtime host does not need Visual Studio, Qt, CMake, Ninja, Git, Python, or any other development tool installed.
-
-## Boundaries and security
-
-- The image is for CI compilation and tests. D3D11 hardware acceleration, WASAPI devices, and real playback still require host-side validation.
-- Windows containers do not support Docker-in-Docker. Do not configure a nested docker-windows executor inside this container.
-- Do not mount the Docker engine named pipe unless a job explicitly needs host Docker control; that grants substantial control over the host.
-- Keep runner state volumes private: they contain runner credentials.
-- Visual Studio Build Tools, Qt, and FFmpeg have separate licensing obligations. Restrict image distribution to users covered by those terms; do not publish the image publicly.
+- This is a build environment image, not a CI runner manager. Install and run the selected CI runner separately.
+- D3D11 hardware acceleration, WASAPI devices and real playback still require host-side validation.
+- Visual Studio Build Tools and Qt have separate licensing obligations. Restrict image distribution to users covered by those terms.
