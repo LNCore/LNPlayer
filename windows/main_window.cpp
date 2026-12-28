@@ -1061,7 +1061,7 @@ MainWindow::MainWindow(
     {
         title_bar_ = new QWidget(this);
         title_bar_->setObjectName(QStringLiteral("windowTitleBar"));
-        title_bar_->setFixedHeight(36);
+        title_bar_->setFixedHeight(44);
         auto* title_layout = new QHBoxLayout(title_bar_);
         title_layout->setContentsMargins(12, 0, 0, 0);
         title_layout->setSpacing(0);
@@ -1082,7 +1082,7 @@ MainWindow::MainWindow(
     minimize_button->setProperty("iconOnly", true);
         minimize_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Minimize, QColor(QStringLiteral("#68707C"))));
         minimize_button->setIconSize(QSize(18, 18));
-        minimize_button->setFixedSize(46, 36);
+        minimize_button->setFixedSize(46, 44);
         minimize_button->setToolTip(QStringLiteral("最小化"));
         minimize_button->setAccessibleName(QStringLiteral("最小化"));
         title_layout->addWidget(minimize_button);
@@ -1091,7 +1091,7 @@ MainWindow::MainWindow(
         maximize_button->setObjectName(QStringLiteral("maximizeWindowButton"));
         maximize_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Maximize, QColor(QStringLiteral("#68707C"))));
         maximize_button->setIconSize(QSize(18, 18));
-        maximize_button->setFixedSize(46, 36);
+        maximize_button->setFixedSize(46, 44);
         maximize_button->setToolTip(QStringLiteral("最大化"));
         maximize_button->setAccessibleName(QStringLiteral("最大化"));
         title_layout->addWidget(maximize_button);
@@ -1100,7 +1100,7 @@ MainWindow::MainWindow(
         close_button->setObjectName(QStringLiteral("closeWindowButton"));
         close_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Close, QColor(QStringLiteral("#68707C"))));
         close_button->setIconSize(QSize(18, 18));
-        close_button->setFixedSize(46, 36);
+        close_button->setFixedSize(46, 44);
         close_button->setToolTip(QStringLiteral("关闭"));
         close_button->setAccessibleName(QStringLiteral("关闭"));
         title_layout->addWidget(close_button);
