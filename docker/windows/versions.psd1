@@ -24,6 +24,7 @@
     NsisInstallPath = "C:\Tools\NSIS"
     NsisInstallerUrl = "https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13-setup.exe"
     FfmpegVersion = "8.1.2"
+    FfmpegLicense = "lgpl"
     FfmpegArchiveUrl = "https://github.com/System233/ffmpeg-msvc-prebuilt/releases/download/ffmpeg-8.1.2/ffmpeg-8.1.2_x64-windows-shared-lgpl.zip"
     FfmpegSha256 = "9aa07ea8d428ae9d9f1e6eb8fb7f8ec6aa916ac501e13785b21f371be7412526"
     FfmpegInstallPath = "C:\SDK\ffmpeg"
