@@ -1220,7 +1220,7 @@ MainWindow::MainWindow(
         playlist_widget_ = new QListWidget(content);
         playlist_widget_->setItemDelegate(new PlaylistItemDelegate(playlist_widget_));
         playlist_widget_->setMinimumWidth(210);
-        playlist_widget_->setStyleSheet(QStringLiteral("QListWidget::item { padding: 1px 3px; }"));
+        playlist_widget_->setStyleSheet(QStringLiteral("QListWidget::item { padding: 5px 8px; border-radius: 5px; }"));
         playlist_widget_->setDragDropMode(QAbstractItemView::InternalMove);
         playlist_widget_->setDropIndicatorShown(true);
         playlist_widget_->setAcceptDrops(true);
@@ -1905,7 +1905,7 @@ MainWindow::MainWindow(
     volume_button->setIcon(PlayerIcons::make(volume_slider_->value() == 0
         ? PlayerIcons::Name::VolumeMuted : PlayerIcons::Name::Volume));
     volume_button->setIconSize(QSize(20, 20));
-    volume_button->setFixedSize(34, 30);
+    volume_button->setFixedSize(36, 36);
     volume_button->setToolTip(QStringLiteral("静音切换"));
     volume_button->setAccessibleName(QStringLiteral("静音切换"));
     volume_button->setStyleSheet(QStringLiteral("QPushButton { padding: 1px; border: 0; background: transparent; }"));
@@ -1940,13 +1940,15 @@ MainWindow::MainWindow(
         button->setText(QString());
         button->setIcon(PlayerIcons::make(icon));
         button->setIconSize(QSize(20, 20));
-        button->setFixedSize(36, 32);
+        button->setFixedSize(36, 36);
         button->setToolTip(tooltip);
         button->setAccessibleName(accessible_name);
         button->setStyleSheet(QString());
     };
     set_transport_icon(play_button_, PlayerIcons::Name::Play,
         QStringLiteral("播放"), QStringLiteral("播放"));
+    play_button_->setFixedSize(40, 40);
+    play_button_->setIconSize(QSize(20, 20));
     set_transport_icon(stop_button_, PlayerIcons::Name::Stop,
         QStringLiteral("停止"), QStringLiteral("停止"));
     auto* previous_button = new QPushButton(control_panel_);
@@ -1980,7 +1982,7 @@ MainWindow::MainWindow(
             playlist_panel_visible_ ? QColor(QStringLiteral("#F5AAB1"))
                 : QColor(QStringLiteral("#dce5f0"))));
         playlist_toggle_button_->setIconSize(QSize(20, 20));
-        playlist_toggle_button_->setFixedSize(36, 32);
+        playlist_toggle_button_->setFixedSize(36, 36);
         playlist_toggle_button_->setToolTip(playlist_panel_visible_
             ? QStringLiteral("隐藏播放列表") : QStringLiteral("显示播放列表"));
         playlist_toggle_button_->setAccessibleName(playlist_toggle_button_->toolTip());
@@ -2007,7 +2009,7 @@ MainWindow::MainWindow(
     audio_tracks_button->setProperty("iconOnly", true);
     audio_tracks_button->setIcon(PlayerIcons::make(PlayerIcons::Name::AudioTrack));
     audio_tracks_button->setIconSize(QSize(20, 20));
-    audio_tracks_button->setFixedSize(36, 32);
+    audio_tracks_button->setFixedSize(36, 36);
     audio_tracks_button->setToolTip(QStringLiteral("切换音轨"));
     audio_tracks_button->setAccessibleName(QStringLiteral("切换音轨"));
     audio_tracks_button->setStyleSheet(QString());
@@ -2017,7 +2019,7 @@ MainWindow::MainWindow(
     subtitles_button->setProperty("iconOnly", true);
     subtitles_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Subtitles));
     subtitles_button->setIconSize(QSize(20, 20));
-    subtitles_button->setFixedSize(36, 32);
+    subtitles_button->setFixedSize(36, 36);
     subtitles_button->setToolTip(QStringLiteral("切换字幕"));
     subtitles_button->setAccessibleName(QStringLiteral("切换字幕"));
     subtitles_button->setStyleSheet(QString());
