@@ -20,7 +20,7 @@ const current = computed(() => items.value.find(x => x.id === currentId.value) |
 const playing = ref(false), progress = ref(0), volume = ref(68), muted = ref(false)
 const playlistOpen = ref(true), settingsOpen = ref(false), fullscreen = ref(false), maximized = ref(false)
 const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref(''), previewState = ref('empty')
-const repeatMode = ref('off'), speed = ref('1.0×'), search = ref(''), autoNext = ref(true)
+const repeatMode = ref('off'), speed = ref('1.0×'), search = ref(''), autoNext = ref(true), settingsState = ref({})
 const elapsed = computed(() => formatTime(current.value ? Math.floor(current.value.duration * progress.value / 100) : 0))
 const durationText = computed(() => formatTime(current.value?.duration || 0))
 const filteredItems = computed(() => items.value.filter(x => x.name.toLocaleLowerCase().includes(search.value.toLocaleLowerCase())))
@@ -53,7 +53,8 @@ function openPopup(name) { popup.value=popup.value===name?'':name; menuOpen.valu
 function removeItem(item) { const index=items.value.findIndex(x=>x.id===item.id); items.value=items.value.filter(x=>x.id!==item.id); if(currentId.value===item.id){const next=items.value[Math.min(index,items.value.length-1)];currentId.value=next?.id??null;progress.value=0;playing.value=false} }
 function moveItem(id,delta){const from=items.value.findIndex(x=>x.id===id),to=from+delta;if(from<0||to<0||to>=items.value.length)return;const next=[...items.value];[next[from],next[to]]=[next[to],next[from]];items.value=next}
 function removeSelected(ids){if(!ids?.length)return;const removedCurrent=ids.includes(currentId.value);items.value=items.value.filter(x=>!ids.includes(x.id));if(removedCurrent){currentId.value=items.value[0]?.id??null;progress.value=0;playing.value=false}}
-function clearQueue() { if(!window.confirm('确定清空当前演示队列？')) return; items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空') }
+function clearQueue() { if(settingsState.value.confirmClear!==false&&!window.confirm('确定清空当前演示队列？')) return; items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空') }
+function applySettings(settings) { settingsState.value={...settings}; autoNext.value=settings.autoNext; speed.value=settings.speed||'1.0×'; repeatMode.value=({ '关闭':'off','列表循环':'all','单项循环':'one' })[settings.repeat]||'off'; playlistOpen.value=settings.showPlaylist!==false; }
 function onKey(e) {
   if (settingsOpen.value) return
   if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName) || e.altKey || e.ctrlKey || e.metaKey) return
@@ -135,11 +136,11 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
         </div>
       </section>
 
-      <PlaylistPanel v-if="playlistOpen" :items="filteredItems" :all-count="items.length" :current-id="currentId" :search="search" @update:search="search=$event" @select="selectItem" @remove="removeItem" @move="moveItem" @remove-selected="removeSelected" @clear="clearQueue" @add-demo="loadDemo" @close="playlistOpen=false"/>
+      <PlaylistPanel v-if="playlistOpen" :items="filteredItems" :all-count="items.length" :total-duration="items.reduce((n,x)=>n+x.duration,0)" :current-id="currentId" :search="search" @update:search="search=$event" @select="selectItem" @remove="removeItem" @move="moveItem" @remove-selected="removeSelected" @clear="clearQueue" @add-demo="loadDemo" @close="playlistOpen=false"/>
     </section>
 
     <footer class="statusbar"><span><span class="status-light"></span>{{ current ? (playing?'演示播放中':'已载入演示媒体') : '就绪' }}</span><span class="status-right">{{ current ? '媒体参数为演示数据' : '本地视频播放器' }} <span class="status-divider">·</span> Vue 3 交互原型</span></footer>
     <div v-if="notice" class="notice-toast" role="status" aria-live="polite"><Info :size="15"/>{{ notice }}<button aria-label="关闭提示" @click="notice=''"><X :size="14"/></button></div>
-    <SettingsPanel v-if="settingsOpen" :auto-next="autoNext" @update:auto-next="autoNext=$event" @close="settingsOpen=false"/>
+    <SettingsPanel v-if="settingsOpen" :auto-next="autoNext" :settings="settingsState" @update:auto-next="autoNext=$event" @apply="applySettings" @close="settingsOpen=false"/>
   </main>
 </template>

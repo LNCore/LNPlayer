@@ -2,8 +2,8 @@
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, AlertCircle, Search, RotateCcw } from 'lucide-vue-next'
 
-const props=defineProps({autoNext:{type:Boolean,default:true}})
-const emit=defineEmits(['close','update:auto-next'])
+const props=defineProps({autoNext:{type:Boolean,default:true},settings:{type:Object,default:()=>({})}})
+const emit=defineEmits(['close','update:auto-next','apply'])
 const groups=[
   {name:'常规',icon:Settings2,desc:'启动、文件关联与配置位置'},
   {name:'播放',icon:PlayCircle,desc:'播放行为、队列策略与默认速度'},
@@ -27,7 +27,7 @@ const defaults={
   shortcutQuery:'',shotFormat:'PNG',shotDirectory:'Data/Screenshots',shotPattern:'{filename}_{timestamp}',shotQuality:92,
   diagnostics:'标准'
 }
-const draft=ref({...defaults})
+const draft=ref({...defaults,...props.settings,autoNext:props.settings.autoNext??props.autoNext})
 const active=ref('常规'),dirty=ref(false),saved=ref(false),query=ref('')
 const dialogRef=ref(null)
 let previousFocus=null
@@ -40,7 +40,7 @@ const shortcuts=[
 const filteredShortcuts=computed(()=>shortcuts.filter(x=>x.join(' ').toLocaleLowerCase().includes(query.value.toLocaleLowerCase())))
 function changed(){dirty.value=true;saved.value=false}
 function set(key,value){draft.value[key]=value;changed()}
-function apply(){emit('update:auto-next',draft.value.autoNext);dirty.value=false;saved.value=true}
+function apply(){const applied={...draft.value};emit('apply',applied);emit('update:auto-next',applied.autoNext);dirty.value=false;saved.value=true}
 function reset(){
   const keys={
     '常规':['rememberWindow','rememberPosition','openLastQueue','confirmClear'],
