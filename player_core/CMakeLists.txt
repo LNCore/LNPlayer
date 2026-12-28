@@ -52,34 +52,37 @@ find_path(ASIO_INCLUDE_DIR
 )
 message(STATUS "[LNPlayer] Asio ready.")
 
-if(DEFINED ENV{LNPLAYER_FFMPEG_VERSION} AND NOT DEFINED LNPLAYER_FFMPEG_VERSION)
+if(DEFINED ENV{LNPLAYER_FFMPEG_VERSION})
     set(_lnplayer_ffmpeg_version_default "$ENV{LNPLAYER_FFMPEG_VERSION}")
 else()
     set(_lnplayer_ffmpeg_version_default "8.1.2")
 endif()
 set(LNPLAYER_FFMPEG_VERSION "${_lnplayer_ffmpeg_version_default}" CACHE STRING
-    "Pinned FFmpeg version used by the automatic SDK download")
-if(DEFINED ENV{LNPLAYER_FFMPEG_LICENSE} AND NOT DEFINED LNPLAYER_FFMPEG_LICENSE)
+    "Pinned FFmpeg version used by the automatic SDK download" FORCE)
+
+if(DEFINED ENV{LNPLAYER_FFMPEG_LICENSE})
     set(_lnplayer_ffmpeg_license_default "$ENV{LNPLAYER_FFMPEG_LICENSE}")
 else()
     set(_lnplayer_ffmpeg_license_default "lgpl")
 endif()
 set(LNPLAYER_FFMPEG_LICENSE "${_lnplayer_ffmpeg_license_default}" CACHE STRING
-    "FFmpeg prebuilt license variant (lgpl or gpl)")
-if(DEFINED ENV{LNPLAYER_FFMPEG_SHA256} AND NOT DEFINED LNPLAYER_FFMPEG_SHA256)
+    "FFmpeg prebuilt license variant (lgpl or gpl)" FORCE)
+
+if(DEFINED ENV{LNPLAYER_FFMPEG_SHA256})
     set(_lnplayer_ffmpeg_sha256_default "$ENV{LNPLAYER_FFMPEG_SHA256}")
 else()
     set(_lnplayer_ffmpeg_sha256_default "9aa07ea8d428ae9d9f1e6eb8fb7f8ec6aa916ac501e13785b21f371be7412526")
 endif()
 set(LNPLAYER_FFMPEG_SHA256 "${_lnplayer_ffmpeg_sha256_default}" CACHE STRING
-    "Expected SHA-256 for the pinned FFmpeg SDK archive")
-if(DEFINED ENV{LNPLAYER_FFMPEG_ROOT} AND NOT DEFINED LNPLAYER_FFMPEG_ROOT)
+    "Expected SHA-256 for the pinned FFmpeg SDK archive" FORCE)
+
+if(DEFINED ENV{LNPLAYER_FFMPEG_ROOT})
     set(_lnplayer_ffmpeg_default "$ENV{LNPLAYER_FFMPEG_ROOT}")
 else()
     set(_lnplayer_ffmpeg_default "${PROJECT_SOURCE_DIR}/3rd_cache/ffmpeg")
 endif()
 set(LNPLAYER_FFMPEG_ROOT "${_lnplayer_ffmpeg_default}" CACHE PATH
-    "Root directory of the FFmpeg development SDK")
+    "Root directory of the FFmpeg development SDK" FORCE)
 
 option(LNPLAYER_DOWNLOAD_FFMPEG
     "Download the pinned MSVC FFmpeg SDK when it is not available locally"
