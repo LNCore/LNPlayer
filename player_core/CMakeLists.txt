@@ -56,7 +56,12 @@ set(LNPLAYER_FFMPEG_VERSION "8.1.2" CACHE STRING
     "Pinned FFmpeg version used by the automatic SDK download" FORCE)
 set(LNPLAYER_FFMPEG_LICENSE "lgpl" CACHE STRING
     "FFmpeg prebuilt license variant (lgpl or gpl)")
-set(LNPLAYER_FFMPEG_ROOT "${PROJECT_SOURCE_DIR}/3rd_cache/ffmpeg" CACHE PATH
+if(DEFINED ENV{LNPLAYER_FFMPEG_ROOT} AND NOT DEFINED LNPLAYER_FFMPEG_ROOT)
+    set(_lnplayer_ffmpeg_default "$ENV{LNPLAYER_FFMPEG_ROOT}")
+else()
+    set(_lnplayer_ffmpeg_default "${PROJECT_SOURCE_DIR}/3rd_cache/ffmpeg")
+endif()
+set(LNPLAYER_FFMPEG_ROOT "${_lnplayer_ffmpeg_default}" CACHE PATH
     "Root directory of the FFmpeg development SDK")
 
 option(LNPLAYER_DOWNLOAD_FFMPEG
@@ -102,7 +107,7 @@ if(NOT EXISTS "${LNPLAYER_FFMPEG_ROOT}/include/libavformat/avformat.h")
             "-DURL=${_ffmpeg_url}"
             "-DOUTPUT_FILE=${_ffmpeg_archive}"
             "-DCURL_EXECUTABLE=${LNPLAYER_CURL_EXECUTABLE}"
-            "-DEXPECTED_SHA256=80dc78fd43aa32e7c3b75401d0aae8bcd260127e528999198ac9d0b033a854df"
+            "-DEXPECTED_SHA256=9aa07ea8d428ae9d9f1e6eb8fb7f8ec6aa916ac501e13785b21f371be7412526"
             -P "${PROJECT_SOURCE_DIR}/cmake/DownloadFile.cmake"
         RESULT_VARIABLE _ffmpeg_download_result
     )
