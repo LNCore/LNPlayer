@@ -8,7 +8,7 @@ All image configuration is in [versions.psd1](versions.psd1). Change that file t
 - Windows base image.
 - Qt SDK version and MSVC package.
 - Visual Studio Build Tools installer URL and component/workload IDs.
-- Windows SDK version.
+- Windows SDK component (26100).
 - Default image tag.
 
 The Dockerfile and build script consume this configuration. Avoid maintaining version numbers or component selections in multiple places.
@@ -79,7 +79,7 @@ $env:QT_ROOT = "C:\Qt\6.12.0\msvc2022_64"
 $env:CMAKE_PREFIX_PATH = $env:QT_ROOT
 ~~~
 
-The Qt path must match `QtVersion` in `versions.psd1`.
+To avoid duplicating the Qt version, derive the path from the configuration file:
 
 ## Boundaries
 
