@@ -26,7 +26,7 @@ RUN New-Item -ItemType Directory -Force $env:VS_INSTALL_PATH, C:/TEMP | Out-Null
 
 COPY --from=qt-sdk C:/Qt C:/Qt
 
-RUN $qtConfig = Join-Path $env:QT_ROOT 'lib\cmake\Qt6\Qt6Config.cmake'; if (-not (Test-Path $qtConfig)) { throw "Qt CMake package is missing: $qtConfig" }; if (-not (Test-Path (Join-Path $env:QT_ROOT 'lib\cmake\Qt6Svg\Qt6SvgConfig.cmake'))) { throw 'Qt SVG CMake package is missing.' }; if (-not (Test-Path 'C:\BuildTools\Common7\Tools\VsDevCmd.bat')) { throw 'Visual Studio Build Tools installation is incomplete.' }; Remove-Item C:/TEMP -Recurse -Force
+RUN $qtConfig = Join-Path $env:QT_ROOT 'lib\cmake\Qt6\Qt6Config.cmake'; if (-not (Test-Path $qtConfig)) { throw "Qt CMake package is missing: $qtConfig" }; if (-not (Test-Path (Join-Path $env:QT_ROOT 'lib\cmake\Qt6Svg\Qt6SvgConfig.cmake'))) { throw 'Qt SVG CMake package is missing.' }; $vsDevCmd = Join-Path $env:VS_INSTALL_PATH 'Common7\Tools\VsDevCmd.bat'; if (-not (Test-Path $vsDevCmd)) { throw 'Visual Studio Build Tools installation is incomplete.' }; Remove-Item C:/TEMP -Recurse -Force
 
 WORKDIR C:/workspace
 CMD ["powershell.exe", "-NoLogo", "-NoExit"]
