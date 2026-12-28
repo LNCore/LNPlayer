@@ -42,7 +42,7 @@ if(WIN32)
 endif()
 
 add_subdirectory(platform)
-add_subdirectory(core)
+add_subdirectory(player_core)
 
 if(WIN32)
     enable_language(RC)

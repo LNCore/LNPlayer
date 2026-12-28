@@ -2,19 +2,19 @@
 
 ## 0. 模块命名与职责边界（强制约定）
 
-播放器核心模块的目录名称统一改为 **`player_core/`**。`player_core` 表示 Player Core，负责播放器实例及运行时生命周期、播放控制、播放会话、播放状态、播放队列、媒体处理协调和事件通知；它不是编解码模块的别名。不得继续使用含义过于宽泛的 `core/` 作为该模块的最终目录名，也不得将其改名为 `codec/`。
+播放器核心模块的目录名称统一改为 **`player_player_core/`**。`player_core` 表示 Player Core，负责播放器实例及运行时生命周期、播放控制、播放会话、播放状态、播放队列、媒体处理协调和事件通知；它不是编解码模块的别名。不得继续使用含义过于宽泛的 `player_core/` 作为该模块的最终目录名，也不得将其改名为 `codec/`。
 
 媒体编解码是 Player Core 使用的子系统，统一称为 **Codec / Media Pipeline**：负责媒体探测、解封装、音视频/字幕解码及媒体数据转换；它不负责播放器实例生命周期、播放命令和整体播放状态机。
 
 | 逻辑职责 | 职责范围 | 当前源码位置/实现边界 |
 |---|---|---|
-| Player Core | Runtime、Player Instance、Playback Controller、Playback Session、播放时钟、命令协调、事件管理 | 目标目录 `player_core/`；当前源码仍位于 `core/` |
-| Codec / Media Pipeline | FFmpeg 适配、媒体探测、解封装、音视频/字幕解码、媒体滤镜 | 当前实现位于 `core/ffmpeg_media_backend.*`，后续归入 `player_core/` 内部媒体处理子系统 |
-| Platform Output | WASAPI、D3D11 等平台音视频设备输出、渲染和平台资源生命周期 | 当前分布于 `core/` 与 `windows/`，边界尚待整理 |
-| Media Library | SQLite、音乐元数据、目录扫描、索引与查询 | 当前位于 `core/music_library.*` |
-| Public API | 稳定 C ABI 公共头文件及平台调用边界 | 当前位于 `core/include/` |
+| Player Core | Runtime、Player Instance、Playback Controller、Playback Session、播放时钟、命令协调、事件管理 | 目标目录 `player_player_core/`；当前源码仍位于 `player_core/` |
+| Codec / Media Pipeline | FFmpeg 适配、媒体探测、解封装、音视频/字幕解码、媒体滤镜 | 当前实现位于 `player_core/ffmpeg_media_backend.*`，后续归入 `player_player_core/` 内部媒体处理子系统 |
+| Platform Output | WASAPI、D3D11 等平台音视频设备输出、渲染和平台资源生命周期 | 当前分布于 `player_core/` 与 `windows/`，边界尚待整理 |
+| Media Library | SQLite、音乐元数据、目录扫描、索引与查询 | 当前位于 `player_core/music_library.*` |
+| Public API | 稳定 C ABI 公共头文件及平台调用边界 | 当前位于 `player_core/include/` |
 
-以上是逻辑职责，不要求每个职责立即成为独立动态库，也不要求为了形式拆出大量小目录或小文件。源码目录重命名为 `player_core/` 时，应一次性同步源码路径、include、CMake、测试和文档；平台输出与媒体库是否移出该目录，另按真实依赖决定。Codec 先作为 Player Core 内部子系统，不预设必须建立独立顶层目录。
+以上是逻辑职责，不要求每个职责立即成为独立动态库，也不要求为了形式拆出大量小目录或小文件。源码目录重命名为 `player_player_core/` 时，应一次性同步源码路径、include、CMake、测试和文档；平台输出与媒体库是否移出该目录，另按真实依赖决定。Codec 先作为 Player Core 内部子系统，不预设必须建立独立顶层目录。
 
 依赖方向固定为：Player Core 通过媒体后端接口使用 Codec；Codec 不依赖 Qt、平台 UI 或具体音频设备；Platform Output 实现播放核心所需的平台输出接口；Public API 只暴露稳定 C ABI，不泄漏 FFmpeg、Qt、Win32 或 C++ 内部类型。
 
@@ -126,7 +126,7 @@ flowchart TD
 ### 2.6 本地数据层
 #### 2.6.1 SQLite 音乐库存储实现
 
-当前音乐库存储模块为 `MusicLibrary`，实现暂位于 `core/music_library.h/.cpp`（目录重命名后再按职责决定是否迁出 `player_core/`），使用 SQLite Amalgamation 提供的 `sqlite3.h` API。
+当前音乐库存储模块为 `MusicLibrary`，实现暂位于 `player_core/music_library.h/.cpp`（目录重命名后再按职责决定是否迁出 `player_player_core/`），使用 SQLite Amalgamation 提供的 `sqlite3.h` API。
 
 - 数据库默认位置：Windows `%LOCALAPPDATA%/LNPlayer/library.db`；其他平台使用 `XDG_DATA_HOME` 或用户数据目录。
 - 数据库启用外键、WAL 日志模式和 5 秒 busy timeout。
@@ -326,7 +326,7 @@ Player 销毁是生命周期屏障，不是普通的异步播放命令。销毁�
 
 ### 4.6 C ABI v1 契约
 
-公开头文件为 `core/include/lnplayer.h`，只使用 C 兼容类型；平台 UI 只依赖该头文件，不接触 Core 内部 C++ 类、Asio、FFmpeg 或平台图形对象。
+公开头文件为 `player_core/include/lnplayer.h`，只使用 C 兼容类型；平台 UI 只依赖该头文件，不接触 Core 内部 C++ 类、Asio、FFmpeg 或平台图形对象。
 
 - 句柄使用不透明的 `lnplayer_t*`。每个进程最多创建一个实例；重复创建返回 `LNPLAYER_RESULT_ALREADY_EXISTS`。
 - `lnplayer_create` 接收可选配置，配置通过 `struct_size` 支持后续扩展；创建成功后返回句柄。
@@ -669,7 +669,7 @@ Windows 每个播放器窗口运行在独立子进程中，因此每个窗口进
 
 ## 8. Core C ABI 接口与事件系统
 
-Core 对外提供稳定的 C ABI，公共头文件位于 `core/include/lnplayer.h`。C ABI 是 Windows Qt UI 与 Android JNI Bridge 共同使用的边界；内部 C++ 类型、FFmpeg 上下文和线程对象均不得泄漏到该边界。
+Core 对外提供稳定的 C ABI，公共头文件位于 `player_core/include/lnplayer.h`。C ABI 是 Windows Qt UI 与 Android JNI Bridge 共同使用的边界；内部 C++ 类型、FFmpeg 上下文和线程对象均不得泄漏到该边界。
 
 
 ### 8.1 Runtime 与 Player 句柄
@@ -843,7 +843,7 @@ Windows Qt 与 Android JNI 共用同一套 C ABI 语义：
 - 每个进程只有一个 Player；Runtime 创建第二个 Player 必须失败。
 - 两个平台对提交结果、同步操作最终结果、异步操作完成事件、主动事件、错误码和内存有效期的理解必须一致。
 
-本节定义接口契约和建议模型，不代表具体函数签名、枚举数值和结构体布局已经冻结。正式实现前应据此设计并审查 `core/include/lnplayer.h`。
+本节定义接口契约和建议模型，不代表具体函数签名、枚举数值和结构体布局已经冻结。正式实现前应据此设计并审查 `player_core/include/lnplayer.h`。
 
 ### 7.8 Standalone Asio 构建约束
 

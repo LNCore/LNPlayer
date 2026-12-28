@@ -52,12 +52,12 @@ set_tests_properties(LNPlayer.Subtitles PROPERTIES
 
 add_executable(LNPlayerSessionConcurrencyTests
     session_concurrency_tests.cpp
-    "${PROJECT_SOURCE_DIR}/core/playback_session.cpp"
+    "${PROJECT_SOURCE_DIR}/player_core/playback_session.cpp"
 )
 
 target_include_directories(LNPlayerSessionConcurrencyTests
     PRIVATE
-        "${PROJECT_SOURCE_DIR}/core"
+        "${PROJECT_SOURCE_DIR}/player_core"
 )
 
 add_test(NAME LNPlayer.SessionConcurrency COMMAND LNPlayerSessionConcurrencyTests)
