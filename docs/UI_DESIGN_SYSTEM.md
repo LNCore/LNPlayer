@@ -228,3 +228,6 @@
 
 ## 12.1 设置中心与队列完整性
 设置中心十类页面的字段和状态定义见 `design/video-player/SPEC.md` 第 18 节及 Vue `SettingsPanel.vue`。设置页必须采用草稿/应用/放弃事务；运行时信息只读且必须来自真实 Qt/Core 数据。播放列表支持筛选结果选择、批量移除和可键盘操作的顺序调整，拖放不得成为唯一操作方式。
+
+
+页面级目录：`design/video-player/UI_SCREEN_CATALOG.md`。第三轮原型已补齐十类设置页面、队列批量操作/顺序调整及设置对话框焦点逻辑；其余运行验证门禁以 `design/video-player/SPEC.md` 第 20 节为准。
