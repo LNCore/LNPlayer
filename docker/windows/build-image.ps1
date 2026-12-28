@@ -30,7 +30,6 @@ $dockerArgs = @(
     "--build-arg", "VS_INSTALLER_URL=$($config.VisualStudioInstallerUrl)",
     "--build-arg", "VS_INSTALL_PATH=$($config.VisualStudioInstallPath)",
     "--build-arg", "VS_COMPONENTS=$components",
-    "--build-arg", "WINDOWS_SDK_VERSION=$($config.WindowsSdkVersion)",
     "--tag", $ImageName,
     $PSScriptRoot
 )
@@ -38,7 +37,6 @@ $dockerArgs = @(
 Write-Host "Building Windows development environment: $ImageName"
 Write-Host "Windows base: $($config.WindowsBaseImage)"
 Write-Host "Qt: $($config.QtVersion) MSVC 2022 x64 + SVG"
-Write-Host "Windows SDK: $($config.WindowsSdkVersion)"
 Write-Host "Visual Studio components: $($config.VisualStudioComponents -join ', ')"
 Write-Warning "Qt authentication is passed as a Docker build argument. Use a short-lived token on a trusted build host."
 
