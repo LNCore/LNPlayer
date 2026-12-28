@@ -1236,7 +1236,7 @@ MainWindow::MainWindow(
         playlist_panel_->setObjectName(QStringLiteral("playlistOverlay"));
         playlist_panel_->setFixedWidth(320);
         playlist_panel_->setStyleSheet(QStringLiteral(
-            "QWidget#playlistOverlay { background: #171d27; border-left: 1px solid #354253; }"));
+            "QWidget#playlistOverlay { background: #FFFFFF; border-left: 1px solid #E2E5E9; }"));
         // Create the native child HWND while hidden; its first show must not
         // coincide with lazy HWND creation or an unpainted default background.
         (void)playlist_panel_->winId();
@@ -1274,7 +1274,7 @@ MainWindow::MainWindow(
             button->setIconSize(QSize(16, 16));
             button->setText(QString());
             button->setMinimumWidth(0);
-            button->setStyleSheet(QStringLiteral("QPushButton { padding: 2px 3px; border-radius: 3px; }"));
+            button->setStyleSheet(QStringLiteral("QPushButton { background: #FFFFFF; color: #202228; border: 1px solid #E2E5E9; padding: 4px 6px; border-radius: 6px; }"));
             playlist_actions->addWidget(button, 1);
             button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         }
@@ -1290,7 +1290,7 @@ MainWindow::MainWindow(
         shuffle_button->setToolTip(QStringLiteral("随机播放：关"));
         shuffle_button->setAccessibleName(QStringLiteral("随机播放：关"));
         repeat_button->setIcon(PlayerIcons::make(
-            PlayerIcons::Name::Repeat, QColor(QStringLiteral("#8f99a8"))));
+            PlayerIcons::Name::Repeat, QColor(QStringLiteral("#9299A4"))));
         repeat_button->setIconSize(QSize(16, 16));
         repeat_button->setText(QString());
         repeat_button->setToolTip(QStringLiteral("循环播放：关"));
@@ -1331,7 +1331,7 @@ MainWindow::MainWindow(
             resetShuffleOrder();
             shuffle_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Shuffle,
                 enabled ? QColor(QStringLiteral("#f0f4fa"))
-                    : QColor(QStringLiteral("#8f99a8"))));
+                    : QColor(QStringLiteral("#9299A4"))));
             shuffle_button->setToolTip(enabled ? QStringLiteral("随机播放：开") : QStringLiteral("随机播放：关"));
             shuffle_button->setAccessibleName(shuffle_button->toolTip());
             saveVideoPlaylist();
@@ -1341,7 +1341,7 @@ MainWindow::MainWindow(
             cycleRepeatMode();
             repeat_button->setIcon(PlayerIcons::make(
                 repeat_mode_ == 2 ? PlayerIcons::Name::RepeatOne : PlayerIcons::Name::Repeat,
-                repeat_mode_ == 0 ? QColor(QStringLiteral("#8f99a8"))
+                repeat_mode_ == 0 ? QColor(QStringLiteral("#9299A4"))
                     : QColor(QStringLiteral("#d7dde7"))));
             repeat_button->setToolTip(repeat_mode_ == 0 ? QStringLiteral("循环播放：关")
                 : repeat_mode_ == 1 ? QStringLiteral("循环播放：列表") : QStringLiteral("循环播放：单项"));
@@ -1977,7 +1977,7 @@ MainWindow::MainWindow(
         playlist_toggle_button_->setCheckable(true);
         playlist_toggle_button_->setChecked(playlist_panel_visible_);
         playlist_toggle_button_->setIcon(PlayerIcons::make(PlayerIcons::Name::Playlist,
-            playlist_panel_visible_ ? QColor(QStringLiteral("#a9d5ff"))
+            playlist_panel_visible_ ? QColor(QStringLiteral("#F5AAB1"))
                 : QColor(QStringLiteral("#dce5f0"))));
         playlist_toggle_button_->setIconSize(QSize(20, 20));
         playlist_toggle_button_->setFixedSize(36, 32);
@@ -1996,7 +1996,7 @@ MainWindow::MainWindow(
                 return;
             playlist_toggle_button_->setChecked(visible);
             playlist_toggle_button_->setIcon(PlayerIcons::make(PlayerIcons::Name::Playlist,
-                visible ? QColor(QStringLiteral("#a9d5ff"))
+                visible ? QColor(QStringLiteral("#F5AAB1"))
                     : QColor(QStringLiteral("#dce5f0"))));
             playlist_toggle_button_->setToolTip(visible
                 ? QStringLiteral("隐藏播放列表") : QStringLiteral("显示播放列表"));
