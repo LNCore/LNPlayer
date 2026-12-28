@@ -1,8 +1,8 @@
 # LNPlayer 商业化 UI 设计系统
 
 > 状态：设计基线，待代码迁移与 Windows 实机验收。
-> 适用范围：Windows Qt Widgets 主窗口、视频控制层、播放列表、音频库、设置窗口、独立列表窗口、菜单、对话框和应用图标。
-> 产品定位：专业本地媒体播放器。目标是成熟、可信、精致、易读；不做网页后台，不堆叠卡片，不以装饰效果替代信息架构。
+> 当前阶段范围：Windows Qt Widgets 视频播放器主窗口、视频画布与控制层、视频播放列表、右键菜单、字幕/音轨入口、视频设置窗口、独立播放列表窗口、对话框和应用图标。音频库、专辑封面、音乐浏览与音乐播放界面不属于本阶段设计和验收范围。
+> 产品定位：专业本地视频播放器。目标是成熟、可信、精致、易读；视频内容优先，不做网页后台，不堆叠卡片，不以装饰效果替代信息架构。
 
 ## 1. 品牌与视觉方向
 
@@ -14,18 +14,19 @@
 
 ### 参考研究
 
-- Flow（Windows 本地音乐播放器）：参考本地曲库、专辑浏览、曲目表格和迷你播放控件的信息架构，不复制其视觉皮肤。
-- Plexamp：参考媒体视觉、专辑封面与品牌表达，不照搬其高饱和实验性布局。
-- Behance / Dribbble 桌面播放器案例：比较构图、内容密度和封面使用方式；概念稿不作为交互正确性的依据。
+- Dribbble Video Player UI：参考视频画布、时间轴、音量、字幕和全屏控制的视觉层级；不照搬概念稿的配色。
+- OnePlayer Design System：参考播放界面与侧栏展开时的布局重排、断点规范和可复用组件。
+- Cadre Player（Qt / mpv 桌面播放器）：参考无边框窗口、自动隐藏控制、播放列表和视频区域的交互组织；不复制其实现架构。
+- Behance / Dribbble 桌面视频播放器案例：比较控制栏密度、悬浮层和画面占比；概念稿只作视觉参考，交互行为以本项目实际功能为准。
 - Microsoft Fluent 2：采用空间关系、4px 基础间距和一致的组件节奏。
 - Apple HIG / USWDS：采用可读字体层级、清晰对齐和文本可访问性原则。
 - NN/g Design Systems：以 Token、组件规范和使用规则控制一致性。
 
 资料：
-- https://github.com/leansalesman/Flow
-- https://sarakibi.design/plex-amp-1
-- https://www.behance.net/gallery/153296691/Music-Player-for-Desktop-UI-Design
-- https://dribbble.com/search/music-player-desktop-app
+- https://dribbble.com/shots/25818978--Day-51-of-100DaysOfDesign-Video-Player-UI
+- https://www.taraslesko.com/oneplayer-design-system.html
+- https://github.com/Lunedor/cadre-player
+- https://dribbble.com/search/video-player-ui
 - https://fluent2.microsoft.design/layout
 - https://www.nngroup.com/articles/design-systems-101/
 - https://developer.apple.com/design/human-interface-guidelines/typography
@@ -142,13 +143,6 @@
 - 播放列表采用浅色内容面板；当前项用浅红背景及细红指示，不使用大面积红底。
 - OSD 使用深色半透明浮层、白色文字和必要的品牌红强调。
 
-### 音频库界面
-- 以内容浏览为核心：媒体/专辑标题、搜索、曲目列表和当前播放信息形成稳定层级。
-- 专辑封面使用固定比例与明确尺寸；缺失封面使用统一品牌占位图，不使用随机色块。
-- 曲目列表使用可扫描的行布局，列对齐、行高和选中状态一致；当前曲目用品牌红小型标识。
-- 搜索、筛选和列表工具操作使用同一组件规范。
-- 不应只是居中标题加普通 QListWidget；应呈现媒体库的内容层级。
-
 ### 设置窗口
 - 使用统一浅色主题；左侧分类导航、右侧设置内容和底部确认区形成稳定布局。
 - 页面标题、说明、分组标题、表单标签、输入控件形成四级信息层级。
@@ -161,7 +155,7 @@
 
 ## 7. 交互状态与动效
 
-所有可交互控件定义 Normal、Hover、Pressed、Focused、Selected/Checked、Disabled 状态，键盘焦点必须可见。常规状态变化 100–160ms；面板出现/消失 160–220ms。不使用弹跳、过度缩放或持续闪烁。播放器状态、进度、时间和当前曲目必须由真实状态驱动，不允许假状态。尊重系统减少动画和高对比度设置。
+所有可交互控件定义 Normal、Hover、Pressed、Focused、Selected/Checked、Disabled 状态，键盘焦点必须可见。常规状态变化 100–160ms；面板出现/消失 160–220ms。不使用弹跳、过度缩放或持续闪烁。播放器状态、进度、时间和当前播放项必须由真实状态驱动，不允许假状态。尊重系统减少动画和高对比度设置。
 
 ## 8. 可访问性与适配
 
