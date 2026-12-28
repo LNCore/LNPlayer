@@ -82,8 +82,42 @@ docker run --rm -it --isolation=hyperv -v "${PWD}:C:\workspace" lnplayer-build-e
 Initialize the MSVC x64 environment inside the container:
 
 ~~~powershell
-cmd /c '"C:\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 && set' | ForEach-Object {
-    if ($_ -match '^([^=]+)=(.*)$') { Set-Item "Env:$($matches[1])" $matches[2] }
+$config = Import-PowerShellDataFile ".\docker\windows\versions.psd1"
+$vsDevCmd = Join-Path $config.VisualStudioInstallPath "Common7\Tools\VsDevCmd.bat"
+cmd /c "`"$vsDevCmd`" -arch=x64 -host_arch=x64 && set" | ForEach-Object {
+    if ($_ -match '^([^=]+)=(.*)
+~~~
+
+The image provides `CMAKE_PREFIX_PATH` for Qt and `LNPLAYER_FFMPEG_ROOT=C:\SDK\ffmpeg` for the preinstalled FFmpeg SDK. The project reads the FFmpeg path from that environment variable automatically.
+
+## Configure, build, test, and package
+
+Visual Studio generator:
+
+~~~powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_CONFIGURATION_TYPES=RelWithDebInfo -DLNPLAYER_BUILD_TESTS=ON
+cmake --build build --config RelWithDebInfo --parallel
+ctest --test-dir build -C RelWithDebInfo --output-on-failure
+cpack --config build/CPackConfig.cmake -C RelWithDebInfo -G NSIS
+~~~
+
+Ninja generator (after initializing MSVC as above):
+
+~~~powershell
+cmake -S . -B build-ninja -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DLNPLAYER_BUILD_TESTS=ON
+cmake --build build-ninja --parallel
+ctest --test-dir build-ninja --output-on-failure
+cpack --config build-ninja/CPackConfig.cmake -C RelWithDebInfo -G NSIS
+~~~
+
+The current native tests are command-line/QtCore tests and do not require a desktop session. The image is Windows Server Core and does not provide an interactive desktop; real window rendering, D3D11 hardware acceleration, WASAPI devices, screenshots, and user-input tests still require an interactive Windows desktop session.
+
+## Boundaries
+
+- This image is a toolchain, not a CI runner or a build orchestration system.
+- The workspace should be mounted from the checkout; FetchContent/SQLite/Asio caches then persist in the repository's `3rd_cache` directory.
+- Visual Studio Build Tools, Qt, FFmpeg, and NSIS have separate licensing/redistribution terms. Review the applicable notices before distributing the image.
+) { Set-Item "Env:$($matches[1])" $matches[2] }
 }
 ~~~
 
