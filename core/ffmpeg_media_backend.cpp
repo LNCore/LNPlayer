@@ -466,7 +466,6 @@ public:
     {
         if (!opened_)
             return failure("The media source is not playing.");
-#ifdef _WIN32
         if (!audio_decoder_)
         {
             if (!playing_)
@@ -503,7 +502,6 @@ public:
         if (!opened_ || position_ms < 0)
             return failure("The requested seek position is invalid.");
 
-#if 1
         std::unique_lock<std::mutex> playback_lock(playback_mutex_);
         const bool resume_playback = playback_active_;
         ++playback_generation_;
@@ -511,11 +509,9 @@ public:
         playback_condition_.notify_all();
         playback_condition_.wait(playback_lock, [this] { return !playback_writing_; });
         playback_lock.unlock();
-#endif
 
         std::scoped_lock decode_lock(audio_decode_mutex_, video_decode_mutex_);
         std::lock_guard<std::mutex> demux_lock(demux_mutex_);
-#if 1
         bool seek_succeeded = false;
         const auto restore_playback = [this, resume_playback, &playback_lock, &seek_succeeded]
         {
@@ -530,7 +526,6 @@ public:
                 playback_active_ = true;
             playback_condition_.notify_all();
         };
-#endif
         const int64_t timestamp = av_rescale_q(
             position_ms + start_time_ms_,
             AVRational{1, 1000},
@@ -544,9 +539,7 @@ public:
             AVSEEK_FLAG_BACKWARD);
         if (result < 0)
         {
-#if 1
             restore_playback();
-#endif
             return failure("Unable to seek media source: " + ffmpeg_error(result));
         }
 
@@ -579,9 +572,7 @@ public:
             const int resampler_result = swr_init(resampler_);
             if (resampler_result < 0)
             {
-#if 1
                 restore_playback();
-#endif
                 return failure("Unable to reset audio resampler: " + ffmpeg_error(resampler_result));
             }
         }
@@ -597,10 +588,8 @@ public:
         audio_clock_valid_.store(false, std::memory_order_relaxed);
         playback_ended_.store(false, std::memory_order_relaxed);
         playback_failed_.store(false, std::memory_order_relaxed);
-#if 1
         seek_succeeded = true;
         restore_playback();
-#endif
         return success();
     }
 
@@ -609,7 +598,6 @@ public:
         if (!opened_)
             return success();
 
-#if 1
         bool is_playing = false;
         {
             std::lock_guard<std::mutex> lock(playback_mutex_);
@@ -695,9 +683,7 @@ public:
             video_clock_anchor_time_ = std::chrono::steady_clock::now();
             video_clock_running_ = false;
         }
-#ifdef _WIN32
         audio_clock_valid_.store(false, std::memory_order_relaxed);
-#endif
         playback_ended_.store(false, std::memory_order_relaxed);
         playback_failed_.store(false, std::memory_order_relaxed);
         opened_ = false;
@@ -746,9 +732,7 @@ public:
             video_clock_anchor_time_ = std::chrono::steady_clock::now();
         }
         playback_rate_.store(rate, std::memory_order_relaxed);
-#ifdef _WIN32
         audio_clock_valid_.store(false, std::memory_order_relaxed);
-#endif
         swr_free(&resampler_);
         resampler_drained_ = false;
     }
@@ -863,9 +847,7 @@ public:
             av_packet_unref(audio_packet_);
             av_frame_unref(audio_frame_);
         }
-#ifdef _WIN32
         audio_clock_valid_.store(false, std::memory_order_relaxed);
-#endif
         return success();
     }
 
@@ -2022,7 +2004,6 @@ private:
             av_frame_unref(video_frame_);
             return success();
         }
-#endif
 #ifdef _WIN32
         if (video_frame_->format == AV_PIX_FMT_D3D11)
         {
