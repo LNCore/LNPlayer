@@ -4,7 +4,7 @@ This image packages the Windows build toolchain so additional Windows 11 machine
 
 ## Image contents
 
-- Windows Server Core LTSC 2025 base image.
+- Windows Server Core LTSC 2022 base image with the .NET Framework 4.8.1 runtime.
 - Visual Studio 2022 Build Tools, MSVC x64 toolchain and Windows 11 SDK 10.0.26100.
 - Visual Studio CMake integration (CMake and Ninja).
 - Qt 6.12.0 MSVC 2022 x64, copied from the existing developer installation.
