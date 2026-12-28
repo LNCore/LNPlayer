@@ -88,6 +88,7 @@
 - [x] Windows 与 Android 分别提供平台工厂；Android 当前返回空设备，表示尚未实现硬件视频设备适配。
 - [x] Windows 音频输出通过 `AudioOutput` 接口连接 WASAPI；Android 音频工厂当前返回空对象，不能视为音频输出已实现。
 - [x] 平台目标分别由 `platform/windows/CMakeLists.txt` 与 `platform/CMakeLists.txt` 管理；FFmpeg 仍由跨平台 Core 使用。
+- [x] Windows 专用视频 C ABI 声明移至 `platform/windows/include/lnplayer_windows.h`；Core 只在 Windows 构建时通过平台目标的公开 include 路径引用该扩展头文件。
 - [x] 明确平台设备创建和硬件帧保留的引用所有权约定，并为 D3D11 适配器显式包含 FFmpeg 头文件。
 - [ ] 尚未完成 Windows MSVC/CMake 实际编译、CTest、D3D11VA 真机解码与 GPU 帧延迟释放回归。
 - [ ] 尚未完成 Android NDK 交叉编译；Android 音频输出、MediaCodec/Surface 视频设备和 UI/JNI 仍属后续工作。
