@@ -43,7 +43,7 @@ docker run -d --name lnplayer-github-runner --restart unless-stopped --isolation
   lnplayer-runner:2026.12
 ~~~
 
-The runner runs in the foreground. Its registration data and work directory live in the named volume. To create an ephemeral runner that accepts one job and exits, set GITHUB_EPHEMERAL=true; the container manager must then replace it using a fresh registration token.
+The runner runs in the foreground. Its registration data and work directory live in the named volume. To create an ephemeral runner that accepts one job and exits, set GITHUB_EPHEMERAL=true and use --restart no (do not use --restart unless-stopped); the container manager must then create a fresh container with a fresh registration token.
 
 This is a Windows shell runner. GitHub documents that Docker container actions and service containers require a Linux runner; do not route such jobs to this Windows runner.
 
