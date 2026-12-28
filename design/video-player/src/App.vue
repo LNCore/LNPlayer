@@ -3,9 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Maximize, Minimize,
   ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, FolderOpen,
-  Repeat, X, Check, Captions, Gauge, Film, Search, Plus, Trash2, ChevronDown,
-  Info, RotateCcw, Monitor, Keyboard, Camera, SlidersHorizontal, CircleAlert,
-  PanelRightClose, PanelRightOpen, PictureInPicture2, Expand, FileVideo
+  Repeat, X, Check, Gauge, Film, Info, Camera, FileVideo
 } from 'lucide-vue-next'
 import PlaylistPanel from './components/PlaylistPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'

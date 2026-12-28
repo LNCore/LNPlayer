@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { Search, ListVideo, MoreHorizontal, Play, Film, Clock3, FolderOpen, X, Trash2, Plus, MoreVertical } from 'lucide-vue-next'
+import { Search, ListVideo, Film, Clock3, X, Trash2, Plus } from 'lucide-vue-next'
 const props=defineProps({items:{type:Array,required:true},allCount:{type:Number,default:0},currentId:{type:Number,default:null},search:{type:String,default:''}})
 const emit=defineEmits(['update:search','select','remove','clear','add-demo','close'])
 const total=computed(()=>props.items.reduce((n,x)=>n+x.duration,0))
