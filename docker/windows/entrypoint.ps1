@@ -57,11 +57,7 @@ switch ($provider) {
             foreach ($name in @("GITLAB_URL", "GITLAB_RUNNER_TOKEN")) {
                 if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) { throw "$name must be provided when starting a GitLab runner." }
             }
-            $runnerName = $env:RUNNER_NAME
-            if ([string]::IsNullOrWhiteSpace($runnerName)) { $runnerName = $env:COMPUTERNAME }
-            $tags = $env:GITLAB_TAGS
-            if ([string]::IsNullOrWhiteSpace($tags)) { $tags = "windows,docker,lnplayer,msvc2022,qt6" }
-            $registerArgs = @("register", "--non-interactive", "--config", $configPath, "--url", $env:GITLAB_URL, "--token", $env:GITLAB_RUNNER_TOKEN, "--executor", "shell", "--shell", "powershell", "--description", $runnerName, "--tag-list", $tags)
+            $registerArgs = @("register", "--non-interactive", "--config", $configPath, "--url", $env:GITLAB_URL, "--token", $env:GITLAB_RUNNER_TOKEN, "--executor", "shell", "--shell", "powershell")
             & $runnerExe @registerArgs
             if ($LASTEXITCODE -ne 0) { throw "GitLab runner registration failed: $LASTEXITCODE" }
         }
