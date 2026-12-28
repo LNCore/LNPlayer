@@ -33,6 +33,7 @@ $dockerArgs = @(
     "--build-arg", "NSIS_INSTALL_PATH=$($config.NsisInstallPath)",
     "--build-arg", "NSIS_INSTALLER_URL=$($config.NsisInstallerUrl)",
     "--build-arg", "FFMPEG_VERSION=$($config.FfmpegVersion)",
+    "--build-arg", "FFMPEG_LICENSE=$($config.FfmpegLicense)",
     "--build-arg", "FFMPEG_ARCHIVE_URL=$($config.FfmpegArchiveUrl)",
     "--build-arg", "FFMPEG_SHA256=$($config.FfmpegSha256)",
     "--build-arg", "FFMPEG_INSTALL_PATH=$($config.FfmpegInstallPath)",
@@ -44,7 +45,7 @@ Write-Host "Qt: $($config.QtVersion) MSVC 2022 x64 + SVG"
 Write-Host "CMake: $($config.CMakeVersion)"
 Write-Host "Ninja: $($config.NinjaVersion)"
 Write-Host "NSIS: $($config.NsisVersion)"
-Write-Host "FFmpeg: $($config.FfmpegVersion) x64 shared LGPL"
+Write-Host "FFmpeg: $($config.FfmpegVersion) x64 shared $($config.FfmpegLicense)"
 Write-Host "Visual Studio components: $($config.VisualStudioComponents -join ', ')"
 Write-Warning "Qt authentication is passed as a Docker build argument. Use a short-lived token on a trusted build host."
 & docker @dockerArgs
