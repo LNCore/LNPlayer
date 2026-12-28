@@ -20,7 +20,7 @@ try {
     Copy-Item (Join-Path $QtRoot "*") (Join-Path $context "Qt") -Recurse -Force
 
     Write-Host "Building $ImageName. The first build installs Visual Studio Build Tools inside the image."
-    & docker build --isolation=hyperv --tag $ImageName $context
+    & docker build --isolation=hyperv --memory 4GB --tag $ImageName $context
     if ($LASTEXITCODE -ne 0) {
         throw "docker build failed with exit code $LASTEXITCODE."
     }
