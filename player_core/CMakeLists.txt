@@ -52,10 +52,27 @@ find_path(ASIO_INCLUDE_DIR
 )
 message(STATUS "[LNPlayer] Asio ready.")
 
-set(LNPLAYER_FFMPEG_VERSION "8.1.2" CACHE STRING
+if(DEFINED ENV{LNPLAYER_FFMPEG_VERSION} AND NOT DEFINED LNPLAYER_FFMPEG_VERSION)
+    set(_lnplayer_ffmpeg_version_default "$ENV{LNPLAYER_FFMPEG_VERSION}")
+else()
+    set(_lnplayer_ffmpeg_version_default "8.1.2")
+endif()
+set(LNPLAYER_FFMPEG_VERSION "${_lnplayer_ffmpeg_version_default}" CACHE STRING
     "Pinned FFmpeg version used by the automatic SDK download" FORCE)
-set(LNPLAYER_FFMPEG_LICENSE "lgpl" CACHE STRING
-    "FFmpeg prebuilt license variant (lgpl or gpl)")
+if(DEFINED ENV{LNPLAYER_FFMPEG_LICENSE} AND NOT DEFINED LNPLAYER_FFMPEG_LICENSE)
+    set(_lnplayer_ffmpeg_license_default "$ENV{LNPLAYER_FFMPEG_LICENSE}")
+else()
+    set(_lnplayer_ffmpeg_license_default "lgpl")
+endif()
+set(LNPLAYER_FFMPEG_LICENSE "${_lnplayer_ffmpeg_license_default}" CACHE STRING
+    "FFmpeg prebuilt license variant (lgpl or gpl)" FORCE)
+if(DEFINED ENV{LNPLAYER_FFMPEG_SHA256} AND NOT DEFINED LNPLAYER_FFMPEG_SHA256)
+    set(_lnplayer_ffmpeg_sha256_default "$ENV{LNPLAYER_FFMPEG_SHA256}")
+else()
+    set(_lnplayer_ffmpeg_sha256_default "9aa07ea8d428ae9d9f1e6eb8fb7f8ec6aa916ac501e13785b21f371be7412526")
+endif()
+set(LNPLAYER_FFMPEG_SHA256 "${_lnplayer_ffmpeg_sha256_default}" CACHE STRING
+    "Expected SHA-256 for the pinned FFmpeg SDK archive" FORCE)
 if(DEFINED ENV{LNPLAYER_FFMPEG_ROOT} AND NOT DEFINED LNPLAYER_FFMPEG_ROOT)
     set(_lnplayer_ffmpeg_default "$ENV{LNPLAYER_FFMPEG_ROOT}")
 else()
@@ -107,7 +124,7 @@ if(NOT EXISTS "${LNPLAYER_FFMPEG_ROOT}/include/libavformat/avformat.h")
             "-DURL=${_ffmpeg_url}"
             "-DOUTPUT_FILE=${_ffmpeg_archive}"
             "-DCURL_EXECUTABLE=${LNPLAYER_CURL_EXECUTABLE}"
-            "-DEXPECTED_SHA256=9aa07ea8d428ae9d9f1e6eb8fb7f8ec6aa916ac501e13785b21f371be7412526"
+            "-DEXPECTED_SHA256=${LNPLAYER_FFMPEG_SHA256}"
             -P "${PROJECT_SOURCE_DIR}/cmake/DownloadFile.cmake"
         RESULT_VARIABLE _ffmpeg_download_result
     )
