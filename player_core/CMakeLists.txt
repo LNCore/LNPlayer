@@ -58,21 +58,21 @@ else()
     set(_lnplayer_ffmpeg_version_default "8.1.2")
 endif()
 set(LNPLAYER_FFMPEG_VERSION "${_lnplayer_ffmpeg_version_default}" CACHE STRING
-    "Pinned FFmpeg version used by the automatic SDK download" FORCE)
+    "Pinned FFmpeg version used by the automatic SDK download")
 if(DEFINED ENV{LNPLAYER_FFMPEG_LICENSE} AND NOT DEFINED LNPLAYER_FFMPEG_LICENSE)
     set(_lnplayer_ffmpeg_license_default "$ENV{LNPLAYER_FFMPEG_LICENSE}")
 else()
     set(_lnplayer_ffmpeg_license_default "lgpl")
 endif()
 set(LNPLAYER_FFMPEG_LICENSE "${_lnplayer_ffmpeg_license_default}" CACHE STRING
-    "FFmpeg prebuilt license variant (lgpl or gpl)" FORCE)
+    "FFmpeg prebuilt license variant (lgpl or gpl)")
 if(DEFINED ENV{LNPLAYER_FFMPEG_SHA256} AND NOT DEFINED LNPLAYER_FFMPEG_SHA256)
     set(_lnplayer_ffmpeg_sha256_default "$ENV{LNPLAYER_FFMPEG_SHA256}")
 else()
     set(_lnplayer_ffmpeg_sha256_default "9aa07ea8d428ae9d9f1e6eb8fb7f8ec6aa916ac501e13785b21f371be7412526")
 endif()
 set(LNPLAYER_FFMPEG_SHA256 "${_lnplayer_ffmpeg_sha256_default}" CACHE STRING
-    "Expected SHA-256 for the pinned FFmpeg SDK archive" FORCE)
+    "Expected SHA-256 for the pinned FFmpeg SDK archive")
 if(DEFINED ENV{LNPLAYER_FFMPEG_ROOT} AND NOT DEFINED LNPLAYER_FFMPEG_ROOT)
     set(_lnplayer_ffmpeg_default "$ENV{LNPLAYER_FFMPEG_ROOT}")
 else()
@@ -105,11 +105,9 @@ if(NOT EXISTS "${LNPLAYER_FFMPEG_ROOT}/include/libavformat/avformat.h")
         message(FATAL_ERROR "LNPLAYER_FFMPEG_LICENSE must be 'lgpl' or 'gpl'.")
     endif()
 
-    if(NOT LNPLAYER_FFMPEG_VERSION STREQUAL "8.1.2"
-       OR NOT LNPLAYER_FFMPEG_LICENSE STREQUAL "lgpl")
+    if(NOT LNPLAYER_FFMPEG_SHA256 MATCHES "^[0-9A-Fa-f]{64}$")
         message(FATAL_ERROR
-            "A verified SHA256 is currently provided only for FFmpeg 8.1.2 LGPL. "
-            "Update the pinned archive checksum before selecting another variant.")
+            "LNPLAYER_FFMPEG_SHA256 must contain the verified 64-character archive SHA-256.")
     endif()
 
     set(_ffmpeg_archive_name
