@@ -77,6 +77,7 @@ QString settingsDialog()
         "QLabel { background: transparent; }"
         "QLabel#settingsPageTitle { color: #202228; font-size: 16pt; font-weight: 600; padding-bottom: 2px; }"
         "QLabel#settingsPageDescription { color: #68707C; padding-bottom: 8px; }"
+        "QLabel#settingsScopeNote { color: #68707C; }"
         "QListWidget#settingsNavigation { background: #F7F8FA; border: 0; border-right: 1px solid #E2E5E9; border-radius: 0; padding: 10px 8px; outline: 0; }"
         "QListWidget#settingsNavigation::item { min-height: 30px; padding: 8px 12px; border-radius: 7px; }"
         "QListWidget#settingsNavigation::item:hover { background: #F0F2F4; }"
