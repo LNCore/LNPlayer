@@ -9,6 +9,7 @@ function time(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;ret
 function toggleSelected(id){selected.value=selected.value.includes(id)?selected.value.filter(x=>x!==id):[...selected.value,id]}
 function selectVisible(){const ids=props.items.map(x=>x.id);selected.value=ids.every(id=>selected.value.includes(id))?selected.value.filter(id=>!ids.includes(id)):[...new Set([...selected.value,...ids])]}
 watch(()=>props.search,()=>{selected.value=[]})
+watch(()=>props.items.map(x=>x.id),ids=>{selected.value=selected.value.filter(id=>ids.includes(id))})
 </script>
 <template>
   <aside class="playlist-panel">
@@ -25,7 +26,7 @@ watch(()=>props.search,()=>{selected.value=[]})
           <span class="queue-copy"><strong>{{ item.name }}</strong><small>{{ item.resolution }} <span>·</span> {{ item.size }}</small></span>
           <span class="queue-duration">{{ time(item.duration) }}</span>
         </button>
-        <div class="queue-item-tools"><button class="queue-move" :disabled="index===0" :aria-label="'上移 '+item.name" title="上移" @click="emit('move',item.id,-1)"><ChevronUp :size="13"/></button><button class="queue-move" :disabled="index===items.length-1" :aria-label="'下移 '+item.name" title="下移" @click="emit('move',item.id,1)"><ChevronDown :size="13"/></button><button class="queue-remove" :aria-label="'从队列移除 '+item.name" title="从队列移除" @click="emit('remove',item)"><X :size="14"/></button></div>
+        <div class="queue-item-tools"><button class="queue-move" :disabled="index===0" :aria-label="'上移 '+item.name" title="上移" @click="emit('move',item.id,-1,items.map(x=>x.id))"><ChevronUp :size="13"/></button><button class="queue-move" :disabled="index===items.length-1" :aria-label="'下移 '+item.name" title="下移" @click="emit('move',item.id,1,items.map(x=>x.id))"><ChevronDown :size="13"/></button><button class="queue-remove" :aria-label="'从队列移除 '+item.name" title="从队列移除" @click="emit('remove',item)"><X :size="14"/></button></div>
       </div>
       <div v-if="!items.length" class="queue-empty"><div class="queue-empty-icon"><ListVideo :size="22"/></div><b>{{ search?'没有匹配的视频':'播放队列为空' }}</b><p>{{ search?'尝试其他关键词，或清除搜索条件。':'载入演示队列预览列表样式。真实文件由桌面版本添加。' }}</p><button v-if="search" class="text-action" @click="emit('update:search','')">清除搜索</button><button v-else class="small-primary" @click="emit('add-demo')"><Plus :size="14"/> 载入演示队列</button></div>
     </div>
