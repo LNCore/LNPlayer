@@ -1,6 +1,5 @@
 /3rd_cache/
 /build
-/.docker-build/
 /_CPack_Packages/
 /.vs/
 *.user
