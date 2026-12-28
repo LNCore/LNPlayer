@@ -1,12 +1,16 @@
 param(
     [string]$ImageName = "lnplayer-runner:2026.12",
     [string]$GitHubRunnerVersion,
-    [string]$GitLabRunnerVersion
+    [string]$GitLabRunnerVersion,
+    [string]$QtInstallerJwtToken = $env:QT_INSTALLER_JWT_TOKEN
 )
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
+if ([string]::IsNullOrWhiteSpace($QtInstallerJwtToken)) {
+    throw "Set QT_INSTALLER_JWT_TOKEN in the build process environment. Qt's official online installer requires an authenticated Qt account."
+}
 if ([string]::IsNullOrWhiteSpace($GitHubRunnerVersion)) {
     $release = Invoke-RestMethod -Uri "https://api.github.com/repos/actions/runner/releases/latest" -Headers @{ "User-Agent" = "LNPlayer-Runner-Image" }
     $GitHubRunnerVersion = $release.tag_name.TrimStart("v")
@@ -27,10 +31,12 @@ Write-Host "Building self-contained Windows runner image: $ImageName"
 Write-Host "GitHub Actions Runner: $GitHubRunnerVersion"
 Write-Host "GitLab Runner: $GitLabRunnerVersion"
 Write-Host "Qt 6.12.0 MSVC 2022 x64 and Visual Studio Build Tools will be installed inside the image."
+Write-Host "Qt authentication token is passed only to the intermediate Qt installation stage."
 
 $dockerArgs = @(
     "build",
     "--isolation=hyperv",
+    "--build-arg", "QT_INSTALLER_JWT_TOKEN=$QtInstallerJwtToken",
     "--build-arg", "GITHUB_RUNNER_VERSION=$GitHubRunnerVersion",
     "--build-arg", "GITLAB_RUNNER_VERSION=$GitLabRunnerVersion",
     "--tag", $ImageName,
