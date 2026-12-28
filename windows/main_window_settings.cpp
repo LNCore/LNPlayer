@@ -560,7 +560,7 @@ void MainWindow::openVideoSettings()
         QStringLiteral("恢复默认仅重置播放器偏好设置；不会删除播放列表、书签、最近播放记录或各视频的播放位置。"),
         &dialog);
     reset_scope->setWordWrap(true);
-    reset_scope->setStyleSheet(QStringLiteral("color: #68707C;"));
+    reset_scope->setObjectName(QStringLiteral("settingsScopeNote"));
     root->addWidget(reset_scope);
 
     auto* buttons = new QDialogButtonBox(
