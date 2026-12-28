@@ -71,12 +71,12 @@ docker run --rm -it --isolation=hyperv -v "${PWD}:C:\workspace" lnplayer-build-e
 The container starts PowerShell in `C:\workspace`. Initialize the Visual Studio x64 developer environment before invoking CMake:
 
 ~~~powershell
-$config = Import-PowerShellDataFile ".\\docker\\windows\\versions.psd1"
-$vsDevCmd = Join-Path $config.VisualStudioInstallPath "Common7\\Tools\\VsDevCmd.bat"
+$config = Import-PowerShellDataFile ".\docker\windows\versions.psd1"
+$vsDevCmd = Join-Path $config.VisualStudioInstallPath "Common7\Tools\VsDevCmd.bat"
 cmd /c "`"$vsDevCmd`" -arch=x64 -host_arch=x64 && set" | ForEach-Object {
     if ($_ -match '^([^=]+)=(.*)$') { Set-Item "Env:$($matches[1])" $matches[2] }
 }
-$env:QT_ROOT = "C:\\Qt\\$($config.QtVersion)\\msvc2022_64"
+$env:QT_ROOT = "C:\Qt\$($config.QtVersion)\msvc2022_64"
 $env:CMAKE_PREFIX_PATH = $env:QT_ROOT
 ~~~
 
