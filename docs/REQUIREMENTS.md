@@ -3,6 +3,52 @@
 > 当前执行阶段：Windows 本地视频播放器交付。长期产品规划不等于本轮交付范围。  
 > 本文区分长期产品规划、当前 Windows 视频交付要求和后续阶段功能。实际验收以 [VIDEO_COMPLETION.md](./VIDEO_COMPLETION.md) 为准。
 
+## 项目总体状态（2026-12-29 源码核对）
+
+> 核对基准：`gptdev`，HEAD `9bd143b8c57d757a8e793fe5e50a935e5a64a78c`。
+> 本节是源码静态核对快照，不代表功能已经通过构建、运行或发布验收；后续状态变更应同时更新本节与对应验收清单。
+
+### 产品范围
+
+LNPlayer 的长期产品定位是 **基于 FFmpeg 的本地音视频播放器**：
+
+- Windows：Qt 6 Widgets 用户界面。
+- Android：Kotlin 原生用户界面。
+- 共享播放核心：C++20，通过稳定的 C ABI 提供平台无关的播放控制和媒体信息接口。
+- 平台输出：各平台独立实现音频输出、视频呈现、设备生命周期和系统集成。
+- 不依赖云端服务；当前不包含跨设备同步、P2P 或远程控制。
+
+### 源码实现状态
+
+| 子系统 | 当前源码状态 | 尚未证明的事项 |
+|---|---|---|
+| C++ 播放核心 | 已有 Runtime、Controller、Session、C ABI、Asio 调度及 FFmpeg 后端 | 完整并发/销毁压力测试、异常路径和跨平台构建 |
+| FFmpeg 媒体处理 | 已有探测、解封装、音视频解码、Seek、轨道及字幕处理 | 各容器/编码兼容矩阵、长时间播放及边界样本验收 |
+| Windows 音频 | 已有 FFmpeg 音频解码、WASAPI 输出和音频时钟 | 设备切换、独占/共享模式、异常恢复及真实设备验收 |
+| Windows 音频 UI / 音乐库 | 已有音频模式界面、SQLite 曲库基础、目录扫描、元数据、去重和搜索 | 完整播放列表、最近播放、目录监控、变更同步、封面/歌词等 |
+| Windows 视频 | 已有 Qt 视频 UI、播放队列、D3D11 呈现、D3D11VA 路径及软件回退 | Windows 实机全场景验收、HDR 准确性、GPU 故障恢复 |
+| 字幕与视频处理 | 已有 SRT/ASS/SSA、内嵌字幕、位图字幕、基础滤镜和色彩处理代码 | 字体/特效/附件兼容性、字幕时间轴、色彩和 HDR 样本验收 |
+| Android | 当前仓库没有 Android Gradle 工程、Kotlin UI、JNI 桥接或 Android 音视频输出实现 | Android 工程、JNI、音频输出、Surface 视频输出、生命周期及发布 |
+| 自动化测试 | 有生命周期、Session 并发和字幕测试源码及 CMake 测试目标 | 当前分支未提供本轮实际构建/CTest 通过记录 |
+
+### 当前跨平台边界结论
+
+当前代码是**具有跨平台设计意图的 C++ 核心，不是已经完成 Android 适配的跨平台播放器**：
+
+1. `core/include/lnplayer.h` 提供不依赖 Qt 的 C ABI，是平台复用的基础。
+2. `core/ffmpeg_media_backend.cpp` 中音频输出仍直接绑定 Windows WASAPI；非 Windows 的 `play()` 路径明确返回“当前平台没有配置音频输出”。
+3. 视频帧的 D3D11 资源交接通过 Windows 专用 `lnplayer_windows.h` 暴露，不能作为 Android 通用视频输出接口。
+4. 当前根 CMake 虽允许 Windows/Android 配置入口，但仓库没有 Android 应用工程、JNI 和平台输出模块；FFmpeg 自动下载配置也仅覆盖 Windows MSVC x64。
+5. 因此，跨平台工作的核心任务不是重写 FFmpeg，而是把音频输出、视频帧交付/呈现和平台生命周期从共享播放逻辑中明确抽离，再分别实现 Windows 与 Android 适配。
+
+### 后续实施顺序
+
+1. **P0 — 架构边界审查**：确认共享 C ABI、媒体后端、音频输出、视频输出和平台资源所有权；消除 Core 对 WASAPI/D3D11 的业务耦合。
+2. **P1 — Windows 版本验收**：先完成 Core 生命周期/并发验证，再完成视频 UI、音视频样本、字幕、滤镜、安装包及真实 Windows 验收。
+3. **P2 — Windows 音频产品闭环**：补齐音乐播放、播放列表、音乐库目录监控/变更同步、最近播放和音频设置。
+4. **P3 — Android 平台实现**：建立 Gradle/NDK 工程、JNI 桥接、Kotlin UI、Android 音频输出、Surface 视频呈现及前后台生命周期管理。
+5. **P4 — 双平台回归**：建立相同媒体样本和行为契约，分别验证 Windows 与 Android 的播放状态、Seek、音轨/字幕、资源释放和格式兼容性。
+
 ## 当前交付范围冻结
 
 - 当前优先完成 Windows 视频播放器的本地播放功能、Core 正确性、UI、部署和验收。
