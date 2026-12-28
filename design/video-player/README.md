@@ -33,3 +33,8 @@ npm run build
 
 
 页面级交互和异常状态索引见 [UI_SCREEN_CATALOG.md](./UI_SCREEN_CATALOG.md)。该文件与 SPEC 共同构成 UI 设计交付物。
+
+
+## 全量 UI 设计
+
+全量页面、菜单、弹层、设置分类、异常状态、交互/焦点、国际化和适配规则见 [UI_DESIGN_DELIVERY.md](./UI_DESIGN_DELIVERY.md)。该文档定义完整设计范围；原型入口与逐屏验收仍按交付矩阵逐项关闭。
