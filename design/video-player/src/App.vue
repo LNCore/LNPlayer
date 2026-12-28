@@ -19,7 +19,7 @@ const currentId = ref(null)
 const current = computed(() => items.value.find(x => x.id === currentId.value) || null)
 const playing = ref(false), progress = ref(0), volume = ref(68), muted = ref(false)
 const playlistOpen = ref(true), settingsOpen = ref(false), fullscreen = ref(false), maximized = ref(false)
-const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref('')
+const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref(''), previewState = ref('empty')
 const repeatMode = ref('off'), speed = ref('1.0×'), search = ref(''), autoNext = ref(true)
 const elapsed = computed(() => formatTime(current.value ? Math.floor(current.value.duration * progress.value / 100) : 0))
 const durationText = computed(() => formatTime(current.value?.duration || 0))
@@ -28,7 +28,8 @@ let osdTimer, noticeTimer, playbackTimer
 function formatTime(s) { if (!s) return '00:00'; const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60; return h ? [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':') : [m,sec].map(v=>String(v).padStart(2,'0')).join(':') }
 function feedback(message) { osd.value=message; clearTimeout(osdTimer); osdTimer=setTimeout(()=>osd.value='',1600) }
 function notify(message) { notice.value=message; clearTimeout(noticeTimer); noticeTimer=setTimeout(()=>notice.value='',3200) }
-function loadDemo() { items.value=[...demoItems]; currentId.value=1; progress.value=0; playing.value=false; feedback('已载入演示队列'); }
+function loadDemo() { items.value=[...demoItems]; currentId.value=1; progress.value=0; playing.value=false; previewState.value='ready'; feedback('已载入演示队列'); }
+function previewScenario(state) { items.value=[];currentId.value=null;progress.value=0;playing.value=false;previewState.value=state;closeTransient();feedback(({loading:'加载状态预览',error:'解码错误状态预览',noVideo:'无视频流状态预览',empty:'空播放器状态'}[state]||'状态预览')) }
 function selectItem(item) { if(!item)return; currentId.value=item.id; progress.value=0; playing.value=true; feedback('切换到演示视频') }
 function nextItem({play=true}={}) { if(!items.value.length)return; const index=items.value.findIndex(x=>x.id===currentId.value); const next=items.value[(index+1+items.value.length)%items.value.length]; currentId.value=next.id; progress.value=0; playing.value=play; if(play)feedback('切换到下一条演示视频') }
 function previousItem() { if(!items.value.length)return; const index=items.value.findIndex(x=>x.id===currentId.value); const previous=items.value[(index-1+items.value.length)%items.value.length]; selectItem(previous) }
@@ -87,6 +88,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
           <div class="demo-disclaimer"><Info :size="13"/> 演示画面与媒体参数，不代表真实解码输出</div>
           <button v-if="!playing" class="stage-play" aria-label="播放演示视频" @click.stop="togglePlay"><Play :size="27" fill="currentColor"/></button>
         </template>
+        <div v-else-if="previewState==='loading'" class="empty-stage"><div class="loading-spinner"></div><h1>正在打开视频</h1><p>正在读取媒体信息并初始化解码器</p><button class="outline-button" @click.stop="previewScenario('empty')">取消预览</button></div>
+        <div v-else-if="previewState==='error' || previewState==='noVideo'" class="empty-stage"><div class="error-symbol"><Info :size="28"/></div><h1>{{ previewState==='error'?'无法播放此视频':'未找到可播放的视频流' }}</h1><p>{{ previewState==='error'?'文件可能已损坏，或当前编码格式不受支持。':'该文件中没有可用的视频轨道。' }}</p><div class="empty-actions"><button class="primary-button" @click.stop="loadDemo"><Play :size="15" fill="currentColor"/> 载入演示场景</button><button class="outline-button" @click.stop="previewScenario('empty')">返回空状态</button></div><span class="drop-hint">此为错误状态预览，不代表实际媒体检测结果</span></div>
         <div v-else class="empty-stage">
           <div class="empty-orbit"><div class="empty-screen"><Film :size="32" stroke-width="1.4"/></div><span class="orbit-dot"></span></div>
           <h1>让精彩，即刻开始</h1>
@@ -124,7 +127,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
               <button class="control-button" :class="{chosen:playlistOpen}" title="播放列表" aria-label="切换播放列表" @click="playlistOpen=!playlistOpen"><ListVideo :size="18"/></button>
               <button class="control-button" title="更多选项" aria-label="更多选项" @click="openPopup('more')"><MoreHorizontal :size="19"/></button>
               <button class="control-button" title="全屏" aria-label="切换全屏" @click="toggleFullscreen"><component :is="fullscreen?Minimize:Maximize" :size="18"/></button>
-              <div v-if="popup==='more'" class="control-popover more-menu"><button @click="feedback('截图为原型演示动作');closeTransient()"><Camera :size="14"/> 截取当前画面</button><button @click="settingsOpen=true;closeTransient()"><Settings :size="14"/> 设置</button></div>
+              <div v-if="popup==='more'" class="control-popover more-menu"><b>操作</b><button @click="feedback('截图为原型演示动作');closeTransient()"><Camera :size="14"/> 截取当前画面</button><button @click="settingsOpen=true;closeTransient()"><Settings :size="14"/> 设置</button><b>界面状态预览</b><button @click="previewScenario('loading')">加载中</button><button @click="previewScenario('error')">解码失败</button><button @click="previewScenario('noVideo')">无视频流</button><button @click="previewScenario('empty')">空播放器</button></div>
             </div>
           </div>
         </div>

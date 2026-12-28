@@ -4,10 +4,14 @@
 @media(max-width:1180px){body{padding:12px}.app-frame{width:calc(100vw - 24px);height:calc(100vh - 24px)}.playlist-panel{width:290px}.playing-label{display:none}.control-line{justify-content:space-between}.optional-control{display:none}}
 @media(max-width:1000px){body{padding:0;min-width:960px}.app-frame{width:100vw;height:100vh;border-radius:0}.playlist-panel{width:270px}.control-dock{padding-left:14px;padding-right:14px}.volume-slider{width:56px}.settings-nav{width:170px}.settings-main{padding:22px}}
 @media(max-height:700px){.control-dock{min-height:86px;padding-bottom:5px}.timeline-line{height:27px}.control-line{height:45px}.empty-orbit{width:84px;height:84px;margin-bottom:15px}.empty-stage h1{font-size:19px}.empty-stage p{margin-bottom:16px}.drop-hint{margin-top:17px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 
 .settings-footer-note{font-size:10px;color:#9299a4}
 
 /* Browser preview window states; native window management belongs to the Qt host. */
 .app-frame.is-maximized{position:fixed;inset:0;width:100vw;height:100vh;min-height:0;margin:0;border:0;border-radius:0;z-index:40}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.loading-spinner{width:34px;height:34px;border:3px solid #ffffff25;border-top-color:#e85c68;border-radius:50%;animation:lnplayer-spin .8s linear infinite;margin-bottom:18px}
+.error-symbol{width:58px;height:58px;border:1px solid #e06a7580;border-radius:50%;display:grid;place-items:center;color:#ef8a93;background:#d52b3a18;margin-bottom:20px}
+@keyframes lnplayer-spin{to{transform:rotate(360deg)}}
+.control-popover.more-menu{width:210px;max-height:min(440px,70vh);overflow:auto}
