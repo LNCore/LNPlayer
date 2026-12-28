@@ -2,23 +2,21 @@
 
 ## 0. 模块命名与职责边界（强制约定）
 
-本项目不再使用含义宽泛的 `core` 作为编解码模块名称。媒体编解码模块统一命名为 **`codec`**，其职责仅限媒体探测、解封装、音视频/字幕解码、媒体数据转换及 FFmpeg 适配。
+本项目中的 `core` 指 **Player Core（播放器核心）**，不是编解码模块的别名。它负责播放器实例及运行时生命周期、播放控制、播放会话、播放状态、播放队列、媒体处理协调和事件通知。目录名 `core/` 应保留其“播放器核心”的含义，不得将整个目录改名为 `codec/`。
 
-播放器运行时与编解码是两个不同职责：
+媒体编解码是 Player Core 使用的子系统，统一称为 **Codec / Media Pipeline**：负责媒体探测、解封装、音视频/字幕解码及媒体数据转换；它不负责播放器实例生命周期、播放命令和整体播放状态机。
 
-| 目标模块 | 唯一职责 | 归属内容 |
+| 逻辑职责 | 职责范围 | 当前源码位置/实现边界 |
 |---|---|---|
-| `codec/` | 媒体编解码 | FFmpeg 媒体后端、媒体探测/解封装/解码、字幕解码与媒体滤镜 |
-| `playback/` | 播放编排 | Runtime、播放控制器、Playback Session、播放时钟、命令队列及状态协调 |
-| `platform/` | 平台设备适配 | WASAPI、D3D11 等操作系统音视频输出与平台资源生命周期 |
-| `library/` | 媒体库 | SQLite、音乐元数据、目录扫描、索引与查询 |
-| `api/ ` | 对外接口 | 稳定 C ABI 公共头文件及平台调用边界 |
+| Player Core | Runtime、Player Instance、Playback Controller、Playback Session、播放时钟、命令协调、事件管理 | 当前主要位于 `core/` |
+| Codec / Media Pipeline | FFmpeg 适配、媒体探测、解封装、音视频/字幕解码、媒体滤镜 | 当前 FFmpeg 后端位于 `core/ffmpeg_media_backend.*` |
+| Platform Output | WASAPI、D3D11 等平台音视频设备输出、渲染和平台资源生命周期 | 当前分布于 `core/` 与 `windows/`，边界尚待整理 |
+| Media Library | SQLite、音乐元数据、目录扫描、索引与查询 | 当前位于 `core/music_library.*` |
+| Public API | 稳定 C ABI 公共头文件及平台调用边界 | 当前位于 `core/include/` |
 
-以上是职责边界，不要求每个模块单独生成动态库。模块内部头文件与实现文件保持就近组织，避免为了目录形式增加大量小文件。
+以上是逻辑职责，不要求每个职责立即成为独立动态库，也不要求为了形式拆出大量小目录或小文件。后续重构应先保持 `core/` 作为 Player Core，再按真实依赖逐步隔离平台输出和媒体库；Codec 可以先作为 Player Core 内部子系统，不预设必须建立独立顶层目录。
 
-**现有源码迁移说明：** 当前仓库的 `core/` 目录混放 FFmpeg 后端、Runtime/Session、音乐库、WASAPI 和公共 ABI，不能把整个目录直接改名为 `codec/`。迁移时必须按上表逐文件归类：只有媒体编解码相关文件进入 `codec/`；其余文件分别迁入对应职责目录。完成源码、头文件引用、CMake、测试和文档同步后，才算完成改名。迁移完成前，旧路径仅表示历史目录，不得据此把播放运行时、平台输出或音乐库称为编解码模块。
-
-依赖方向固定为：`playback` 调用 `codec` 抽象接口；`codec` 不依赖 Qt、平台 UI 或具体音频设备；`platform` 实现平台输出接口；`api` 只暴露稳定 C ABI，不泄漏 FFmpeg、Qt、Win32 或 C++ 内部类型。
+依赖方向固定为：Player Core 通过媒体后端接口使用 Codec；Codec 不依赖 Qt、平台 UI 或具体音频设备；Platform Output 实现播放核心所需的平台输出接口；Public API 只暴露稳定 C ABI，不泄漏 FFmpeg、Qt、Win32 或 C++ 内部类型。
 
 ---
 
