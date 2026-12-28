@@ -56,13 +56,11 @@ docker run -d --name lnplayer-gitlab-runner --restart unless-stopped --isolation
   -e RUNNER_PROVIDER=gitlab `
   -e GITLAB_URL="https://gitlab.example.com" `
   -e GITLAB_RUNNER_TOKEN="glrt-REPLACE_ME" `
-  -e RUNNER_NAME="lnplayer-windows-01" `
-  -e GITLAB_TAGS="windows,docker,lnplayer,msvc2022,qt6" `
   -v lnplayer-gitlab-state:C:\runner-state `
   lnplayer-runner:2026.12
 ~~~
 
-The entrypoint registers once with the shell executor and starts GitLab Runner in the foreground. The config and working directory persist in the named volume. Jobs execute inside this container; this image is not a Docker executor manager and does not run nested Docker containers.
+Create the runner in GitLab first and set its description and tags in the GitLab UI (for example, windows, lnplayer, msvc2022, qt6). With a runner authentication token, GitLab owns those runner attributes; the entrypoint only registers the token and selects the local shell executor. It then starts GitLab Runner in the foreground. The config and working directory persist in the named volume. Jobs execute inside this container; this image is not a Docker executor manager and does not run nested Docker containers.
 
 ## Distribute to other Windows devices
 
