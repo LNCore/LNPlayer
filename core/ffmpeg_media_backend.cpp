@@ -1,8 +1,8 @@
 #include "ffmpeg_media_backend.h"
 #include "subtitle_filter.h"
+#include "audio_output.h"
 
 #ifdef _WIN32
-#include "audio_output.h"
 #include <d3d11.h>
 #endif
 
@@ -416,9 +416,6 @@ public:
     {
         if (!opened_)
             return failure("No media source is open.");
-#ifndef _WIN32
-        return failure("The current platform has no configured audio output.");
-#else
         if (!audio_decoder_)
         {
             if (!video_decoder_)
@@ -463,7 +460,6 @@ public:
         playing_ = true;
         playback_condition_.notify_all();
         return success();
-#endif
     }
 
     MediaBackendResult pause() override
@@ -498,12 +494,7 @@ public:
             return !playback_writing_ && playback_flush_completed_;
         });
         if (!playback_flush_success_)
-            return failure("Unable to pause the Windows audio output device.");
-#else
-        if (!playing_)
-            return failure("The media source is not playing.");
-        playing_ = false;
-#endif
+            return failure("Unable to pause the platform audio output device.");
         return success();
     }
 
@@ -512,7 +503,7 @@ public:
         if (!opened_ || position_ms < 0)
             return failure("The requested seek position is invalid.");
 
-#ifdef _WIN32
+#if 1
         std::unique_lock<std::mutex> playback_lock(playback_mutex_);
         const bool resume_playback = playback_active_;
         ++playback_generation_;
@@ -524,7 +515,7 @@ public:
 
         std::scoped_lock decode_lock(audio_decode_mutex_, video_decode_mutex_);
         std::lock_guard<std::mutex> demux_lock(demux_mutex_);
-#ifdef _WIN32
+#if 1
         bool seek_succeeded = false;
         const auto restore_playback = [this, resume_playback, &playback_lock, &seek_succeeded]
         {
@@ -553,7 +544,7 @@ public:
             AVSEEK_FLAG_BACKWARD);
         if (result < 0)
         {
-#ifdef _WIN32
+#if 1
             restore_playback();
 #endif
             return failure("Unable to seek media source: " + ffmpeg_error(result));
@@ -588,7 +579,7 @@ public:
             const int resampler_result = swr_init(resampler_);
             if (resampler_result < 0)
             {
-#ifdef _WIN32
+#if 1
                 restore_playback();
 #endif
                 return failure("Unable to reset audio resampler: " + ffmpeg_error(resampler_result));
@@ -603,12 +594,10 @@ public:
             video_clock_anchor_time_ = std::chrono::steady_clock::now();
             video_clock_running_ = playing_.load(std::memory_order_relaxed);
         }
-#ifdef _WIN32
         audio_clock_valid_.store(false, std::memory_order_relaxed);
-#endif
         playback_ended_.store(false, std::memory_order_relaxed);
         playback_failed_.store(false, std::memory_order_relaxed);
-#ifdef _WIN32
+#if 1
         seek_succeeded = true;
         restore_playback();
 #endif
@@ -620,15 +609,13 @@ public:
         if (!opened_)
             return success();
 
-#ifdef _WIN32
+#if 1
         bool is_playing = false;
         {
             std::lock_guard<std::mutex> lock(playback_mutex_);
             is_playing = playing_;
         }
-#else
-        const bool is_playing = playing_;
-#endif
+
         if (is_playing)
         {
             const MediaBackendResult pause_result = pause();
@@ -639,9 +626,7 @@ public:
         const MediaBackendResult result = seek(0);
         if (result.success)
         {
-#ifdef _WIN32
-            std::lock_guard<std::mutex> lock(playback_mutex_);
-#endif
+
             playing_ = false;
         }
         return result;
@@ -649,7 +634,6 @@ public:
 
     MediaBackendResult close() override
     {
-#ifdef _WIN32
         {
             std::lock_guard<std::mutex> lock(playback_mutex_);
             playback_stop_ = true;
@@ -666,7 +650,6 @@ public:
             playback_writing_ = false;
             playback_flush_requested_ = false;
         }
-#endif
         std::scoped_lock decode_lock(audio_decode_mutex_, video_decode_mutex_);
         std::lock_guard<std::mutex> demux_lock(demux_mutex_);
         swr_free(&resampler_);
@@ -2164,7 +2147,6 @@ private:
         return success();
     }
 
-#ifdef _WIN32
     void audio_playback_loop()
     {
         std::unique_ptr<AudioOutput> output = create_platform_audio_output();
@@ -2358,7 +2340,6 @@ private:
 
         output->close();
     }
-#endif
 
     MediaBackendResult convert_audio_frame(AudioFrame& output)
     {
@@ -2516,7 +2497,6 @@ private:
     std::mutex audio_decode_mutex_;
     std::mutex video_decode_mutex_;
     std::mutex demux_mutex_;
-#ifdef _WIN32
     std::mutex playback_mutex_;
     std::condition_variable playback_condition_;
     std::thread playback_thread_;
@@ -2529,7 +2509,6 @@ private:
     uint64_t playback_generation_ = 0;
     bool playback_start_finished_ = false;
     bool playback_start_success_ = false;
-#endif
     int output_sample_rate_ = kOutputSampleRate;
     std::atomic<int64_t> position_ms_{0};
     mutable std::mutex video_clock_mutex_;
@@ -2537,11 +2516,9 @@ private:
         std::chrono::steady_clock::now();
     int64_t video_clock_anchor_position_ms_ = 0;
     bool video_clock_running_ = false;
-#ifdef _WIN32
     std::atomic<uint64_t> audio_clock_anchor_frames_{0};
     std::atomic<int64_t> audio_clock_anchor_media_ms_{0};
     std::atomic<bool> audio_clock_valid_{false};
-#endif
     std::atomic<bool> playback_ended_{false};
     std::atomic<bool> playback_failed_{false};
 #ifdef _WIN32
