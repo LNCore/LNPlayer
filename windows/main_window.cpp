@@ -1220,7 +1220,6 @@ MainWindow::MainWindow(
         playlist_widget_ = new QListWidget(content);
         playlist_widget_->setItemDelegate(new PlaylistItemDelegate(playlist_widget_));
         playlist_widget_->setMinimumWidth(210);
-        playlist_widget_->setStyleSheet(QStringLiteral("QListWidget::item { padding: 5px 8px; border-radius: 5px; }"));
         playlist_widget_->setDragDropMode(QAbstractItemView::InternalMove);
         playlist_widget_->setDropIndicatorShown(true);
         playlist_widget_->setAcceptDrops(true);
@@ -1235,8 +1234,6 @@ MainWindow::MainWindow(
         playlist_panel_->setAutoFillBackground(true);
         playlist_panel_->setObjectName(QStringLiteral("playlistOverlay"));
         playlist_panel_->setFixedWidth(320);
-        playlist_panel_->setStyleSheet(QStringLiteral(
-            "QWidget#playlistOverlay { background: #FFFFFF; border-left: 1px solid #E2E5E9; }"));
         // Create the native child HWND while hidden; its first show must not
         // coincide with lazy HWND creation or an unpainted default background.
         (void)playlist_panel_->winId();
@@ -1274,7 +1271,6 @@ MainWindow::MainWindow(
             button->setIconSize(QSize(16, 16));
             button->setText(QString());
             button->setMinimumWidth(0);
-            button->setStyleSheet(QStringLiteral("QPushButton { background: #FFFFFF; color: #202228; border: 1px solid #E2E5E9; padding: 4px 6px; border-radius: 6px; }"));
             playlist_actions->addWidget(button, 1);
             button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         }
@@ -1908,7 +1904,6 @@ MainWindow::MainWindow(
     volume_button->setFixedSize(36, 36);
     volume_button->setToolTip(QStringLiteral("静音切换"));
     volume_button->setAccessibleName(QStringLiteral("静音切换"));
-    volume_button->setStyleSheet(QStringLiteral("QPushButton { padding: 1px; border: 0; background: transparent; }"));
     seek_layout->addWidget(volume_button);
     volume_slider_->setMaximumWidth(104);
     volume_slider_->setFixedWidth(104);
