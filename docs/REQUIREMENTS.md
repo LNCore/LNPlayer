@@ -12,10 +12,10 @@
 
 ### Player Core 与媒体编解码的命名边界
 
-- Player Core 的最终源码目录统一命名为 **`player_core/`**，负责播放器实例、Runtime、播放控制、Playback Session、播放状态、命令协调和事件管理；不再以含义宽泛的 `core/` 作为最终目录名。
+- Player Core 的最终源码目录统一命名为 **`player_player_core/`**，负责播放器实例、Runtime、播放控制、Playback Session、播放状态、命令协调和事件管理；不再以含义宽泛的 `player_core/` 作为最终目录名。
 - 媒体编解码是 Player Core 使用的子系统，称为 **Codec / Media Pipeline**，负责 FFmpeg 媒体探测、解封装、音视频/字幕解码和媒体数据处理，不等同于整个 Player Core。
-- 当前仓库的实际源码路径仍是 `core/`；`player_core/` 是确定的目标目录名称，源码迁移尚未完成。迁移时必须同步更新 include、CMake、测试和文档，不得只改目录名而遗漏引用。
-- WASAPI、D3D11 等平台输出，以及 SQLite 音乐库，属于可区分的职责边界；当前实现仍有部分代码位于 `core/`，是否迁出 `player_core/` 应在逐文件确认依赖后决定。
+- 当前仓库的实际源码路径仍是 `player_core/`；`player_player_core/` 是确定的目标目录名称，源码迁移尚未完成。迁移时必须同步更新 include、CMake、测试和文档，不得只改目录名而遗漏引用。
+- WASAPI、D3D11 等平台输出，以及 SQLite 音乐库，属于可区分的职责边界；当前实现仍有部分代码位于 `player_core/`，是否迁出 `player_player_core/` 应在逐文件确认依赖后决定。
 - 目录名、CMake target 和逻辑职责分别定义；逻辑上区分 Codec、Platform Output、Media Library，不代表必须为每项创建独立顶层目录或动态库。
 
 
@@ -44,8 +44,8 @@ LNPlayer 的长期产品定位是 **基于 FFmpeg 的本地音视频播放器**�
 
 当前代码是**具有跨平台设计意图的 C++ 核心，不是已经完成 Android 适配的跨平台播放器**：
 
-1. `core/include/lnplayer.h` 提供不依赖 Qt 的 C ABI，是平台复用的基础。
-2. `core/ffmpeg_media_backend.cpp` 中音频输出仍直接绑定 Windows WASAPI；非 Windows 的 `play()` 路径明确返回“当前平台没有配置音频输出”。
+1. `player_core/include/lnplayer.h` 提供不依赖 Qt 的 C ABI，是平台复用的基础。
+2. `player_core/ffmpeg_media_backend.cpp` 中音频输出仍直接绑定 Windows WASAPI；非 Windows 的 `play()` 路径明确返回“当前平台没有配置音频输出”。
 3. 视频帧的 D3D11 资源交接通过 Windows 专用 `lnplayer_windows.h` 暴露，不能作为 Android 通用视频输出接口。
 4. 当前根 CMake 虽允许 Windows/Android 配置入口，但仓库没有 Android 应用工程、JNI 和平台输出模块；FFmpeg 自动下载配置也仅覆盖 Windows MSVC x64。
 5. 因此，跨平台工作的核心任务不是重写 FFmpeg，而是把音频输出、视频帧交付/呈现和平台生命周期从共享播放逻辑中明确抽离，再分别实现 Windows 与 Android 适配。
@@ -120,17 +120,17 @@ Windows 端同时提供音频和视频播放界面，两套 UI 属于同一个 L
 
 - Windows 和 Android 共用 C++ 播放器核心。
 - 核心以动态库形式提供：Windows 生成 DLL，Android 生成 SO。
-- 核心通过独立的对外接口供平台应用调用；C ABI 公共头文件位于 `core/include/lnplayer.h`。
+- 核心通过独立的对外接口供平台应用调用；C ABI 公共头文件位于 `player_core/include/lnplayer.h`。
 - 核心内部使用 C++20 实现，不要求内部模块遵循 C 语言编程风格。
 - Core 优先使用 C++ 标准库实现通用容器、字符串、数据模型、算法、智能指针等；异步调度、异步流程编排、定时任务和串行执行优先统一使用 Standalone Asio，不再为相同职责重复引入其他并发框架。
 - Core 不依赖 Qt，也不使用 Qt 类型或 Qt 并发/时间设施；Standalone Asio 是已确认的必要基础设施，不使用 Boost.Asio。
 - 内部头文件与对应的 .cpp 放在同一模块目录。
-- 只有对外公开的 C ABI 头文件放在 `core/include/`，不再增加额外的 `lnplayer/` 子目录。
+- 只有对外公开的 C ABI 头文件放在 `player_core/include/`，不再增加额外的 `lnplayer/` 子目录。
 - Core 不依赖 Qt、Kotlin 或 JNI。
 
 ### 3.2 CMake 组织
 
-- core/CMakeLists.txt 独立管理 Core 动态库及其构建配置。
+- player_core/CMakeLists.txt 独立管理 Core 动态库及其构建配置。
 - 仓库根目录的 CMakeLists.txt 只负责设置项目级基础配置并组织子目录，不承载 Core 的具体构建细节。
 - Windows 和 Android 平台工程分别管理各自的应用构建，并通过 CMake 引入 Core。
 - Core 的 CMake 配置应可在 Windows 原生 CMake 构建中使用，也应可由 Android Gradle External Native Build 调用。
@@ -387,7 +387,7 @@ UI 通过 Core 对外接口执行播放操作，不直接访问 FFmpeg 上下文
 
 ### 12.4 平台集成
 
-- C ABI v1 已冻结公开头文件与基础契约：不透明句柄、每进程唯一 Player、UTF-8 媒体源、固定返回码、快照、事件回调和线程局部错误读取。接口细节见 `core/include/lnplayer.h`。
+- C ABI v1 已冻结公开头文件与基础契约：不透明句柄、每进程唯一 Player、UTF-8 媒体源、固定返回码、快照、事件回调和线程局部错误读取。接口细节见 `player_core/include/lnplayer.h`。
 - C ABI 的唯一实例生命周期、Playback Controller 命令入口、open/seek 异步完成事件、同步完成型接口等待、线程安全快照、音量接口及 Windows 视频帧 Pull 接口已实现；FFmpeg 媒体后端已接入。视频文件的音轨枚举和切换通过 C ABI 提供独立接口；切换要求处于 Ready 或 Paused 状态。
 - Android JNI 接口边界和 Native 生命周期管理。
 - Android 后台播放、前台服务、通知和 MediaSession 要求。

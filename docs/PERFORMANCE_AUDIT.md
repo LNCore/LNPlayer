@@ -81,8 +81,8 @@
 位置：
 - `windows/main_window.cpp`：视频模式打开成功后将 `snapshot_timer_` 设置为 25ms，并调用 `refreshSnapshot()`。
 - `refreshSnapshot()`：通过共享后台线程池执行 `lnplayer_get_snapshot()`，不再排入命令 Strand。
-- `core/lnplayer.cpp`：Controller 的 `get_snapshot()` 调用 `session_.snapshot()`。
-- `core/playback_session.cpp`：`snapshot()` 与 `read_video_frame()` 共用 `mutex_`；`read_video_frame()` 持锁执行整个 backend frame pull。
+- `player_core/lnplayer.cpp`：Controller 的 `get_snapshot()` 调用 `session_.snapshot()`。
+- `player_core/playback_session.cpp`：`snapshot()` 与 `read_video_frame()` 共用 `mutex_`；`read_video_frame()` 持锁执行整个 backend frame pull。
 
 影响：
 - 视频播放期间最多每秒触发约 4 次快照查询。
