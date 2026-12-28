@@ -154,24 +154,24 @@ void MainWindow::openVideoSettings()
     if (!settings_screen)
         settings_screen = QApplication::primaryScreen();
     const QRect available_geometry = settings_screen->availableGeometry();
-    dialog.setMinimumSize(760, 480);
+    dialog.setMinimumSize(880, 560);
     dialog.resize(
-        std::clamp(available_geometry.width() - 64, 760, 980),
-        std::clamp(available_geometry.height() - 64, 480, 700));
+        std::clamp(available_geometry.width() - 64, 880, 1180),
+        std::clamp(available_geometry.height() - 64, 560, 760));
     dialog.move(available_geometry.center() - dialog.rect().center());
     dialog.setSizeGripEnabled(true);
     auto* root = new QVBoxLayout(&dialog);
-    root->setContentsMargins(16, 16, 16, 12);
+    root->setContentsMargins(20, 20, 20, 16);
     root->setSpacing(12);
 
     auto* content = new QHBoxLayout();
-    content->setSpacing(14);
+    content->setSpacing(16);
     auto* navigation = new QListWidget(&dialog);
     navigation->setObjectName(QStringLiteral("settingsNavigation"));
     navigation->setSelectionMode(QAbstractItemView::SingleSelection);
     navigation->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     navigation->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    navigation->setFixedWidth(176);
+    navigation->setFixedWidth(216);
     navigation->setIconSize(QSize(18, 18));
     navigation->setSpacing(3);
     auto* pages = new QStackedWidget(&dialog);
