@@ -6,6 +6,7 @@
 
 #include "lnplayer_windows.h"
 #include "player_icons.h"
+#include "video_theme.h"
 
 #include <algorithm>
 #include <d3d11.h>
@@ -565,53 +566,7 @@ MainWindow::MainWindow(
         normal_geometry_ = saveGeometry();
     }
 
-    setStyleSheet(QStringLiteral(
-        "QMainWindow, QDialog { background: #171a20; color: #e8eaf0; }"
-        "QMainWindow { border: 0; }"
-        "QWidget#windowTitleBar { background: #191d24; border-bottom: 1px solid #292f39; }"
-        "QWidget#windowTitleBar QPushButton { background: transparent; border: 0; "
-        "border-radius: 0; padding: 0; min-width: 46px; max-width: 46px; min-height: 36px; max-height: 36px; }"
-        "QWidget#windowTitleBar QPushButton:hover { background: transparent; }"
-        "QWidget#windowTitleBar QPushButton#closeWindowButton:hover { background: transparent; }"
-        "QWidget { color: #e8eaf0; }"
-        "QMenuBar { background: #20242c; border-bottom: 1px solid #343a46; }"
-        "QMenuBar::item { padding: 6px 10px; background: transparent; }"
-        "QMenuBar::item:selected { background: #343b48; }"
-        "QMenu { background: #252a33; border: 1px solid #424957; padding: 4px; }"
-        "QMenu::item { padding: 6px 28px 6px 12px; }"
-        "QMenu::item:selected { background: #3c4655; }"
-        "QPushButton { background: #2a303a; border: 1px solid #414957; "
-        "border-radius: 5px; padding: 6px 12px; }"
-        "QPushButton:hover { background: #384252; }"
-        "QPushButton:pressed { background: #202630; }"
-        "QPushButton:checked { background: #345b86; border-color: #4f8cc8; }"
-        "QPushButton:disabled { color: #777f8c; background: #22262d; }"
-        "QPushButton[iconOnly=\"true\"]:hover, QPushButton[iconOnly=\"true\"]:pressed, QPushButton[iconOnly=\"true\"]:checked { background: transparent; border-color: transparent; }"
-        "QListWidget, QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { "
-        "background: #20252d; border: 1px solid #3b4350; border-radius: 4px; "
-        "selection-background-color: #345b86; padding: 4px; }"
-        "QListWidget::item { padding: 5px; }"
-        "QListWidget::item:selected { background: #345b86; }"
-        "QSlider::groove:horizontal { height: 4px; background: #424a56; border-radius: 2px; }"
-        "QSlider::sub-page:horizontal { background: #4d91cf; border-radius: 2px; }"
-        "QSlider::handle:horizontal { width: 12px; margin: -5px 0; "
-        "background: #e4edf7; border: 1px solid #6c9bc5; border-radius: 6px; }"
-        "QWidget#controlPanel { background: #151d29; border: none; border-top: 1px solid #354253; border-radius: 0; }"
-        "QWidget#controlPanel QPushButton { min-height: 30px; padding: 2px; color: #f0f4fa; background: rgba(255,255,255,5); border: 1px solid transparent; border-radius: 10px; }"
-        "QWidget#controlPanel QPushButton:hover { color: #8fc7ff; background: transparent; border-color: transparent; }"
-        "QWidget#controlPanel QPushButton:pressed { background: transparent; border-color: transparent; }"
-        "QWidget#controlPanel QPushButton:checked { color: #a9d5ff; background: transparent; border-color: transparent; }"
-        "QWidget#controlPanel QPushButton:disabled { color: rgba(220,228,238,90); }"
-        "QWidget#controlPanel QPushButton::menu-indicator { image: none; width: 0px; }"
-        "QWidget#controlPanel QSlider::groove:horizontal { height: 3px; background: rgba(230,238,248,85); border-radius: 1px; }"
-        "QWidget#controlPanel QSlider::sub-page:horizontal { background: #78b8f0; border-radius: 1px; }"
-        "QWidget#controlPanel QSlider::handle:horizontal { width: 10px; height: 10px; margin: -4px 0; background: #f2f6fb; border: 0; border-radius: 5px; }"
-        "QSplitter::handle { background: #303743; }"
-        "QSplitter::handle:hover { background: #4d91cf; }"
-        "QTabWidget::pane { border: 1px solid #3b4350; }"
-        "QTabBar::tab { background: #252a33; padding: 7px 14px; }"
-        "QTabBar::tab:selected { background: #345b86; }"
-        "QStatusBar { background: #20242c; border-top: 1px solid #343a46; }"));
+    setStyleSheet(VideoTheme::mainWindow());
 
     if (mode_ == PlayerMode::Video)
         statusBar()->hide();
@@ -1125,7 +1080,7 @@ MainWindow::MainWindow(
         title_layout->addWidget(title_label, 1);
         auto* minimize_button = new QPushButton(title_bar_);
     minimize_button->setProperty("iconOnly", true);
-        minimize_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Minimize, QColor(QStringLiteral("#9aa6b5"))));
+        minimize_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Minimize, QColor(QStringLiteral("#68707C"))));
         minimize_button->setIconSize(QSize(18, 18));
         minimize_button->setFixedSize(46, 36);
         minimize_button->setToolTip(QStringLiteral("最小化"));
@@ -1134,7 +1089,7 @@ MainWindow::MainWindow(
         auto* maximize_button = new QPushButton(title_bar_);
     maximize_button->setProperty("iconOnly", true);
         maximize_button->setObjectName(QStringLiteral("maximizeWindowButton"));
-        maximize_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Maximize, QColor(QStringLiteral("#9aa6b5"))));
+        maximize_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Maximize, QColor(QStringLiteral("#68707C"))));
         maximize_button->setIconSize(QSize(18, 18));
         maximize_button->setFixedSize(46, 36);
         maximize_button->setToolTip(QStringLiteral("最大化"));
@@ -1143,7 +1098,7 @@ MainWindow::MainWindow(
         auto* close_button = new QPushButton(title_bar_);
     close_button->setProperty("iconOnly", true);
         close_button->setObjectName(QStringLiteral("closeWindowButton"));
-        close_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Close, QColor(QStringLiteral("#9aa6b5"))));
+        close_button->setIcon(PlayerIcons::make(PlayerIcons::Name::Close, QColor(QStringLiteral("#68707C"))));
         close_button->setIconSize(QSize(18, 18));
         close_button->setFixedSize(46, 36);
         close_button->setToolTip(QStringLiteral("关闭"));
@@ -3125,7 +3080,7 @@ void MainWindow::changeEvent(QEvent* event)
             {
                 maximize_button->setIcon(PlayerIcons::make(
                     isMaximized() ? PlayerIcons::Name::Restore : PlayerIcons::Name::Maximize,
-                    QColor(QStringLiteral("#9aa6b5"))));
+                    QColor(QStringLiteral("#68707C"))));
                 maximize_button->setIconSize(QSize(18, 18));
                 maximize_button->setToolTip(isMaximized()
                     ? QStringLiteral("还原") : QStringLiteral("最大化"));
