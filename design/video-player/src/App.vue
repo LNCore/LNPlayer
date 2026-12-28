@@ -7,6 +7,7 @@ import {
 } from 'lucide-vue-next'
 import PlaylistPanel from './components/PlaylistPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
+import DesignOverlays from './components/DesignOverlays.vue'
 
 const demoItems = [
   { id: 1, name: '沿海公路 · 4K 演示片', resolution: '3840 × 2160', duration: 522, size: '1.82 GB', codec: 'H.265', fps: '23.976', demo: true },
@@ -19,7 +20,7 @@ const currentId = ref(null)
 const current = computed(() => items.value.find(x => x.id === currentId.value) || null)
 const playing = ref(false), progress = ref(0), volume = ref(68), muted = ref(false)
 const playlistOpen = ref(true), settingsOpen = ref(false), fullscreen = ref(false), maximized = ref(false)
-const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref(''), previewState = ref('empty')
+const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref(''), previewState = ref('empty'), overlay = ref('')
 const repeatMode = ref('off'), speed = ref('1.0×'), search = ref(''), autoNext = ref(true), settingsState = ref({})
 const elapsed = computed(() => formatTime(current.value ? Math.floor(current.value.duration * progress.value / 100) : 0))
 const durationText = computed(() => formatTime(current.value?.duration || 0))
@@ -76,6 +77,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
       <div class="title-actions">
         <button class="title-button" aria-label="载入演示视频" title="载入演示视频" @click.stop="loadDemo"><FolderOpen :size="17"/></button>
         <button class="title-button" aria-label="打开设置" title="设置" @click.stop="settingsOpen=true"><Settings :size="17"/></button>
+        <button class="title-button" aria-label="媒体信息" title="媒体信息" @click.stop="overlay='media'"><Info :size="17"/></button>
         <div class="window-buttons"><button aria-label="最小化（桌面版）" title="最小化由 Qt 桌面窗口管理器执行" @click.stop="notify('最小化由 Qt 桌面窗口管理器执行。')">−</button><button aria-label="最大化或还原预览窗口" :title="maximized?'还原窗口预览':'最大化窗口预览'" @click.stop="toggleMaximized">□</button><button class="window-close" aria-label="关闭（桌面版）" title="关闭应用由 Qt 桌面窗口管理器执行" @click.stop="notify('关闭应用由 Qt 桌面窗口管理器执行。')">×</button></div>
       </div>
     </header>
@@ -105,6 +107,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
         <div v-if="menuOpen" class="stage-context" @click.stop>
           <button @click="togglePlay"><component :is="playing?Pause:Play" :size="15"/>{{ playing?'暂停':'播放' }}<kbd>Space</kbd></button>
           <button @click="playlistOpen=!playlistOpen"><ListVideo :size="15"/>播放列表</button>
+          <button @click="overlay='media'"><Info :size="15"/>媒体信息</button>
+          <button @click="overlay='error'"><Info :size="15"/>错误详情示例</button>
           <button @click="settingsOpen=true"><Settings :size="15"/>播放器设置</button>
         </div>
 
@@ -130,7 +134,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
               <button class="control-button" :class="{chosen:playlistOpen}" title="播放列表" aria-label="切换播放列表" @click="playlistOpen=!playlistOpen"><ListVideo :size="18"/></button>
               <button class="control-button" title="更多选项" aria-label="更多选项" @click="openPopup('more')"><MoreHorizontal :size="19"/></button>
               <button class="control-button" title="全屏" aria-label="切换全屏" @click="toggleFullscreen"><component :is="fullscreen?Minimize:Maximize" :size="18"/></button>
-              <div v-if="popup==='more'" class="control-popover more-menu"><b>操作</b><button @click="feedback('截图为原型演示动作');closeTransient()"><Camera :size="14"/> 截取当前画面</button><button @click="settingsOpen=true;closeTransient()"><Settings :size="14"/> 设置</button><b>界面状态预览</b><button @click="previewScenario('loading')">加载中</button><button @click="previewScenario('error')">解码失败</button><button @click="previewScenario('noVideo')">无视频流</button><button @click="previewScenario('empty')">空播放器</button></div>
+              <div v-if="popup==='more'" class="control-popover more-menu"><b>操作</b><button @click="overlay='screenshot';closeTransient()"><Camera :size="14"/> 截图结果预览</button><button @click="overlay='relink';closeTransient()"><FileVideo :size="14"/> 重新定位文件</button><button @click="overlay='about';closeTransient()"><Info :size="14"/> 关于 LNPlayer</button><button @click="overlay='media';closeTransient()"><Film :size="14"/> 媒体信息</button><button @click="settingsOpen=true;closeTransient()"><Settings :size="14"/> 设置</button><b>界面状态预览</b><button @click="previewScenario('loading')">加载中</button><button @click="previewScenario('error')">解码失败</button><button @click="previewScenario('noVideo')">无视频流</button><button @click="previewScenario('empty')">空播放器</button></div>
             </div>
           </div>
         </div>
@@ -142,5 +146,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
     <footer class="statusbar"><span><span class="status-light"></span>{{ current ? (playing?'演示播放中':'已载入演示媒体') : '就绪' }}</span><span class="status-right">{{ current ? '媒体参数为演示数据' : '本地视频播放器' }} <span class="status-divider">·</span> Vue 3 交互原型</span></footer>
     <div v-if="notice" class="notice-toast" role="status" aria-live="polite"><Info :size="15"/>{{ notice }}<button aria-label="关闭提示" @click="notice=''"><X :size="14"/></button></div>
     <SettingsPanel v-if="settingsOpen" :auto-next="autoNext" :settings="settingsState" @update:auto-next="autoNext=$event" @apply="applySettings" @close="settingsOpen=false"/>
+    <DesignOverlays v-if="overlay" :kind="overlay" :current="current" @close="overlay=''" @action="notify($event)"/>
   </main>
 </template>
