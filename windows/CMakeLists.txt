@@ -5,6 +5,7 @@ set(LNPLAYER_WINDOWS_SOURCES
     main_window.cpp
     main_window_media.cpp
     main_window_settings.cpp
+    video_theme.cpp
     main_window_video.cpp
     subtitle_manager.cpp
     ui_task_runtime.cpp
