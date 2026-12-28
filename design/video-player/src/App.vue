@@ -20,7 +20,7 @@ const items = ref([])
 const currentId = ref(null)
 const current = computed(() => items.value.find(x => x.id === currentId.value) || null)
 const playing = ref(false), progress = ref(0), volume = ref(68), muted = ref(false)
-const playlistOpen = ref(true), settingsOpen = ref(false), fullscreen = ref(false)
+const playlistOpen = ref(true), settingsOpen = ref(false), fullscreen = ref(false), maximized = ref(false)
 const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref('')
 const repeatMode = ref('off'), speed = ref('1.0×'), search = ref(''), autoNext = ref(true)
 const elapsed = computed(() => formatTime(current.value ? Math.floor(current.value.duration * progress.value / 100) : 0))
@@ -36,23 +36,25 @@ function nextItem({play=true}={}) { if(!items.value.length)return; const index=i
 function previousItem() { if(!items.value.length)return; const index=items.value.findIndex(x=>x.id===currentId.value); const previous=items.value[(index-1+items.value.length)%items.value.length]; selectItem(previous) }
 function seekBySeconds(delta) { if(!current.value)return; seek(Math.max(0,Math.min(100,progress.value+delta/current.value.duration*100))) }
 function finishDemoPlayback() {
-  if(repeatMode.value==='one'){progress.value=0;playing.value=true;feedback('单曲循环');return}
-  if(autoNext.value&&items.value.length>1){nextItem();return}
+  if(repeatMode.value==='one'){progress.value=0;playing.value=true;feedback('单项循环');return}
+  const index=items.value.findIndex(x=>x.id===currentId.value)
+  const hasNext=index>=0&&index<items.value.length-1
+  if(hasNext&&autoNext.value){nextItem();return}
   if(repeatMode.value==='all'&&items.value.length){nextItem();return}
   progress.value=100;playing.value=false;feedback('演示视频播放结束')
 }
-function closeSettings() { settingsOpen.value=false }
 function togglePlay() { if (!current.value) { notify('请先载入演示视频；真实文件选择由 Qt 播放器提供。'); return } if(progress.value>=100)progress.value=0; playing.value=!playing.value; feedback(playing.value?'播放':'暂停') }
 function seek(value) { progress.value=Math.max(0,Math.min(100,Number(value)||0)); if(progress.value>=100)playing.value=false; feedback('定位到 '+elapsed.value) }
 function setVolume(value) { volume.value=Number(value); if(volume.value>0) muted.value=false; else muted.value=true }
 function toggleMute() { muted.value=!muted.value; feedback(muted.value?'静音':'取消静音') }
-function toggleFullscreen() { fullscreen.value=!fullscreen.value; feedback(fullscreen.value?'全屏预览':'退出全屏预览') }
+function toggleFullscreen() { fullscreen.value=!fullscreen.value; maximized.value=false; feedback(fullscreen.value?'全屏预览':'退出全屏预览') }
+function toggleMaximized() { maximized.value=!maximized.value; feedback(maximized.value?'最大化预览':'还原窗口预览') }
 function closeTransient() { popup.value=''; menuOpen.value=false }
 function openPopup(name) { popup.value=popup.value===name?'':name; menuOpen.value=false }
 function removeItem(item) { const index=items.value.findIndex(x=>x.id===item.id); items.value=items.value.filter(x=>x.id!==item.id); if(currentId.value===item.id){const next=items.value[Math.min(index,items.value.length-1)];currentId.value=next?.id??null;progress.value=0;playing.value=false} }
 function clearQueue() { if(!window.confirm('确定清空当前演示队列？')) return; items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空') }
 function onKey(e) {
-  if (settingsOpen.value) { if(e.key==='Escape') closeSettings(); return }
+  if (settingsOpen.value) return
   if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName)) return
   if(e.key==='Escape'){closeTransient();if(fullscreen.value)fullscreen.value=false;return}
   if(e.code==='Space'){e.preventDefault();togglePlay()}
@@ -66,13 +68,13 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
 </script>
 
 <template>
-  <main class="app-frame" :class="{ 'is-fullscreen': fullscreen }" @click="closeTransient">
+  <main class="app-frame"  :class="{ 'is-fullscreen': fullscreen, 'is-maximized': maximized }" @click="closeTransient">
     <header class="titlebar">
       <div class="brand-area"><span class="brand-mark"><Play :size="13" fill="currentColor"/></span><strong>LNPlayer</strong><span class="title-separator"></span><span class="window-title">{{ current?.name || '视频播放器' }}</span><span v-if="current" class="preview-pill">演示数据</span></div>
       <div class="title-actions">
         <button class="title-button" aria-label="载入演示视频" title="载入演示视频" @click.stop="loadDemo"><FolderOpen :size="17"/></button>
         <button class="title-button" aria-label="打开设置" title="设置" @click.stop="settingsOpen=true"><Settings :size="17"/></button>
-        <div class="window-buttons"><button aria-label="最小化" title="最小化">−</button><button aria-label="最大化" title="最大化">□</button><button class="window-close" aria-label="关闭" title="关闭">×</button></div>
+        <div class="window-buttons"><button aria-label="最小化（桌面版）" title="最小化由 Qt 桌面窗口管理器执行" @click.stop="notify('最小化由 Qt 桌面窗口管理器执行。')">−</button><button aria-label="最大化或还原预览窗口" :title="maximized?'还原窗口预览':'最大化窗口预览'" @click.stop="toggleMaximized">□</button><button class="window-close" aria-label="关闭（桌面版）" title="关闭应用由 Qt 桌面窗口管理器执行" @click.stop="notify('关闭应用由 Qt 桌面窗口管理器执行。')">×</button></div>
       </div>
     </header>
 
