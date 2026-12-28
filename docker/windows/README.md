@@ -1,28 +1,32 @@
 # LNPlayer Windows build environment
 
-This image contains only the Windows C++/Qt build toolchain. It does not install, configure, or start GitHub Actions Runner or GitLab Runner. The CI runner is managed separately and may use this image according to its supported executor model.
+This is a reusable Windows x64 C++/Qt build environment. It contains no GitHub Actions Runner, GitLab Runner, runner registration, repository checkout, or project-specific build wrapper. Install and manage the CI runner separately.
 
-## Centralized versions and components
+## Version configuration
 
-All image configuration is in [versions.psd1](versions.psd1). Change that file to update:
-- Windows base image.
-- Qt SDK version and MSVC package.
-- Visual Studio Build Tools installer URL and component/workload IDs, including the Windows SDK component.
-- Default image tag.
+All selected versions, download URLs, hashes, Visual Studio components, and install paths are centralized in [versions.psd1](versions.psd1). Update that file when changing the environment; the Dockerfile and build script consume its values.
 
-The Dockerfile and build script consume this configuration. Avoid maintaining version numbers or component selections in multiple places.
+| Component | Pinned configuration |
+|---|---|
+| Windows base | Windows Server Core LTSC 2022 + .NET Framework 4.8.1 |
+| Visual Studio | VS 2022 Build Tools, MSVC x64, Windows SDK 26100 |
+| Qt | 6.12.0 MSVC 2022 x64 + SVG |
+| CMake | 4.3.5 |
+| Ninja | 1.13.2 |
+| NSIS | 3.13 |
+| FFmpeg | 8.1.2 x64 shared LGPL |
 
-The Visual Studio Build Tools bootstrap URL currently selects Microsoft's latest VS 2022 release; the component IDs, including Windows SDK 26100, are listed in the configuration. The Qt online installer bootstrap is resolved from Qt's official installer index; the requested Qt SDK version and package are configured centrally.
+Visual Studio Build Tools is downloaded from Microsoft's VS 2022 release bootstrap URL, so its servicing build follows Microsoft's current VS 2022 release channel. The selected workloads/components remain in the central configuration.
 
 ## Build requirements
 
 The build host needs:
 - Windows Docker host with Windows containers enabled.
 - Windows Server 2022 container compatibility and Hyper-V isolation.
-- Network access to Microsoft, Qt, and project dependency endpoints.
+- Network access to Microsoft, Qt, GitHub Releases, and SourceForge.
 - A Qt account installer JWT in the current PowerShell process as `QT_INSTALLER_JWT_TOKEN`.
 
-The build host does not need Visual Studio, MSVC, CMake, Ninja, Git, Qt, or an LNPlayer checkout. All development tools are installed inside the image.
+The build host does not need Visual Studio, MSVC, CMake, Ninja, Git, Qt, FFmpeg, NSIS, or an LNPlayer checkout. All development tools and the FFmpeg SDK are installed inside the image.
 
 Set the Qt token without placing it in command history:
 
@@ -41,7 +45,7 @@ finally {
 
 The current Docker build passes the token as a build argument. This is not a secret-safe transport. Use a short-lived token and a trusted, non-shared build host; do not publish build logs or intermediate cache metadata containing credentials.
 
-## Build
+## Build the image
 
 ~~~powershell
 .\docker\windows\build-image.ps1
@@ -53,35 +57,62 @@ Override only the image tag when needed:
 .\docker\windows\build-image.ps1 -ImageName "lnplayer-build-env:custom"
 ~~~
 
+The build verifies CMake, Ninja, and FFmpeg archive hashes before installation. NSIS is version-checked after installation.
+
 ## Image contents
 
-- Windows Server Core LTSC 2022 with .NET Framework 4.8.1 runtime.
-- Visual Studio 2022 Build Tools with MSVC x64, Windows SDK, CMake, Ninja, Git, curl and NMake.
-- Qt SDK for MSVC 2022 x64, including Qt SVG.
-- No CI runner binaries, runner registration, repository checkout, project-specific build wrapper, or embedded credentials.
+- MSVC x64 compiler/linker, Windows SDK, NMake, Git and Visual Studio developer tools.
+- Qt 6.12.0 MSVC 2022 x64, Qt Widgets and Qt SVG.
+- CMake 4.3.5 and Ninja 1.13.2.
+- FFmpeg 8.1.2 x64 shared LGPL SDK and runtime DLLs.
+- NSIS 3.13 for CPack installer generation.
+- curl and PowerShell.
+- No CI runner software or registration state.
 
-LNPlayer's CMake configuration downloads FFmpeg, Asio and SQLite dependencies in the checked-out workspace. Keep the workspace/dependency cache persistent if you want reuse between builds.
+Asio 1.38.2 and SQLite 3.54.1 source are fetched by the project's CMake configuration into the workspace cache. They are project dependencies, not compiler/toolchain executables.
 
-## Run interactively
+## Run the build environment
+
+From the LNPlayer checkout on the Windows Docker host:
 
 ~~~powershell
 docker run --rm -it --isolation=hyperv -v "${PWD}:C:\workspace" lnplayer-build-env:2026.12
 ~~~
 
-The container starts PowerShell in `C:\workspace`. Initialize the Visual Studio x64 developer environment before invoking CMake:
+Initialize the MSVC x64 environment inside the container:
 
 ~~~powershell
-$config = Import-PowerShellDataFile ".\docker\windows\versions.psd1"
-$vsDevCmd = Join-Path $config.VisualStudioInstallPath "Common7\Tools\VsDevCmd.bat"
-cmd /c "`"$vsDevCmd`" -arch=x64 -host_arch=x64 && set" | ForEach-Object {
+cmd /c '"C:\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 && set' | ForEach-Object {
     if ($_ -match '^([^=]+)=(.*)$') { Set-Item "Env:$($matches[1])" $matches[2] }
 }
-$env:QT_ROOT = "C:\Qt\$($config.QtVersion)\msvc2022_64"
-$env:CMAKE_PREFIX_PATH = $env:QT_ROOT
 ~~~
+
+The image provides `CMAKE_PREFIX_PATH` for Qt and `LNPLAYER_FFMPEG_ROOT=C:\SDK\ffmpeg` for the preinstalled FFmpeg SDK. The project reads the FFmpeg path from that environment variable automatically.
+
+## Configure, build, test, and package
+
+Visual Studio generator:
+
+~~~powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_CONFIGURATION_TYPES=RelWithDebInfo -DLNPLAYER_BUILD_TESTS=ON
+cmake --build build --config RelWithDebInfo --parallel
+ctest --test-dir build -C RelWithDebInfo --output-on-failure
+cpack --config build/CPackConfig.cmake -C RelWithDebInfo -G NSIS
+~~~
+
+Ninja generator (after initializing MSVC as above):
+
+~~~powershell
+cmake -S . -B build-ninja -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DLNPLAYER_BUILD_TESTS=ON
+cmake --build build-ninja --parallel
+ctest --test-dir build-ninja --output-on-failure
+cpack --config build-ninja/CPackConfig.cmake -C RelWithDebInfo -G NSIS
+~~~
+
+The current native tests are command-line/QtCore tests and do not require a desktop session. The image is Windows Server Core and does not provide an interactive desktop; real window rendering, D3D11 hardware acceleration, WASAPI devices, screenshots, and user-input tests still require an interactive Windows desktop session.
 
 ## Boundaries
 
-- This is a build environment image, not a CI runner manager. Install and run the selected CI runner separately.
-- D3D11 hardware acceleration, WASAPI devices and real playback still require host-side validation.
-- Visual Studio Build Tools and Qt have separate licensing obligations. Restrict image distribution to users covered by those terms.
+- This image is a toolchain, not a CI runner or a build orchestration system.
+- The workspace should be mounted from the checkout; FetchContent/SQLite/Asio caches then persist in the repository's `3rd_cache` directory.
+- Visual Studio Build Tools, Qt, FFmpeg, and NSIS have separate licensing/redistribution terms. Review the applicable notices before distributing the image.
