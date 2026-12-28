@@ -2004,6 +2004,7 @@ private:
             av_frame_unref(video_frame_);
             return success();
         }
+#endif
 #ifdef _WIN32
         if (video_frame_->format == AV_PIX_FMT_D3D11)
         {
