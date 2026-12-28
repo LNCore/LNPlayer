@@ -21,7 +21,7 @@ if (-not (Test-Path $vsDevCmd)) {
     throw "Visual Studio Developer environment script was not found: $vsDevCmd"
 }
 
-$environmentLines = & cmd.exe /d /s /c "`"$vsDevCmd`" -arch=x64 -host_arch=x64 && set"
+$environmentLines = & cmd.exe /d /c "$vsDevCmd -arch=x64 -host_arch=x64 && set"
 if ($LASTEXITCODE -ne 0) {
     throw "VsDevCmd failed with exit code $LASTEXITCODE."
 }
