@@ -26,4 +26,4 @@ npm run build
 - `src/components/SettingsPanel.vue`：十类设置导航与设置状态示意。
 - `src/style.css`：统一设计 Token、组件样式和响应式规则。
 
-原型构建通过不等于浏览器视觉验收或 Qt 实机验收。完整标准见 [SPEC.md](./SPEC.md)。
+第二轮源码修正覆盖演示播放速度、队列结束策略、定位快捷键、设置应用事务和浏览器窗口状态边界。当前仍未运行 npm 构建、浏览器视觉回归或 Qt 实机验收；不得将源码完成等同于商业发布验收。完整标准与未完成门禁见 [SPEC.md](./SPEC.md)。
