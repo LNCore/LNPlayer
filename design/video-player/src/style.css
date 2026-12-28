@@ -7,3 +7,7 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 
 .settings-footer-note{font-size:10px;color:#9299a4}
+
+/* Browser preview window states; native window management belongs to the Qt host. */
+.app-frame.is-maximized{position:fixed;inset:0;width:100vw;height:100vh;min-height:0;margin:0;border:0;border-radius:0;z-index:40}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
