@@ -1,22 +1,55 @@
-# LNPlayer 视频播放器 UI 设计稿
+# LNPlayer 商业化视频播放器 UI 设计
 
-本目录提供可运行、可交互的 Vue 3 桌面播放器设计原型。它是 Qt Widgets 最终实现的视觉与交互基准，不连接解码器或本地媒体，不代表 Qt 实机效果。
+本目录是 LNPlayer 桌面视频播放器的 Vue 3 可交互设计原型。它用于定义并验证产品级页面结构、组件状态和交互流程，最终由 Qt Widgets 实现。它不是播放器本体，不连接真实媒体解码器或本地文件系统。
 
-## 运行
-`npm install` 后执行 `npm run dev`，按 Vite 输出地址打开浏览器。生产静态检查执行 `npm run build`。
+## 产品目标
+
+面向大众用户长期使用的商业化本地视频播放器。设计要求不仅是红白配色和视觉精致，还包括任务效率、完整状态、错误恢复、键盘操作、可访问性、国际化、高 DPI 和不同窗口尺寸适配。
+
+仅设计视频播放器，不包含音乐库、专辑、艺术家或音乐播放页面。
+
+## 设计规范
+
+- [产品与 UI 设计规格](./SPEC.md)：产品目标、量化门槛、信息架构、组件、状态矩阵、交互、可访问性、适配与验收。
+- [全局 UI 设计系统](../../docs/UI_DESIGN_SYSTEM.md)：品牌、Token、Qt 统一样式与实施约束。
+
+SPEC 是本设计目录的产品级验收合同；与早期原型不一致时，以 SPEC 为准。
+
+## 运行原型
+
+需要 Node.js LTS 与 npm：
+
+```sh
+npm install
+npm run dev
+```
+
+生产构建检查：
+
+```sh
+npm run build
+```
 
 ## 技术
-- Vue 3 Composition API + JavaScript
+
+- Vue 3 Composition API
 - Vite
-- 原生 CSS 与集中设计 Token
+- 集中 CSS Token 与组件样式
 - lucide-vue-next 图标
-- 不使用路由、Pinia、后端或 UI 组件库
+- 不依赖后端、路由、Pinia 或真实播放器服务
 
-## 页面与组件
-- `src/App.vue`：桌面窗口、视频画布、控制栏、菜单、OSD、全屏与快捷键
-- `src/components/PlaylistPanel.vue`：播放队列、当前项、搜索和列表状态
-- `src/components/SettingsPanel.vue`：设置窗口及十个设置分类
-- `src/style.css`：设计 Token、组件样式、状态和响应式规则
+## 当前组件结构
 
-## 原型边界
-画面、播放列表与媒体参数均为视觉占位数据。按钮交互用于演示 UI 状态，不调用真实播放器能力。任何设置项在 Qt 落地前必须与项目真实能力核对，不能据此推断功能已实现。
+- `src/App.vue`：当前主窗口原型入口，尚待拆分为职责明确的组件。
+- `src/components/PlaylistPanel.vue`：播放队列原型。
+- `src/components/SettingsPanel.vue`：设置窗口原型，包含十个分类。
+- `src/style.css`：当前原型样式与 Token；后续需进一步集中和校验。
+- `src/main.js`：Vue 入口。
+
+## 原型真实性边界
+
+当前视频画面、播放列表、媒体参数和部分设置均为演示数据。原型中的播放、字幕、音轨、截图、文件操作等交互不代表真实 Qt/Core 功能已经实现。不得把原型中的模拟反馈当作真实操作成功。Qt 落地前必须逐项核对 Core、平台层和现有 UI 能力；未支持的选项应隐藏或明确标记为不可用。
+
+## 设计验收状态
+
+本目录现阶段完成的是产品级规范更新，不代表 Vue 原型已通过构建、浏览器视觉验收、可用性测试或 Qt 实机验收。所有验证状态必须以实际执行记录为准。
