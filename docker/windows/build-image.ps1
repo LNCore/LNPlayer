@@ -1,50 +1,48 @@
 param(
-    [string]$ImageName = "lnplayer-runner:2026.12",
-    [string]$GitHubRunnerVersion,
-    [string]$GitLabRunnerVersion,
-    [string]$QtInstallerJwtToken = $env:QT_INSTALLER_JWT_TOKEN
+    [string]$ImageName
 )
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
-if ([string]::IsNullOrWhiteSpace($QtInstallerJwtToken)) {
-    throw "Set QT_INSTALLER_JWT_TOKEN in the build process environment. Qt's official online installer requires an authenticated Qt account."
-}
-if ([string]::IsNullOrWhiteSpace($GitHubRunnerVersion)) {
-    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/actions/runner/releases/latest" -Headers @{ "User-Agent" = "LNPlayer-Runner-Image" }
-    $GitHubRunnerVersion = $release.tag_name.TrimStart("v")
-}
-if ([string]::IsNullOrWhiteSpace($GitLabRunnerVersion)) {
-    $release = Invoke-RestMethod -Uri "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab-runner/releases/permalink/latest"
-    $GitLabRunnerVersion = $release.tag_name.TrimStart("v")
-}
-if ([string]::IsNullOrWhiteSpace($GitHubRunnerVersion) -or [string]::IsNullOrWhiteSpace($GitLabRunnerVersion)) {
-    throw "Could not resolve runner agent versions."
+$configPath = Join-Path $PSScriptRoot "versions.psd1"
+if (-not (Test-Path $configPath)) { throw "Version configuration not found: $configPath" }
+$config = Import-PowerShellDataFile -Path $configPath
+if ([string]::IsNullOrWhiteSpace($ImageName)) { $ImageName = $config.ImageName }
+
+$qtToken = $env:QT_INSTALLER_JWT_TOKEN
+if ([string]::IsNullOrWhiteSpace($qtToken)) {
+    throw "Set QT_INSTALLER_JWT_TOKEN in this PowerShell process. Qt's official online installer requires account authentication."
 }
 
-if (-not (Test-Path (Join-Path $PSScriptRoot "Dockerfile"))) {
-    throw "Dockerfile not found in $PSScriptRoot"
-}
+$dockerfile = Join-Path $PSScriptRoot "Dockerfile"
+if (-not (Test-Path $dockerfile)) { throw "Dockerfile not found: $dockerfile" }
 
-Write-Host "Building self-contained Windows runner image: $ImageName"
-Write-Host "GitHub Actions Runner: $GitHubRunnerVersion"
-Write-Host "GitLab Runner: $GitLabRunnerVersion"
-Write-Host "Qt 6.12.0 MSVC 2022 x64 and Visual Studio Build Tools will be installed inside the image."
-Write-Host "Qt authentication token is passed only to the intermediate Qt installation stage."
-
+$components = $config.VisualStudioComponents -join ","
 $dockerArgs = @(
     "build",
     "--isolation=hyperv",
-    "--build-arg", "QT_INSTALLER_JWT_TOKEN=$QtInstallerJwtToken",
-    "--build-arg", "GITHUB_RUNNER_VERSION=$GitHubRunnerVersion",
-    "--build-arg", "GITLAB_RUNNER_VERSION=$GitLabRunnerVersion",
+    "--build-arg", "WINDOWS_BASE_IMAGE=$($config.WindowsBaseImage)",
+    "--build-arg", "QT_INSTALLER_JWT_TOKEN=$qtToken",
+    "--build-arg", "QT_VERSION=$($config.QtVersion)",
+    "--build-arg", "QT_MSVC_PACKAGE=$($config.QtMsvcPackage)",
+    "--build-arg", "QT_SVG_PACKAGE_PATTERN=$($config.QtSvgPackagePattern)",
+    "--build-arg", "VS_INSTALLER_URL=$($config.VisualStudioInstallerUrl)",
+    "--build-arg", "VS_INSTALL_PATH=$($config.VisualStudioInstallPath)",
+    "--build-arg", "VS_COMPONENTS=$components",
+    "--build-arg", "WINDOWS_SDK_VERSION=$($config.WindowsSdkVersion)",
     "--tag", $ImageName,
     $PSScriptRoot
 )
+
+Write-Host "Building Windows development environment: $ImageName"
+Write-Host "Windows base: $($config.WindowsBaseImage)"
+Write-Host "Qt: $($config.QtVersion) MSVC 2022 x64 + SVG"
+Write-Host "Windows SDK: $($config.WindowsSdkVersion)"
+Write-Host "Visual Studio components: $($config.VisualStudioComponents -join ', ')"
+Write-Warning "Qt authentication is passed as a Docker build argument. Use a short-lived token on a trusted build host."
+
 & docker @dockerArgs
 if ($LASTEXITCODE -ne 0) { throw "docker build failed with exit code $LASTEXITCODE." }
 
-Write-Host "Image created: $ImageName"
-Write-Host "Pin these versions to reproduce the same runner-agent versions:"
-Write-Host "  -GitHubRunnerVersion $GitHubRunnerVersion -GitLabRunnerVersion $GitLabRunnerVersion"
+Write-Host "Build environment image created: $ImageName"
