@@ -48,27 +48,27 @@
 ### 中性色
 | Token | 色值 | 用途 |
 |---|---|---|
-| surface.canvas | #F5F6F8 | 应用主画布 |
+| surface.canvas | #F4F5F7 | 应用主画布 |
 | surface.primary | #FFFFFF | 主内容面、导航和设置面 |
-| surface.secondary | #F0F1F3 | 次级分区、工具栏 |
+| surface.secondary | #F0F2F4 | 次级分区、工具栏 |
 | surface.hover | #F4F5F7 | 普通控件悬停 |
 | surface.pressed | #E9EBEF | 普通控件按下 |
 | text.primary | #202228 | 标题和正文 |
-| text.secondary | #626875 | 辅助信息 |
-| text.tertiary | #8B919C | 次级说明、占位符 |
-| text.disabled | #B4B8C1 | 禁用内容 |
+| text.secondary | #68707C | 辅助信息 |
+| text.tertiary | #9299A4 | 次级说明、占位符 |
+| text.disabled | #A5ABB4 | 禁用内容 |
 | border.default | #E2E5E9 | 分隔和控件边框 |
 | border.strong | #CDD2D9 | 强调边界 |
-| icon.default | #555C68 | 普通图标 |
+| icon.default | #68707C | 普通图标 |
 
 ### 视频专用色
 | Token | 色值 | 用途 |
 |---|---|---|
 | video.canvas | #08090B | 视频画布 |
-| video.overlay | rgba(18,20,24,232) | 播放控制浮层 |
+| video.overlay | #11151B | 播放控制浮层 |
 | video.text | #F7F8FA | 浮层文字 |
-| video.text.secondary | #B9C0CA | 浮层辅助文字 |
-| video.track | #555B65 | 未播放轨道 |
+| video.text.secondary | #AAB1BC | 浮层辅助文字 |
+| video.track | #454B55 | 未播放轨道 |
 | video.progress | #D52B3A | 已播放进度 |
 | video.handle | #FFFFFF | 时间轴滑块 |
 
@@ -112,9 +112,9 @@
 | 输入框/下拉框 | 高 36px |
 | 列表常规行 | 40–44px |
 | 设置导航项 | 40–44px |
-| 主窗口标题栏 | 40–44px |
+| 主窗口标题栏 | 44px |
 | 视频控制层 | 两行布局自然计算，目标 76–88px |
-| 设置导航栏 | 200–220px，可随窗口收缩 |
+| 设置导航栏 | 216px，可随窗口收缩 |
 | 视频播放列表 | 300–340px，窄窗口可收缩，不挤压画面至不可用 |
 
 圆角：4px 用于输入框和紧凑控件；8px 用于普通按钮和导航项；12px 用于设置内容分区和大型面板。默认不使用明显投影；弹出菜单、对话框和浮层可用低对比度阴影。分区优先使用留白和背景差异，不为每个区块增加边框。
