@@ -82,7 +82,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
           <h1>让精彩，即刻开始</h1>
           <p>打开本地视频，或先载入演示场景预览播放器界面</p>
           <div class="empty-actions"><button class="primary-button" @click.stop="loadDemo"><Play :size="16" fill="currentColor"/> 载入演示场景</button><button class="outline-button" @click.stop="notify('原生文件选择器将在 Qt 桌面版本中打开。')"><FolderOpen :size="16"/> 打开本地文件</button></div>
-          <span class="drop-hint"><FileVideo :size="15"/> 也可以将视频文件拖放到此区域</span>
+          <span class="drop-hint"><FileVideo :size="15"/> Qt 桌面版本支持将视频文件拖放到此区域</span>
         </div>
 
         <div v-if="osd" class="osd-toast">{{ osd }}</div>

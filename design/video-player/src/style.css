@@ -5,3 +5,5 @@
 @media(max-width:1000px){body{padding:0;min-width:960px}.app-frame{width:100vw;height:100vh;border-radius:0}.playlist-panel{width:270px}.control-dock{padding-left:14px;padding-right:14px}.volume-slider{width:56px}.settings-nav{width:170px}.settings-main{padding:22px}}
 @media(max-height:700px){.control-dock{min-height:86px;padding-bottom:5px}.timeline-line{height:27px}.control-line{height:45px}.empty-orbit{width:84px;height:84px;margin-bottom:15px}.empty-stage h1{font-size:19px}.empty-stage p{margin-bottom:16px}.drop-hint{margin-top:17px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+.settings-footer-note{font-size:10px;color:#9299a4}

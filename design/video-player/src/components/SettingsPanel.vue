@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { X, RotateCcw, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, AlertCircle } from 'lucide-vue-next'
+import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, AlertCircle } from 'lucide-vue-next'
 const emit=defineEmits(['close'])
 const groups=[
 {name:'常规',icon:Settings2,desc:'启动行为与播放器基础选项'},
@@ -18,11 +18,11 @@ const active=ref('常规'), dirty=ref(false), saved=ref(false)
 const page=computed(()=>groups.find(x=>x.name===active.value))
 function changed(){dirty.value=true;saved.value=false}
 function apply(){dirty.value=false;saved.value=true}
-function close(){if(dirty.value){saved.value=false;dirty.value=false}emit('close')}
+function close(){if(dirty.value&&!window.confirm('放弃尚未应用的设置更改？'))return;dirty.value=false;emit('close')}
 </script>
 <template>
 <div class="modal-backdrop" @click.self="close">
-  <section class="settings-window" role="dialog" aria-modal="true" aria-label="播放器设置">
+  <section class="settings-window" role="dialog" aria-modal="true" aria-label="播放器设置" @keydown.esc.stop.prevent="close">
     <header class="settings-header"><div class="settings-title"><span class="settings-logo">L</span><div><b>播放器设置</b><small>配置你的播放体验</small></div></div><button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button></header>
     <div class="settings-layout">
       <nav class="settings-nav" aria-label="设置分类"><span class="nav-overline">偏好设置</span><button v-for="g in groups" :key="g.name" :class="{active:active===g.name}" @click="active=g.name"><component :is="g.icon" :size="17"/>{{g.name}}</button><div class="settings-nav-foot">LNPlayer 桌面播放器<br/>交互设计预览</div></nav>
@@ -40,7 +40,7 @@ function close(){if(dirty.value){saved.value=false;dirty.value=false}emit('close
         <div v-else class="settings-section"><h3>性能与诊断</h3><div class="info-row"><span>解码后端</span><b>运行时决定</b></div><div class="info-row"><span>视频渲染器</span><b>运行时检测</b></div><div class="info-row"><span>缓存策略</span><b>自动</b></div><p class="settings-note"><AlertCircle :size="15"/> 不展示伪造的 FPS、GPU 占用或硬件解码状态。具体诊断信息由播放器运行时提供。</p></div>
       </main>
     </div>
-    <footer class="settings-footer"><button class="restore-button" @click="dirty=false;saved=false"><RotateCcw :size="14"/> 恢复本页默认</button><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用（原型状态）</span><button class="secondary-button" @click="close">关闭</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="15"/> 应用</button></div></footer>
+    <footer class="settings-footer"><span class="settings-footer-note">原型预览 · 不写入本地配置</span><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用（原型状态）</span><button class="secondary-button" @click="close">关闭</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="15"/> 应用</button></div></footer>
   </section>
 </div>
 </template>
