@@ -22,7 +22,7 @@ ENV QT_ROOT=C:/Qt/${QT_VERSION}/msvc2022_64
 ENV CMAKE_PREFIX_PATH=C:/Qt/${QT_VERSION}/msvc2022_64
 ENV VSCMD_SKIP_SENDTELEMETRY=1
 
-RUN New-Item -ItemType Directory -Force C:/BuildTools, C:/TEMP | Out-Null; Invoke-WebRequest -Uri $env:VS_INSTALLER_URL -OutFile C:/TEMP/vs_BuildTools.exe; $installerArgs = @('--quiet', '--wait', '--norestart', '--nocache', '--installPath', $env:VS_INSTALL_PATH); $env:VS_COMPONENTS.Split(',') | ForEach-Object { $installerArgs += @('--add', $_) }; $installer = Start-Process C:/TEMP/vs_BuildTools.exe -ArgumentList $installerArgs -Wait -PassThru; if ($installer.ExitCode -notin @(0, 3010)) { throw "Visual Studio Build Tools installation failed: $($installer.ExitCode)" }; Remove-Item C:/TEMP/vs_BuildTools.exe -Force
+RUN New-Item -ItemType Directory -Force $env:VS_INSTALL_PATH, C:/TEMP | Out-Null; Invoke-WebRequest -Uri $env:VS_INSTALLER_URL -OutFile C:/TEMP/vs_BuildTools.exe; $installerArgs = @('--quiet', '--wait', '--norestart', '--nocache', '--installPath', $env:VS_INSTALL_PATH); $env:VS_COMPONENTS.Split(',') | ForEach-Object { $installerArgs += @('--add', $_) }; $installer = Start-Process C:/TEMP/vs_BuildTools.exe -ArgumentList $installerArgs -Wait -PassThru; if ($installer.ExitCode -notin @(0, 3010)) { throw "Visual Studio Build Tools installation failed: $($installer.ExitCode)" }; Remove-Item C:/TEMP/vs_BuildTools.exe -Force
 
 COPY --from=qt-sdk C:/Qt C:/Qt
 
