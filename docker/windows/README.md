@@ -16,9 +16,16 @@ The build machine does not need Visual Studio, MSVC, CMake, Ninja, Git, Qt, Pyth
 Set the Qt installer token in the current PowerShell process without putting it in the command history:
 
 ~~~powershell
-$env:QT_INSTALLER_JWT_TOKEN = Read-Host "Qt installer JWT"
-.\docker\windows\build-image.ps1
-Remove-Item Env:QT_INSTALLER_JWT_TOKEN
+$secureToken = Read-Host "Qt installer JWT" -AsSecureString
+$tokenPtr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureToken)
+try {
+    $env:QT_INSTALLER_JWT_TOKEN = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($tokenPtr)
+    .\docker\windows\build-image.ps1
+}
+finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($tokenPtr)
+    Remove-Item Env:QT_INSTALLER_JWT_TOKEN -ErrorAction SilentlyContinue
+}
 ~~~
 
 The token is passed only to the intermediate Qt installation stage. The final runner image copies the Qt SDK directory, not the Qt account configuration. Docker may retain intermediate build cache metadata; use a short-lived Qt token and remove the build cache after the image is built if the build host is shared.
