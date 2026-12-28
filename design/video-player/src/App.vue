@@ -54,9 +54,9 @@ function removeItem(item) { const index=items.value.findIndex(x=>x.id===item.id)
 function clearQueue() { if(!window.confirm('确定清空当前演示队列？')) return; items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空') }
 function onKey(e) {
   if (settingsOpen.value) return
-  if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName)) return
+  if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName) || e.altKey || e.ctrlKey || e.metaKey) return
   if(e.key==='Escape'){closeTransient();if(fullscreen.value)fullscreen.value=false;return}
-  if(e.code==='Space'){e.preventDefault();togglePlay()}
+  if(e.code==='Space'&&!e.repeat){e.preventDefault();togglePlay()}
   if(e.key.toLowerCase()==='f')toggleFullscreen()
   if(e.key.toLowerCase()==='m')toggleMute()
   if(e.key==='ArrowRight'&&current.value){e.preventDefault();seekBySeconds(5)}
@@ -89,7 +89,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
           <button v-if="!playing" class="stage-play" aria-label="播放演示视频" @click.stop="togglePlay"><Play :size="27" fill="currentColor"/></button>
         </template>
         <div v-else-if="previewState==='loading'" class="empty-stage"><div class="loading-spinner"></div><h1>正在打开视频</h1><p>正在读取媒体信息并初始化解码器</p><button class="outline-button" @click.stop="previewScenario('empty')">取消预览</button></div>
-        <div v-else-if="previewState==='error' || previewState==='noVideo'" class="empty-stage"><div class="error-symbol"><Info :size="28"/></div><h1>{{ previewState==='error'?'无法播放此视频':'未找到可播放的视频流' }}</h1><p>{{ previewState==='error'?'文件可能已损坏，或当前编码格式不受支持。':'该文件中没有可用的视频轨道。' }}</p><div class="empty-actions"><button class="primary-button" @click.stop="loadDemo"><Play :size="15" fill="currentColor"/> 载入演示场景</button><button class="outline-button" @click.stop="previewScenario('empty')">返回空状态</button></div><span class="drop-hint">此为错误状态预览，不代表实际媒体检测结果</span></div>
+        <div v-else-if="previewState==='error' || previewState==='noVideo'" class="empty-stage" role="alert"><div class="error-symbol"><Info :size="28"/></div><h1>{{ previewState==='error'?'无法播放此视频':'未找到可播放的视频流' }}</h1><p>{{ previewState==='error'?'文件可能已损坏，或当前编码格式不受支持。':'该文件中没有可用的视频轨道。' }}</p><div class="empty-actions"><button class="primary-button" @click.stop="loadDemo"><Play :size="15" fill="currentColor"/> 载入演示场景</button><button class="outline-button" @click.stop="previewScenario('empty')">返回空状态</button></div><span class="drop-hint">此为错误状态预览，不代表实际媒体检测结果</span></div>
         <div v-else class="empty-stage">
           <div class="empty-orbit"><div class="empty-screen"><Film :size="32" stroke-width="1.4"/></div><span class="orbit-dot"></span></div>
           <h1>让精彩，即刻开始</h1>
@@ -98,7 +98,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
           <span class="drop-hint"><FileVideo :size="15"/> Qt 桌面版本支持将视频文件拖放到此区域</span>
         </div>
 
-        <div v-if="osd" class="osd-toast">{{ osd }}</div>
+        <div v-if="osd" class="osd-toast" role="status" aria-live="polite">{{ osd }}</div>
         <div v-if="menuOpen" class="stage-context" @click.stop>
           <button @click="togglePlay"><component :is="playing?Pause:Play" :size="15"/>{{ playing?'暂停':'播放' }}<kbd>Space</kbd></button>
           <button @click="playlistOpen=!playlistOpen"><ListVideo :size="15"/>播放列表</button>
@@ -137,7 +137,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
     </section>
 
     <footer class="statusbar"><span><span class="status-light"></span>{{ current ? (playing?'演示播放中':'已载入演示媒体') : '就绪' }}</span><span class="status-right">{{ current ? '媒体参数为演示数据' : '本地视频播放器' }} <span class="status-divider">·</span> Vue 3 交互原型</span></footer>
-    <div v-if="notice" class="notice-toast"><Info :size="15"/>{{ notice }}<button aria-label="关闭提示" @click="notice=''"><X :size="14"/></button></div>
+    <div v-if="notice" class="notice-toast" role="status" aria-live="polite"><Info :size="15"/>{{ notice }}<button aria-label="关闭提示" @click="notice=''"><X :size="14"/></button></div>
     <SettingsPanel v-if="settingsOpen" :auto-next="autoNext" @update:auto-next="autoNext=$event" @close="settingsOpen=false"/>
   </main>
 </template>

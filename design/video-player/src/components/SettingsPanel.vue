@@ -23,8 +23,8 @@ function close(){if(dirty.value&&!window.confirm('关闭将丢弃本页其他未
 </script>
 <template>
 <div class="modal-backdrop" @click.self="close">
-  <section class="settings-window" role="dialog" aria-modal="true" aria-label="播放器设置" @keydown.esc.stop.prevent="close">
-    <header class="settings-header"><div class="settings-title"><span class="settings-logo">L</span><div><b>播放器设置</b><small>配置你的播放体验</small></div></div><button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button></header>
+  <section class="settings-window" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" @keydown.esc.stop.prevent="close">
+    <header class="settings-header"><div class="settings-title"><span class="settings-logo">L</span><div><b id="settings-dialog-title">播放器设置</b><small>配置你的播放体验</small></div></div><button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button></header>
     <div class="settings-layout">
       <nav class="settings-nav" aria-label="设置分类"><span class="nav-overline">偏好设置</span><button v-for="g in groups" :key="g.name" :class="{active:active===g.name}" @click="active=g.name"><component :is="g.icon" :size="17"/>{{g.name}}</button><div class="settings-nav-foot">LNPlayer 桌面播放器<br/>交互设计预览</div></nav>
       <main class="settings-main">
