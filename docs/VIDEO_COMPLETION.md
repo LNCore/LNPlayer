@@ -81,6 +81,23 @@
 - [ ] 多窗口、长时间播放、资源占用和安装环境测试。
 - [ ] Windows 完整功能清单逐项验收。
 
+## 2026-12-29 — 平台视频设备接口拆分
+
+- [x] 新增通用 `VideoDevice` 接口，Core 不直接包含 D3D11、DXGI 或 WASAPI 头文件。
+- [x] 将 Windows D3D11VA 设备上下文创建、硬件帧识别/保留、硬件帧下载及 BGRA 转换迁移到 `platform/windows/d3d11_video_device.cpp`。
+- [x] Windows 与 Android 分别提供平台工厂；Android 当前返回空设备，表示尚未实现硬件视频设备适配。
+- [x] Windows 音频输出通过 `AudioOutput` 接口连接 WASAPI；Android 音频工厂当前返回空对象，不能视为音频输出已实现。
+- [x] 平台目标分别由 `platform/windows/CMakeLists.txt` 与 `platform/CMakeLists.txt` 管理；FFmpeg 仍由跨平台 Core 使用。
+- [x] 明确平台设备创建和硬件帧保留的引用所有权约定，并为 D3D11 适配器显式包含 FFmpeg 头文件。
+- [ ] 尚未完成 Windows MSVC/CMake 实际编译、CTest、D3D11VA 真机解码与 GPU 帧延迟释放回归。
+- [ ] 尚未完成 Android NDK 交叉编译；Android 音频输出、MediaCodec/Surface 视频设备和 UI/JNI 仍属后续工作。
+
+本次代码拆分不改变 Windows 专用视频 C ABI 的 D3D11 帧字段；该接口只位于 Windows 扩展头文件中，不属于通用 Core ABI。
+
+提交：
+- `5a3d279477cf76d11bc20746aa738fd0f2fced15` — 平台视频设备实现迁移。
+- `aad6019cce3fc1e8a8a55c0f31167582321a8251` — 显式声明 FFmpeg 依赖并检查 D3D11 immediate context 初始化。
+
 ## 当前状态记录
 
 - 已存在基础 FFmpeg 视频解码、D3D11 呈现及软件回退。
