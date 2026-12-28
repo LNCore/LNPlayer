@@ -9,22 +9,33 @@ The build machine needs only:
 - Windows with Docker Desktop switched to Windows containers (or a compatible Windows Server Docker host).
 - Docker configured to build Windows Server 2022 containers with Hyper-V isolation.
 - Network access to Microsoft, Qt, GitHub, GitLab, and the dependency download endpoints.
+- A Qt account JWT for the official Qt online installer, supplied as the QT_INSTALLER_JWT_TOKEN process environment variable during the build.
 
 The build machine does not need Visual Studio, MSVC, CMake, Ninja, Git, Qt, Python, or an LNPlayer checkout. The build script does not read or copy any host development environment.
+
+Set the Qt installer token in the current PowerShell process without putting it in the command history:
+
+~~~powershell
+$env:QT_INSTALLER_JWT_TOKEN = Read-Host "Qt installer JWT"
+.\docker\windows\build-image.ps1
+Remove-Item Env:QT_INSTALLER_JWT_TOKEN
+~~~
+
+The token is passed only to the intermediate Qt installation stage. The final runner image copies the Qt SDK directory, not the Qt account configuration. Docker may retain intermediate build cache metadata; use a short-lived Qt token and remove the build cache after the image is built if the build host is shared.
 
 ## Image contents
 
 - Windows Server Core LTSC 2022 with .NET Framework 4.8.1 runtime.
 - Visual Studio 2022 Build Tools with MSVC x64, Windows SDK 10.0.26100, CMake, Ninja, Git, curl and NMake.
-- Qt 6.12.0 MSVC 2022 x64, installed from the official Qt online installer using the qt6.12.0-msvc2022-essentials package.
+- Qt 6.12.0 MSVC 2022 x64, including the Qt SVG add-on required by the current CMake project.
 - GitHub Actions Runner and GitLab Runner binaries, downloaded during the image build.
-- No repository checkout, registration token, personal credential, or project build command is embedded in the image.
+- No repository checkout, runner registration token, Qt account file, or project build command is embedded in the final image.
 
 FFmpeg 8.1.2, Asio 1.38.2 and SQLite 3.54.1 are downloaded and prepared by LNPlayer's CMake configuration in the runner workspace. Keep runner workspaces persistent if you want the repository-local dependency cache reused across jobs.
 
 ## Build the image
 
-Run from any directory containing the docker/windows build scripts (the scripts use their own directory as the Docker build context):
+The script uses its own directory as the Docker build context:
 
 ~~~powershell
 .\docker\windows\build-image.ps1
@@ -37,8 +48,6 @@ The script resolves the latest stable GitHub Actions Runner and GitLab Runner ve
 ~~~
 
 The Dockerfile downloads and installs Visual Studio Build Tools, Qt, and both runner agents inside the image. The resulting image is independent of the build machine's installed software.
-
-Qt's official unattended installer may enforce Qt account, license, or repository access requirements depending on the selected distribution and current Qt policy. If Qt changes those requirements, the image build fails explicitly; it never falls back to copying a local Qt installation.
 
 ## Start as a GitHub Actions runner
 
