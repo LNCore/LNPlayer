@@ -1,6 +1,7 @@
 # LNPlayer 商业化 UI 设计系统
 
-> 状态：设计基线，待代码迁移与 Windows 实机验收。
+> 状态：Figma 第一版可编辑设计稿已建立；Qt 统一主题与主要窗口样式已迁移，待补齐菜单细节、剩余组件状态、构建和 Windows 实机验收。
+> Figma： https://www.figma.com/design/lUCc8dxrKVHmrP7xpxs0XY
 > 当前阶段范围：Windows Qt Widgets 视频播放器主窗口、视频画布与控制层、视频播放列表、右键菜单、字幕/音轨入口、视频设置窗口、独立播放列表窗口、对话框和应用图标。音频库、专辑封面、音乐浏览与音乐播放界面不属于本阶段设计和验收范围。
 > 产品定位：专业本地视频播放器。目标是成熟、可信、精致、易读；视频内容优先，不做网页后台，不堆叠卡片，不以装饰效果替代信息架构。
 
@@ -182,7 +183,6 @@
 - [ ] 将主窗口、设置窗口、播放列表、菜单、对话框迁移至浅色红白主题。
 - [ ] 保留视频画布黑色及深色控制浮层，统一其中的红色进度与控件状态。
 - [ ] 合并 ui/player_icons.svg 与 windows/resources/player_icons.svg，统一笔画、尺寸、状态颜色和 App Logo 规则。
-- [ ] 调整音频库层级、封面展示、曲目列表和当前播放信息。
 - [ ] 统一标题栏、播放控制、搜索框、列表、设置表单和对话框尺寸。
 - [ ] 检查 normal/hover/pressed/focused/checked/disabled 全部状态。
 - [ ] Windows MSVC/Qt Debug 与 Release 构建。
