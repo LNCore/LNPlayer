@@ -10,12 +10,13 @@
 
 ### 产品范围
 
-### 模块命名纠正
+### Player Core 与媒体编解码的命名边界
 
-- 媒体编解码模块统一命名为 **`codec`**；不得再用 `core` 指代编解码模块。
-- `codec` 只负责 FFmpeg 媒体探测、解封装、音视频/字幕解码及媒体数据处理，不包含播放控制、Runtime、音乐库或平台设备输出。
-- 播放控制与会话归入 `playback`；WASAPI、D3D11 等设备/渲染适配归入 `platform`；SQLite 音乐库归入 `library`；稳定 C ABI 归入 `api`。
-- 现有 `core/` 目录混合了上述多种职责，不能将整个目录机械重命名为 `codec/`。源码迁移必须逐文件归类，并同步更新 include、CMake、测试和文档。目录改名完成前，源码现状仍以仓库实际路径为准；不得把尚未迁移的内容标记为已完成。
+- `core` 表示 **Player Core（播放器核心）**，负责播放器实例、Runtime、播放控制、Playback Session、播放状态、命令协调和事件管理；不得把它解释成单纯的编解码模块。
+- 媒体编解码是 Player Core 使用的子系统，称为 **Codec / Media Pipeline**，负责 FFmpeg 媒体探测、解封装、音视频/字幕解码和媒体数据处理。
+- 当前 `core/` 是 Player Core 的源码目录，不能整体改名为 `codec/`，也不应为了名称先拆成多个独立工程。
+- WASAPI、D3D11 等平台输出，以及 SQLite 音乐库，属于可区分的职责边界；当前实现仍有部分代码位于 `core/`，后续只有在确认依赖关系后才做最小范围隔离。
+- 目录名、CMake target 和逻辑职责必须分别定义；逻辑上区分 Codec、Platform Output、Media Library，不代表必须为每项创建独立顶层目录或动态库。
 
 
 LNPlayer 的长期产品定位是 **基于 FFmpeg 的本地音视频播放器**：
