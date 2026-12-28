@@ -28,7 +28,7 @@ To use a different Qt installation or image tag:
 .\docker\windows\build-image.ps1 -QtRoot "E:\SDK\Qt\6.12.0\msvc2022_64" -ImageName "lnplayer-build:2026.12"
 ~~~
 
-The first image build downloads and installs Visual Studio Build Tools and can take a long time. Subsequent builds should only be needed when the toolchain or Qt version changes.
+The first image build downloads and installs Visual Studio Build Tools and can take a long time. Allocate at least 4 GB to the Docker build and ensure the Docker virtual disk has ample free space (Microsoft notes that some Build Tools workloads can require over 90 GB during installation). Subsequent image builds should only be needed when the toolchain or Qt version changes.
 
 ## Compile the project
 
@@ -90,7 +90,7 @@ The imported image keeps the same tag.
 ## Requirements and compatibility
 
 - Windows 11 Pro or Enterprise, with Hyper-V available and Docker Desktop configured for Windows containers.
-- The image uses the Windows Server 2025 base image. Microsoft documents Windows 11 24H2 and later as compatible with Server 2025 images; Hyper-V isolation is used by the scripts. Windows 10 hosts are not supported by this image.
+- The image uses the Windows Server 2022 base image with Hyper-V isolation. Microsoft's compatibility matrix lists Windows Server 2022 container images as supported on Windows 11. Windows 10 hosts are not supported by this image.
 - The image is for compiling and testing. D3D11 hardware acceleration, WASAPI devices and actual playback must still be validated on the host; the container does not provide a portable GPU/audio device environment.
 - The image does not contain the LNPlayer source code. Each device checks out the repository and mounts its own working tree.
 
