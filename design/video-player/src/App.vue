@@ -26,7 +26,7 @@ const repeatMode = ref('off'), speed = ref('1.0×'), search = ref('')
 const elapsed = computed(() => formatTime(current.value ? Math.floor(current.value.duration * progress.value / 100) : 0))
 const durationText = computed(() => formatTime(current.value?.duration || 0))
 const filteredItems = computed(() => items.value.filter(x => x.name.toLocaleLowerCase().includes(search.value.toLocaleLowerCase())))
-let osdTimer, noticeTimer
+let osdTimer, noticeTimer, playbackTimer
 function formatTime(s) { if (!s) return '00:00'; const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60; return h ? [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':') : [m,sec].map(v=>String(v).padStart(2,'0')).join(':') }
 function feedback(message) { osd.value=message; clearTimeout(osdTimer); osdTimer=setTimeout(()=>osd.value='',1600) }
 function notify(message) { notice.value=message; clearTimeout(noticeTimer); noticeTimer=setTimeout(()=>notice.value='',3200) }
@@ -40,10 +40,10 @@ function toggleFullscreen() { fullscreen.value=!fullscreen.value; feedback(fulls
 function closeTransient() { popup.value=''; menuOpen.value=false }
 function openPopup(name) { popup.value=popup.value===name?'':name; menuOpen.value=false }
 function removeItem(item) { const index=items.value.findIndex(x=>x.id===item.id); items.value=items.value.filter(x=>x.id!==item.id); if(currentId.value===item.id){const next=items.value[Math.min(index,items.value.length-1)];currentId.value=next?.id??null;progress.value=0;playing.value=false} }
-function clearQueue() { items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空') }
+function clearQueue() { if(!window.confirm('确定清空当前演示队列？')) return; items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空') }
 function onKey(e) {
   if (settingsOpen.value) { if(e.key==='Escape') settingsOpen.value=false; return }
-  if (['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)) return
+  if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName)) return
   if(e.key==='Escape'){closeTransient();if(fullscreen.value)fullscreen.value=false;return}
   if(e.code==='Space'){e.preventDefault();togglePlay()}
   if(e.key.toLowerCase()==='f')toggleFullscreen()
@@ -51,8 +51,8 @@ function onKey(e) {
   if(e.key==='ArrowRight'&&current.value)seek(Math.min(100,progress.value+1))
   if(e.key==='ArrowLeft'&&current.value)seek(Math.max(0,progress.value-1))
 }
-onMounted(()=>window.addEventListener('keydown',onKey))
-onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(osdTimer);clearTimeout(noticeTimer)})
+onMounted(()=>{window.addEventListener('keydown',onKey);playbackTimer=setInterval(()=>{if(!playing.value||!current.value)return;const next=progress.value+100/current.value.duration;if(next>=100){progress.value=100;playing.value=false;feedback('演示视频播放结束')}else progress.value=next},1000)})
+onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(osdTimer);clearTimeout(noticeTimer);clearInterval(playbackTimer)})
 </script>
 
 <template>
