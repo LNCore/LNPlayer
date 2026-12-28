@@ -76,7 +76,8 @@ Asio 1.38.2 and SQLite 3.54.1 source are fetched by the project's CMake configur
 From the LNPlayer checkout on the Windows Docker host:
 
 ~~~powershell
-docker run --rm -it --isolation=hyperv -v "${PWD}:C:\workspace" lnplayer-build-env:2026.12
+$config = Import-PowerShellDataFile ".\docker\windows\versions.psd1"
+docker run --rm -it --isolation=hyperv -v "${PWD}:C:\workspace" $config.ImageName
 ~~~
 
 Initialize the MSVC x64 environment inside the container:
@@ -89,7 +90,7 @@ cmd /c "`"$vsDevCmd`" -arch=x64 -host_arch=x64 && set" | ForEach-Object {
 }
 ~~~
 
-The image provides Qt through `CMAKE_PREFIX_PATH` and FFmpeg through `LNPLAYER_FFMPEG_ROOT`. The project automatically uses the image-provided FFmpeg SDK; no duplicate SDK download is needed.
+The image provides Qt through `CMAKE_PREFIX_PATH` and FFmpeg through `LNPLAYER_FFMPEG_ROOT`, `LNPLAYER_FFMPEG_VERSION`, `LNPLAYER_FFMPEG_LICENSE`, and `LNPLAYER_FFMPEG_SHA256`. These values come from `versions.psd1` and are consumed by the project CMake configuration.
 
 ## Configure, build, test, and package
 
