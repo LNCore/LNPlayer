@@ -54,7 +54,7 @@ function reset(){
     '截图':['shotFormat','shotDirectory','shotPattern','shotQuality'],
     '性能':['diagnostics']
   }[active.value]||[]
-  for(const key of keys)draft.value[key]=defaults[key]
+  for(const key of keys)draft.value[key]=key==='autoNext'?props.autoNext:defaults[key]
   changed()
 }
 function close(){if(dirty.value&&!window.confirm('存在未应用的设置更改。关闭将放弃这些更改，是否继续？'))return;dirty.value=false;emit('close');nextTick(()=>previousFocus?.focus?.())}

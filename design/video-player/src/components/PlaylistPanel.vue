@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Search, ListVideo, Film, Clock3, X, Trash2, Plus, ChevronUp, ChevronDown } from 'lucide-vue-next'
 const props=defineProps({items:{type:Array,required:true},allCount:{type:Number,default:0},currentId:{type:Number,default:null},search:{type:String,default:''}})
 const emit=defineEmits(['update:search','select','remove','clear','add-demo','close','move','remove-selected'])
@@ -7,7 +7,8 @@ const total=computed(()=>props.items.reduce((n,x)=>n+x.duration,0))
 const selected=ref([])
 function time(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return h?[h,m,sec].map(v=>String(v).padStart(2,'0')).join(':'):[m,sec].map(v=>String(v).padStart(2,'0')).join(':')}
 function toggleSelected(id){selected.value=selected.value.includes(id)?selected.value.filter(x=>x!==id):[...selected.value,id]}
-function selectVisible(){selected.value=selected.value.length===props.items.length?[]:props.items.map(x=>x.id)}
+function selectVisible(){const ids=props.items.map(x=>x.id);selected.value=ids.every(id=>selected.value.includes(id))?selected.value.filter(id=>!ids.includes(id)):[...new Set([...selected.value,...ids])]}
+watch(()=>props.search,()=>{selected.value=[]})
 </script>
 <template>
   <aside class="playlist-panel">
