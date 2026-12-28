@@ -12,11 +12,11 @@
 
 ### Player Core 与媒体编解码的命名边界
 
-- `core` 表示 **Player Core（播放器核心）**，负责播放器实例、Runtime、播放控制、Playback Session、播放状态、命令协调和事件管理；不得把它解释成单纯的编解码模块。
-- 媒体编解码是 Player Core 使用的子系统，称为 **Codec / Media Pipeline**，负责 FFmpeg 媒体探测、解封装、音视频/字幕解码和媒体数据处理。
-- 当前 `core/` 是 Player Core 的源码目录，不能整体改名为 `codec/`，也不应为了名称先拆成多个独立工程。
-- WASAPI、D3D11 等平台输出，以及 SQLite 音乐库，属于可区分的职责边界；当前实现仍有部分代码位于 `core/`，后续只有在确认依赖关系后才做最小范围隔离。
-- 目录名、CMake target 和逻辑职责必须分别定义；逻辑上区分 Codec、Platform Output、Media Library，不代表必须为每项创建独立顶层目录或动态库。
+- Player Core 的最终源码目录统一命名为 **`player_core/`**，负责播放器实例、Runtime、播放控制、Playback Session、播放状态、命令协调和事件管理；不再以含义宽泛的 `core/` 作为最终目录名。
+- 媒体编解码是 Player Core 使用的子系统，称为 **Codec / Media Pipeline**，负责 FFmpeg 媒体探测、解封装、音视频/字幕解码和媒体数据处理，不等同于整个 Player Core。
+- 当前仓库的实际源码路径仍是 `core/`；`player_core/` 是确定的目标目录名称，源码迁移尚未完成。迁移时必须同步更新 include、CMake、测试和文档，不得只改目录名而遗漏引用。
+- WASAPI、D3D11 等平台输出，以及 SQLite 音乐库，属于可区分的职责边界；当前实现仍有部分代码位于 `core/`，是否迁出 `player_core/` 应在逐文件确认依赖后决定。
+- 目录名、CMake target 和逻辑职责分别定义；逻辑上区分 Codec、Platform Output、Media Library，不代表必须为每项创建独立顶层目录或动态库。
 
 
 LNPlayer 的长期产品定位是 **基于 FFmpeg 的本地音视频播放器**：
