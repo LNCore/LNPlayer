@@ -12,14 +12,24 @@ if ($LASTEXITCODE -ne 0) { throw "VsDevCmd failed with exit code $LASTEXITCODE."
 foreach ($line in $environmentLines) {
     if ($line -match "^([^=]+)=(.*)$") { Set-Item -Path "Env:$($matches[1])" -Value $matches[2] }
 }
-if (Test-Path "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd") { $env:PATH = "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd;$env:PATH" }
-if (Test-Path "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin") { $env:PATH = "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;$env:PATH" }
-if (Test-Path "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja") { $env:PATH = "C:\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;$env:PATH" }
-if (-not [string]::IsNullOrWhiteSpace($env:QT_ROOT)) { $env:PATH = "$env:QT_ROOT\bin;$env:PATH" }
-foreach ($tool in @("git", "cmake", "ninja", "cl.exe")) {
-    if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "Required tool '$tool' is not available in the runner environment." }
+
+$env:QT_ROOT = "C:\Qt\6.12.0\msvc2022_64"
+$env:PATH = "$env:QT_ROOT\bin;$env:PATH"
+
+foreach ($tool in @("git", "cmake", "ninja", "cl.exe", "nmake", "curl.exe")) {
+    if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
+        throw "Required tool '$tool' is not available in the runner image."
+    }
 }
-if (-not (Test-Path (Join-Path $env:QT_ROOT "lib\cmake\Qt6\Qt6Config.cmake"))) { throw "Qt 6.12 CMake package is missing from QT_ROOT: $env:QT_ROOT" }
+if (-not (Test-Path (Join-Path $env:QT_ROOT "lib\cmake\Qt6\Qt6Config.cmake"))) {
+    throw "Qt 6.12 MSVC 2022 CMake package is missing: $env:QT_ROOT"
+}
+if (-not (Test-Path "C:\runner\github\config.cmd")) {
+    throw "GitHub Actions runner binaries are missing from the image."
+}
+if (-not (Test-Path "C:\runner\gitlab-runner.exe")) {
+    throw "GitLab Runner binary is missing from the image."
+}
 
 $provider = $env:RUNNER_PROVIDER
 if ([string]::IsNullOrWhiteSpace($provider)) { $provider = "github" }
@@ -31,7 +41,7 @@ switch ($provider) {
         if (-not (Test-Path (Join-Path $runnerDir "config.cmd"))) {
             Get-ChildItem -LiteralPath "C:\runner\github" -Force | Copy-Item -Destination $runnerDir -Recurse -Force
         }
-        if (-not (Test-Path (Join-Path $runnerDir "config.cmd"))) { throw "GitHub Actions runner files are missing from the image." }
+        if (-not (Test-Path (Join-Path $runnerDir "config.cmd"))) { throw "GitHub Actions runner files are missing from persistent state." }
 
         if (-not (Test-Path (Join-Path $runnerDir ".runner"))) {
             foreach ($name in @("GITHUB_URL", "GITHUB_TOKEN")) {
@@ -59,7 +69,6 @@ switch ($provider) {
     "gitlab" {
         $runnerExe = "C:\runner\gitlab-runner.exe"
         $configPath = Join-Path $stateDir "config.toml"
-        if (-not (Test-Path $runnerExe)) { throw "GitLab Runner executable is missing from the image." }
         if (-not (Test-Path $configPath)) {
             foreach ($name in @("GITLAB_URL", "GITLAB_RUNNER_TOKEN")) {
                 if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) { throw "$name must be provided when starting a GitLab runner." }
