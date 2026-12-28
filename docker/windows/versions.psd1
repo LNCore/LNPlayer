@@ -8,6 +8,7 @@
     VisualStudioComponents = @(
         "Microsoft.VisualStudio.Workload.VCTools",
         "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+        "Microsoft.VisualStudio.Component.Git",
         "Microsoft.VisualStudio.Component.VC.CMake.Project",
         "Microsoft.VisualStudio.Component.Windows11SDK.26100",
         "Microsoft.VisualStudio.Component.VC.Redist.14.Latest"
