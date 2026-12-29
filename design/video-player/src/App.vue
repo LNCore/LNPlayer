@@ -42,12 +42,12 @@ function finishDemoPlayback() {
   const index=items.value.findIndex(x=>x.id===currentId.value)
   const hasNext=index>=0&&index<items.value.length-1
   if(repeatMode.value==='one'){progress.value=0;playing.value=true;feedback('单项循环');return}
-  if(hasNext&&(autoNext.value||repeatMode.value==='all')){nextItem();return}
+  if(hasNext&&(autoNext.value||repeatMode.value==='all')){if(nextItem())return}
   if(!hasNext&&repeatMode.value==='all'&&items.value.length){const first=items.value.find(x=>x.availability!=='missing');if(first){currentId.value=first.id;progress.value=0;playing.value=true;previewState.value='ready';feedback('列表循环');return}}
   progress.value=100;playing.value=false;previewState.value='ended';feedback('演示视频播放结束')
 }
 function togglePlay() { if (!current.value) { notify('请先打开视频。'); return } if(progress.value>=100){progress.value=0;previewState.value='ready'} playing.value=!playing.value; feedback(playing.value?'播放':'暂停') }
-function seek(value) { progress.value=Math.max(0,Math.min(100,Number(value)||0)); if(progress.value>=100)playing.value=false; feedback('定位到 '+elapsed.value) }
+function seek(value) { progress.value=Math.max(0,Math.min(100,Number(value)||0));if(progress.value>=100){playing.value=false;previewState.value='ended'}else if(previewState.value==='ended')previewState.value='ready';feedback('定位到 '+elapsed.value) }
 function setVolume(value) { const next=Math.max(0,Math.min(100,Number(value)||0));volume.value=next;if(next>0){lastAudibleVolume.value=next;muted.value=false}else muted.value=true }
 function toggleMute() { if(muted.value){if(volume.value===0)volume.value=lastAudibleVolume.value||68;muted.value=false}else muted.value=true;feedback(muted.value?'静音':'取消静音') }
 function toggleFullscreen() { fullscreen.value=!fullscreen.value; maximized.value=false; feedback(fullscreen.value?'全屏预览':'退出全屏预览') }
