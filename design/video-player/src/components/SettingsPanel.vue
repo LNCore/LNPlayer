@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import BrandMark from './BrandMark.vue'
 import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, AlertCircle, Search, RotateCcw } from '../icons/index.js'
 
 const props=defineProps({autoNext:{type:Boolean,default:true},settings:{type:Object,default:()=>({})},isPrototype:{type:Boolean,default:false}})
@@ -81,7 +82,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
 <div class="modal-backdrop" @click.self="close">
   <section ref="dialogRef" class="settings-window settings-window-expanded" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" @keydown.tab="trapTab">
     <header class="settings-header">
-      <div class="settings-title"><span class="settings-logo">L</span><div><b id="settings-dialog-title">播放器设置</b><small>配置你的播放体验</small></div></div>
+      <div class="settings-title"><span class="settings-logo"><BrandMark :size="18" /></span><div><b id="settings-dialog-title">播放器设置</b><small>配置你的播放体验</small></div></div>
       <div class="settings-header-actions"><span v-if="isPrototype" class="prototype-label">交互原型 · 不写入配置</span><button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button></div>
     </header>
     <div class="settings-layout">
