@@ -16,11 +16,11 @@ defineProps({
     focusable="false"
   >
     <path
-      d="M7 5.5h5v15h7v5H7z"
+      d="M4 5h4v16h7v4H4z"
       fill="currentColor"
     />
     <path
-      d="M16 5.5h4.6L25 17.2V5.5h5v21h-4.6L21 14.8v11.7h-5z"
+      d="M15 5h4l5 12V5h4v20h-4l-5-12v12h-4z"
       fill="currentColor"
     />
   </svg>
