@@ -54,10 +54,11 @@ export function createPlayerIcon(name) {
   return defineComponent({
     name: `Player${name}`,
     inheritAttrs: false,
-    props: { size: { type: [Number, String], default: 24 }, strokeWidth: { type: [Number, String], default: 1.8 } },
+    props: { size: { type: [Number, String], default: 24 }, strokeWidth: { type: [Number, String], default: 1.9 } },
     setup(props, { attrs }) {
       return () => h('svg', {
         xmlns: 'http://www.w3.org/2000/svg',
+        class: 'ln-icon',
         width: props.size, height: props.size, viewBox: '0 0 24 24',
         fill: 'none', stroke: 'currentColor', 'stroke-width': props.strokeWidth,
         'stroke-linecap': 'round', 'stroke-linejoin': 'round',
