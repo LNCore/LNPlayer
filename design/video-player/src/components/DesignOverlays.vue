@@ -4,7 +4,7 @@ import { X, Copy, FileVideo, Film, AlertTriangle, FolderOpen, Info, CheckCircle2
 const props = defineProps({ kind: { type: String, required: true }, current: { type: Object, default: null }, queueCount: { type: Number, default: 0 }, isPrototype: { type: Boolean, default: false } })
 const emit = defineEmits(['close','action'])
 const tab = ref('文件'), shotState=ref('success'), relinkState=ref('idle'), modalRef=ref(null)
-let previousFocus=null
+let previousFocus=null, relinkTimer=null
 const title = computed(() => ({media:'媒体信息',error:'无法播放此视频',screenshot:'截图结果',relink:'重新定位文件',clearQueue:'清空播放队列',about:'关于 LNPlayer'}[props.kind] || '详情'))
 const demoName = computed(() => props.current?.name || '')
 const demoOnly = '以下内容为界面设计示例，不代表真实媒体检测或文件操作结果。'
@@ -15,9 +15,9 @@ const fields = computed(() => props.kind==='media' && props.current ? ({
 '字幕':[['轨道','未检测（示例）'],['外挂字幕','未加载']]
 })[tab.value] || [] : [])
 async function copy(value){try{await navigator.clipboard.writeText(String(value));emit('action','已复制到剪贴板')}catch{emit('action','浏览器未授予剪贴板权限，请手动选择并复制内容')}}
-function onKey(e){if(e.key==='Escape'){e.preventDefault();emit('close');return}if(e.key==='Tab'&&modalRef.value){const nodes=[...modalRef.value.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex=\"-1\"])')].filter(x=>x.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}
+function onKey(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();emit('close');return}if(e.key==='Tab'&&modalRef.value){const nodes=[...modalRef.value.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex=\"-1\"])')].filter(x=>x.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}
 onMounted(()=>{previousFocus=document.activeElement;window.addEventListener('keydown',onKey,true);nextTick(()=>modalRef.value?.querySelector('button')?.focus())})
-onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);nextTick(()=>previousFocus?.focus?.())})
+onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);clearTimeout(relinkTimer);nextTick(()=>previousFocus?.focus?.())})
 </script>
 <template>
   <div class="design-modal-backdrop" @click.self="emit('close')">
@@ -47,7 +47,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);nextTick((
         </template>
         <template v-else-if="kind==='relink'">
           <div class="design-alert warning"><FileVideo :size="24"/><div><strong>原文件暂时不可用</strong><p>{{demoName||'coastline_4k.mp4'}}</p><small>上次位置：D:\\Videos\\Sample.mp4</small></div></div>
-          <div class="design-drop-target"><component :is="relinkState==='matched'?CheckCircle2:FolderOpen" :size="24"/><strong>{{({idle:'选择文件以重新定位',validating:'正在验证媒体文件',matched:'文件匹配成功',mismatch:'所选文件不匹配',failure:'无法读取所选文件',cancelled:'已取消重新定位'})[relinkState]}}</strong><span>{{({idle:'选择正确的视频文件后，桌面版会重新验证媒体并更新队列引用。',validating:'正在检查文件可访问性、容器和媒体流信息。',matched:'已确认文件可读取。确认后才会更新队列引用。',mismatch:'所选文件与原媒体不匹配，原路径保持不变。',failure:'文件无法读取，请选择其他文件或检查访问权限。',cancelled:'原失效状态和原路径均保持不变。'})[relinkState]}}</span><div class="design-dual-actions"><button @click="relinkState='validating';setTimeout(()=>relinkState='matched',650)">选择文件</button><button v-if="relinkState==='matched'" @click="emit('action','重新定位成功状态预览；未修改真实队列')">确认替换</button><button class="danger-outline" @click="relinkState='mismatch'">预览不匹配</button><button @click="relinkState='cancelled'">取消</button></div></div>
+          <div class="design-drop-target"><component :is="relinkState==='matched'?CheckCircle2:FolderOpen" :size="24"/><strong>{{({idle:'选择文件以重新定位',validating:'正在验证媒体文件',matched:'文件匹配成功',mismatch:'所选文件不匹配',failure:'无法读取所选文件',cancelled:'已取消重新定位'})[relinkState]}}</strong><span>{{({idle:'选择正确的视频文件后，桌面版会重新验证媒体并更新队列引用。',validating:'正在检查文件可访问性、容器和媒体流信息。',matched:'已确认文件可读取。确认后才会更新队列引用。',mismatch:'所选文件与原媒体不匹配，原路径保持不变。',failure:'文件无法读取，请选择其他文件或检查访问权限。',cancelled:'原失效状态和原路径均保持不变。'})[relinkState]}}</span><div class="design-dual-actions"><button @click="relinkState='validating';clearTimeout(relinkTimer);relinkTimer=setTimeout(()=>relinkState='matched',650)">选择文件</button><button v-if="relinkState==='matched'" @click="emit('action','重新定位成功状态预览；未修改真实队列')">确认替换</button><button class="danger-outline" @click="relinkState='mismatch'">预览不匹配</button><button @click="relinkState='cancelled'">取消</button></div></div>
           <p class="design-modal-note">这是状态流设计预览，不调用系统文件选择器、不修改真实文件路径。</p>
         </template>
         <template v-else>
