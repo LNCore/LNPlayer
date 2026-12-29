@@ -42,7 +42,7 @@ function finishDemoPlayback() {
   const index=items.value.findIndex(x=>x.id===currentId.value)
   const hasNext=index>=0&&index<items.value.length-1
   if(repeatMode.value==='one'){progress.value=0;playing.value=true;feedback('单项循环');return}
-  if(hasNext&&autoNext.value){nextItem();return}
+  if(hasNext&&(autoNext.value||repeatMode.value==='all')){nextItem();return}
   if(!hasNext&&repeatMode.value==='all'&&items.value.length){const first=items.value.find(x=>x.availability!=='missing');if(first){currentId.value=first.id;progress.value=0;playing.value=true;previewState.value='ready';feedback('列表循环');return}}
   progress.value=100;playing.value=false;previewState.value='ended';feedback('演示视频播放结束')
 }
