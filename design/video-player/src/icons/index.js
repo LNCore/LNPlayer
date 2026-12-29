@@ -1,0 +1,78 @@
+import { defineComponent, h } from 'vue'
+
+// LNPlayer original icon family. All geometry is authored for this product.
+const drawings = {
+  Play: ['M8 5.8 19 12 8 18.2Z'],
+  Pause: ['M7.5 5.5h3.5v13H7.5z','M13 5.5h3.5v13H13z'],
+  SkipBack: ['M5 5v14','M19 6 9 12l10 6z'],
+  SkipForward: ['M19 5v14','M5 6l10 6-10 6z'],
+  ListVideo: ['M4 5.5h2','M4 10.5h2','M4 15.5h2','M9 5.5h11v13H9z','m13 9 4 3-4 3z'],
+  Subtitles: ['M4 6.5h16v11H4z','M7 10h4','M13 10h4','M7 14h3','M12 14h5'],
+  AudioLines: ['M4 10v4','M8 6v12','M12 3v18','M16 7v10','M20 10v4'],
+  Settings: ['M12 3.5v2','M12 18.5v2','M3.5 12h2','M18.5 12h2','m5.9 5.9 1.4 1.4','m16.7 16.7 1.4 1.4','m18.1 5.9-1.4 1.4','m7.3 16.7-1.4 1.4','M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z'],
+  MoreHorizontal: ['M5 12h.1','M12 12h.1','M19 12h.1'],
+  FolderOpen: ['M3.5 7.5h6l2 2H20v8.8H4.2a.7.7 0 0 1-.7-.7z','M3.5 7.5V6.2c0-.4.3-.7.7-.7h5l2 2H17'],
+  Repeat: ['M17 3.8 20.5 7 17 10.2','M4 10V8.2c0-.7.5-1.2 1.2-1.2h15.3','M7 20.2 3.5 17 7 13.8','M20 14v1.8c0 .7-.5 1.2-1.2 1.2H3.5'],
+  X: ['m6 6 12 12','M18 6 6 18'],
+  Check: ['m4.8 12.5 4.5 4.3L19.5 6.8'],
+  Gauge: ['M4.2 17.5a9 9 0 1 1 15.6 0','M12 12l4.5-4','M7.2 17.5h9.6'],
+  Film: ['M4 5.5h16v13H4z','M8 5.5v13','M16 5.5v13','M4 9h4','M16 9h4','M4 15h4','M16 15h4'],
+  Info: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z','M12 10.5v5','M12 7.5h.1'],
+  Camera: ['M4 8h3l1.5-2h7L17 8h3v10H4z','M12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z'],
+  FileVideo: ['M6 3.8h8l4 4v12.4H6z','M14 3.8v4h4','m10 11 5 3-5 3z'],
+  AlertTriangle: ['m12 4 9 15.5H3z','M12 9v4.5','M12 16.5h.1'],
+  Minus: ['M5 12h14'],
+  Square: ['M6 5.5h12v13H6z'],
+  Copy: ['M8 8h11v12H8z','M5 16H4.5a.5.5 0 0 1-.5-.5v-13c0-.3.2-.5.5-.5h11c.3 0 .5.2.5.5V4'],
+  Ratio: ['M4 7.5h16v9H4z','M8 10v4','M6.5 12h3','M15 10v4','M13.5 12h3'],
+  RotateCw: ['M19 8V4l-2 2','M19 6a8 8 0 1 0 2 6'],
+  Search: ['M10.8 4.5a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6Z','m15.5 15.5 4.2 4.2'],
+  Clock3: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z','M12 7v5h4'],
+  Trash2: ['M4.5 7h15','M9 7V4.5h6V7','m7 7 .8 12h8.4L17 7','M10 10v6','M14 10v6'],
+  Plus: ['M12 5v14','M5 12h14'],
+  ChevronUp: ['m6 14 6-6 6 6'],
+  ChevronDown: ['m6 10 6 6 6-6'],
+  FolderSearch: ['M3.5 7.5h6l2 2h5','M3.5 7.5v9.8h7','M16.5 13a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z','m19 19.5 2 2'],
+  Monitor: ['M3.5 5h17v12h-17z','M9 21h6','M12 17v4'],
+  SlidersHorizontal: ['M4 6h5','M13 6h7','M9 3.8v4.4','M4 12h9','M17 12h3','M13 9.8v4.4','M4 18h3','M11 18h9','M7 15.8v4.4'],
+  Captions: ['M4 5.5h16v13H4z','M7 10h4','M13 10h4','M7 14h3','M12 14h5'],
+  Keyboard: ['M3.5 6h17v12h-17z','M6.5 9h.1','M10 9h.1','M13.5 9h.1','M17 9h.1','M6.5 12h.1','M10 12h.1','M13.5 12h.1','M17 12h.1','M8 15h8'],
+  PlayCircle: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z','m10 8 6 4-6 4z'],
+  Palette: ['M12 3.5a8.5 8.5 0 1 0 0 17h1.5a2 2 0 0 0 1.2-3.6 1.5 1.5 0 0 1 .9-2.7h1.1a2.8 2.8 0 0 0 2.8-2.8A8 8 0 0 0 12 3.5Z','M7.5 10h.1','M10 7.5h.1','M14.5 7.5h.1','M17 10h.1'],
+  Settings2: ['M4 7h7','M15 7h5','M11 4.8v4.4','M4 17h3','M11 17h9','M7 14.8v4.4','M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z','M5 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z'],
+  AlertCircle: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z','M12 8v4.5','M12 16h.1'],
+  RotateCcw: ['M5 8V4l2 2','M5 6a8 8 0 1 1-2 6'],
+  Volume2: ['M4 9h3l4-3.5v13L7 15H4z','M15 9a4 4 0 0 1 0 6','M17.5 6.5a8 8 0 0 1 0 11'],
+  VolumeX: ['M4 9h3l4-3.5v13L7 15H4z','m15 9 5 6','m20 9-5 6'],
+  Maximize: ['M4 9V4h5','M4 4l6 6','M20 15v5h-5','m20 20-6-6'],
+  Minimize: ['M4 15v5h5','m4 20 6-6','M20 9V4h-5','m20 4-6 6']
+}
+
+export const iconNames = Object.freeze(Object.keys(drawings))
+
+export function createPlayerIcon(name) {
+  return defineComponent({
+    name: `Player${name}`,
+    inheritAttrs: false,
+    props: { size: { type: [Number, String], default: 24 }, strokeWidth: { type: [Number, String], default: 1.8 } },
+    setup(props, { attrs }) {
+      return () => h('svg', {
+        xmlns: 'http://www.w3.org/2000/svg',
+        width: props.size, height: props.size, viewBox: '0 0 24 24',
+        fill: 'none', stroke: 'currentColor', 'stroke-width': props.strokeWidth,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        'aria-hidden': attrs['aria-label'] ? undefined : 'true',
+        focusable: 'false', ...attrs
+      }, (drawings[name] || []).map((d, i) => h('path', { key: i, d })))
+    }
+  })
+}
+
+export const {
+  Play, Pause, SkipBack, SkipForward, ListVideo, Subtitles, AudioLines, Settings,
+  MoreHorizontal, FolderOpen, Repeat, X, Check, Gauge, Film, Info, Camera,
+  FileVideo, AlertTriangle, Minus, Square, Copy, Ratio, RotateCw, Search, Clock3,
+  Trash2, Plus, ChevronUp, ChevronDown, FolderSearch, Monitor, SlidersHorizontal,
+  Captions, Keyboard, PlayCircle, Palette, Settings2, AlertCircle, RotateCcw,
+  Volume2, VolumeX, Maximize, Minimize
+} = Object.fromEntries(iconNames.map(name => [name, createPlayerIcon(name)]))
