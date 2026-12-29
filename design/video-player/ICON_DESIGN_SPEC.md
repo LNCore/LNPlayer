@@ -168,9 +168,10 @@
 | 时长 | `Clock3` |
 | 队列上移/下移 | `ChevronUp` / `ChevronDown` |
 | 重新定位文件 | `FolderSearch` |
-| 窗口最小化 | `Minus` |
+| 窗口最小化 | `WindowMinimize`（窗口框架 + 向下收拢箭头） |
 | 退出全屏 / 收拢画面 | `Minimize`（四角向内） |
-| 窗口最大化 / 还原 | `Maximize` / `Restore` |
+| 窗口关闭 | `WindowClose`（窗口框架 + 中央交叉线） |
+| 窗口最大化 / 还原 | `WindowMaximize` / `Restore`（标题栏专用窗口框架图标；全屏仍使用 `Maximize`） |
 
 | 设置分类 | 常规 `Settings2`；播放 `PlayCircle`；界面 `Palette`；视频输出 `Monitor`；画面调整 `SlidersHorizontal`；字幕 `Captions`；音轨 `AudioLines`；快捷键 `Keyboard`；截图 `Camera`；性能 `Gauge` |
 
@@ -234,7 +235,8 @@
 - `Ratio`：改为纵向与横向画幅并列的双框构图，避免原方案被误读为加号/调整控件。
 - `RotateCw` / `RotateCcw`：重绘为箭头尖端与圆弧端点连续的顺/逆时针构图，消除原路径中箭头与圆弧断开的视觉问题。
 - `Copy`：修复原路径数据问题，改为两张错位文档的清晰轮廓；`Restore` 独立表达窗口还原。
-- `Maximize`、`Restore`、`Minimize`、`Minus`：分别承担最大化、窗口还原、退出全屏收拢、窗口最小化，禁止混用。
+- `Maximize`、`Restore`、`Minimize`、`Minus`：分别承担全屏放大、窗口还原、退出全屏收拢、通用减号；标题栏不再复用这些通用图标。
+- `WindowMinimize`、`WindowMaximize`、`WindowClose`：新增为标题栏专用图标家族，统一以窗口框架表达窗口语境，分别使用向下收拢箭头、最大化窗口框和窗口内交叉线区分动作；标题栏统一 16 px。
 - `CheckCircle2`：补齐截图成功/文件匹配状态所需的图标导出与组件导入。
 - 品牌标识改为独立 LN 字母组合 `BrandMark`，不再直接复用播放三角形。
 - 已检查本轮涉及的图标路径可被 SVG 栅格化解析，并在 14、16、18、24 px 对关键修改项进行预览；这不替代浏览器完整构建和全部 45 个图标的逐项视觉验收。
