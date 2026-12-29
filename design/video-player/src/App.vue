@@ -5,7 +5,7 @@ import {
   ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, FolderOpen,
   Repeat, X, Check, Gauge, Film, Info, Camera, FileVideo, AlertTriangle,
   Minus, Square, Copy, Ratio, RotateCw
-} from 'lucide-vue-next'
+} from './icons/index.js'
 import PlaylistPanel from './components/PlaylistPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
 import DesignOverlays from './components/DesignOverlays.vue'
