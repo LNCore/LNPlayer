@@ -45,7 +45,7 @@ const drawings = {
   Volume2: ['M4 9h3l4-3.5v13L7 15H4z','M15 9a4 4 0 0 1 0 6','M17.5 6.5a8 8 0 0 1 0 11'],
   VolumeX: ['M4 9h3l4-3.5v13L7 15H4z','m15 9 5 6','m20 9-5 6'],
   Maximize: ['M4 9V4h5','M15 4h5v5','M20 15v5h-5','M9 20H4v-5'],
-  Restore: ['M8 8V4h12v12h-4','M4 8h12v12H4z','M4 11h12']
+  Restore: ['M8 8V4h12v12h-4','M4 8h12v12H4z','M4 11h12'],
   Minimize: ['M4 4l5 5m-5 0h5V4','M20 4l-5 5m5 0h-5V4','M20 20l-5-5m5 0h-5v5','M4 20l5-5m-5 0h5v5'],
 }
 
