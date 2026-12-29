@@ -169,6 +169,7 @@
 | 队列上移/下移 | `ChevronUp` / `ChevronDown` |
 | 重新定位文件 | `FolderSearch` |
 | 窗口最小化 | `Minus` |
+| 退出全屏 / 收拢画面 | `Minimize`（四角向内） |
 | 窗口最大化 / 还原 | `Maximize` / `Restore` |
 
 | 设置分类 | 常规 `Settings2`；播放 `PlayCircle`；界面 `Palette`；视频输出 `Monitor`；画面调整 `SlidersHorizontal`；字幕 `Captions`；音轨 `AudioLines`；快捷键 `Keyboard`；截图 `Camera`；性能 `Gauge` |
