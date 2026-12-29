@@ -1,15 +1,15 @@
 :root {
   font-family:"Segoe UI","Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;
   color:#202228;
-  background:#e9ebef;
+  background:#f0f2f4;
   font-synthesis:none;
   text-rendering:optimizeLegibility;
   --red:#d52b3a;
   --red-hover:#b92331;
   --red-soft:#fcebed;
-  --canvas:#f4f5f7;
+  --canvas:#f7f8fa;
   --surface:#fff;
-  --surface-2:#f6f7f8;
+  --surface-2:#f0f2f4;
   --text:#202228;
   --muted:#68707c;
   --faint:#8b929d;
@@ -27,7 +27,7 @@ body {
   min-width:960px;
   min-height:100vh;
   padding:24px;
-  background:#e9ebef
+  background:#f0f2f4
 }
 button,input,select {
   font:inherit
@@ -45,7 +45,7 @@ button:disabled {
   min-height:600px;
   margin:0 auto;
   background:var(--surface);
-  border:1px solid #dfe2e7;
+  border:1px solid #e2e5e9;
   border-radius:12px;
   overflow:hidden;
   display:flex;
@@ -123,9 +123,10 @@ button:disabled {
   gap:5px
 }
 .title-button,.window-buttons button {
-  width:42px;
-  height:100%;
+  width:46px;
+  height:36px;
   border:0;
+  border-radius:6px;
   background:transparent;
   color:#68707c;
   display:grid;
@@ -136,7 +137,8 @@ button:disabled {
   color:#202228
 }
 .window-buttons {
-  margin-left:7px
+  margin-left:7px;
+  gap:2px
 }
 .window-buttons button svg {
   display:block;
