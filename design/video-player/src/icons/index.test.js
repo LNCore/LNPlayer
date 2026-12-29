@@ -10,7 +10,8 @@ const vueFiles = [
   '../App.vue',
   '../components/PlaylistPanel.vue',
   '../components/SettingsPanel.vue',
-  '../components/DesignOverlays.vue'
+  '../components/DesignOverlays.vue',
+  '../components/IconAuditGallery.vue'
 ]
 
 test('every registered LNPlayer icon has a named Vue component export', () => {
