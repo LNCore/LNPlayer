@@ -47,9 +47,9 @@ const drawings = {
   Maximize: ['M4 9V4h5','M15 4h5v5','M20 15v5h-5','M9 20H4v-5'],
   Restore: ['M8 8V4h12v12h-4','M4 8h12v12H4z','M4 11h12'],
   Minimize: ['M4 4l5 5m-5 0h5V4','M20 4l-5 5m5 0h-5V4','M20 20l-5-5m5 0h-5v5','M4 20l5-5m-5 0h5v5'],
-  WindowMinimize: ['M4.5 5.5h15v10h-15z','M4.5 9h15','M12 11.5v7','m9.5 16 2.5 2.5 2.5-2.5'],
-  WindowMaximize: ['M5 5h14v14H5z','M5 8.5h14'],
-  WindowClose: ['M4.5 5.5h15v13h-15z','M4.5 9h15','m9 11.5 6 5.5','m15 11.5-6 5.5'],
+  WindowMinimize: ['M5.5 15.5h13','M6.5 15.5v2h11v-2'],
+  WindowMaximize: ['M5.5 5.5h13v13h-13z'],
+  WindowClose: ['m7 7 10 10','m17 7L7 17'],
 }
 
 export const iconNames = Object.freeze(Object.keys(drawings))
@@ -61,15 +61,20 @@ export function createPlayerIcon(name) {
     inheritAttrs: false,
     props: { size: { type: [Number, String], default: 24 } },
     setup(props, { attrs }) {
-      return () => h('svg', {
+      return () => {
+        const renderedSize = Number.parseFloat(props.size) || 24
+        const targetWeight = renderedSize <= 14 ? 1.5 : renderedSize <= 16 ? 1.58 : renderedSize <= 18 ? 1.66 : renderedSize <= 20 ? 1.73 : 1.8
+        const opticalStroke = targetWeight * 24 / renderedSize
+        return h('svg', {
         xmlns: 'http://www.w3.org/2000/svg',
         class: 'ln-icon',
         width: props.size, height: props.size, viewBox: '0 0 24 24',
-        fill: 'none', stroke: 'currentColor', 'stroke-width': 1.9,
+        fill: 'none', stroke: 'currentColor', 'stroke-width': opticalStroke,
         'stroke-linecap': 'round', 'stroke-linejoin': 'round',
         'aria-hidden': attrs['aria-label'] ? undefined : 'true',
         focusable: 'false', ...attrs
-      }, drawings[name].map((d, i) => h('path', { key: i, d })))
+        }, drawings[name].map((d, i) => h('path', { key: i, d })))
+      }
     }
   })
 }
