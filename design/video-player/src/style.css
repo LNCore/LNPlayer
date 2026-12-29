@@ -2422,16 +2422,11 @@ body {
   outline:2px solid #d52b3a;
   outline-offset:-2px
 }
-/* Unified Rounded Outline icon system — ICON_DESIGN_SPEC.md */
+/* Icon geometry and optical stroke weight are authored by src/icons/index.js. */
 .ln-icon {
-
-stroke-width: 1.9;
-
-stroke-linecap: round;
-
-stroke-linejoin: round;
-
-flex-shrink: 0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
 }
 button .ln-icon,
 a .ln-icon {
