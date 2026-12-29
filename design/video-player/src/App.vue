@@ -6,6 +6,7 @@ import {
   Repeat, X, Check, Gauge, Film, Info, Camera, FileVideo, AlertTriangle,
   Minus, Maximize, Restore, Copy, Ratio, RotateCw
 } from './icons/index.js'
+import BrandMark from './components/BrandMark.vue'
 import PlaylistPanel from './components/PlaylistPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
 import DesignOverlays from './components/DesignOverlays.vue'
@@ -82,7 +83,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
 <template>
   <main class="app-frame"  :class="{ 'is-fullscreen': fullscreen, 'is-maximized': maximized }" @click="closeTransient">
     <header class="titlebar">
-      <div class="brand-area"><span class="brand-mark"><Play :size="14" fill="currentColor"/></span><strong>LNPlayer</strong><span class="title-separator"></span><span class="window-title">{{ current?.name || '视频播放器' }}</span><span v-if="current" class="preview-pill">演示数据</span></div>
+      <div class="brand-area"><span class="brand-mark"><BrandMark :size="16"/></span><strong>LNPlayer</strong><span class="title-separator"></span><span class="window-title">{{ current?.name || '视频播放器' }}</span><span v-if="current" class="preview-pill">演示数据</span></div>
       <div class="title-actions">
         <button v-if="isDesignPreview" class="title-button" aria-label="载入演示视频" title="载入演示视频" @click.stop="loadDemo"><FolderOpen :size="16"/></button>
         <button class="title-button" aria-label="打开设置" title="设置" @click.stop="settingsOpen=true"><Settings :size="16"/></button>
