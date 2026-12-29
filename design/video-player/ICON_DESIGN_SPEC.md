@@ -169,8 +169,8 @@
 | 队列上移/下移 | `ChevronUp` / `ChevronDown` |
 | 重新定位文件 | `FolderSearch` |
 | 窗口最小化 | `Minus` |
-| 窗口最大化 / 还原 | `Square` / `Copy` |
-| 外部链接 | `ExternalLink`（仅实际存在外部跳转时） |
+| 窗口最大化 / 还原 | `Maximize` / `Restore` |
+
 | 设置分类 | 常规 `Settings2`；播放 `PlayCircle`；界面 `Palette`；视频输出 `Monitor`；画面调整 `SlidersHorizontal`；字幕 `Captions`；音轨 `AudioLines`；快捷键 `Keyboard`；截图 `Camera`；性能 `Gauge` |
 
 如语义映射表中的图标未被当前页面使用，不得为了“用满图标库”而添加无意义图标。新增动作先检查现有自研图标是否具备准确语义；若不适用，必须设计新图标，不得用近似但语义不符的图标凑数。
