@@ -4,7 +4,7 @@ import {
   Play, SkipBack, SkipForward,
   ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, FolderOpen,
   Repeat, X, Check, Gauge, Film, Info, Camera, FileVideo, AlertTriangle,
-  Minus, Maximize, Restore, Copy, Ratio, RotateCw
+  Minus, Maximize, Restore, Minimize, Copy, Ratio, RotateCw
 } from './icons/index.js'
 import BrandMark from './components/BrandMark.vue'
 import PlaylistPanel from './components/PlaylistPanel.vue'
