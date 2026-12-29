@@ -1,5 +1,6 @@
 <script setup>
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { formatMediaTime } from './utils/formatMediaTime.js'
 import {
   Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
   ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, FolderOpen,
@@ -29,11 +30,10 @@ const playlistOpen = ref(true), settingsOpen = ref(false), fullscreen = ref(fals
 const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref(''), previewState = ref('empty'), overlay = ref(''), iconAuditOpen = ref(false)
 const repeatMode = ref('off'), speed = ref('1.0×'), search = ref(''), autoNext = ref(true), settingsState = ref({})
 const aspectRatio = ref('自动'), rotation = ref('0°'), lastAudibleVolume = ref(68), shuffleEnabled = ref(false)
-const elapsed = computed(() => formatTime(current.value ? Math.floor(current.value.duration * progress.value / 100) : 0))
-const durationText = computed(() => formatTime(current.value?.duration || 0))
+const elapsed = computed(() => formatMediaTime(current.value ? Math.floor(current.value.duration * progress.value / 100) : 0))
+const durationText = computed(() => formatMediaTime(current.value?.duration || 0))
 const filteredItems = computed(() => items.value.filter(x => x.name.toLocaleLowerCase().includes(search.value.toLocaleLowerCase())))
 let osdTimer, noticeTimer, playbackTimer
-function formatTime(s) { if (!s) return '00:00'; const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60; return h ? [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':') : [m,sec].map(v=>String(v).padStart(2,'0')).join(':') }
 function feedback(message) { osd.value=message; clearTimeout(osdTimer); osdTimer=setTimeout(()=>osd.value='',1600) }
 function notify(message) { notice.value=message; clearTimeout(noticeTimer); noticeTimer=setTimeout(()=>notice.value='',3200) }
 function loadDemo() { items.value=[...demoItems]; currentId.value=1; progress.value=0; playing.value=false; previewState.value='ready'; feedback('已载入演示队列'); }
