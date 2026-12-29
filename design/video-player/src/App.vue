@@ -54,6 +54,7 @@ function closeTransient() { popup.value=''; menuOpen.value=false }
 function openPopup(name) { popup.value=popup.value===name?'':name; menuOpen.value=false }
 function removeItem(item) { const index=items.value.findIndex(x=>x.id===item.id); items.value=items.value.filter(x=>x.id!==item.id); if(currentId.value===item.id){const next=items.value[Math.min(index,items.value.length-1)];currentId.value=next?.id??null;progress.value=0;playing.value=false} }
 function moveItem(id,delta,visibleIds=items.value.map(x=>x.id)){const visibleIndex=visibleIds.indexOf(id),targetId=visibleIds[visibleIndex+delta];if(visibleIndex<0||targetId===undefined)return;const from=items.value.findIndex(x=>x.id===id),to=items.value.findIndex(x=>x.id===targetId);if(from<0||to<0)return;const next=[...items.value];[next[from],next[to]]=[next[to],next[from]];items.value=next}
+function reorderItems(fromId,toId){if(fromId===toId)return;const from=items.value.findIndex(x=>x.id===fromId),to=items.value.findIndex(x=>x.id===toId);if(from<0||to<0)return;const next=[...items.value];const [moved]=next.splice(from,1);next.splice(to,0,moved);items.value=next}
 function removeSelected(ids){if(!ids?.length)return;const removedCurrent=ids.includes(currentId.value);items.value=items.value.filter(x=>!ids.includes(x.id));if(removedCurrent){currentId.value=items.value[0]?.id??null;progress.value=0;playing.value=false}}
 function clearQueue() { if(settingsState.value.confirmClear!==false&&!window.confirm('确定清空当前演示队列？')) return; items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空') }
 function applySettings(settings) { settingsState.value={...settings}; autoNext.value=settings.autoNext; speed.value=settings.speed||'1.0×'; repeatMode.value=({ '关闭':'off','列表循环':'all','单项循环':'one' })[settings.repeat]||'off'; playlistOpen.value=settings.showPlaylist!==false; }
@@ -149,7 +150,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
         </div>
       </section>
 
-      <PlaylistPanel v-if="playlistOpen" :items="filteredItems" :all-count="items.length" :total-duration="items.reduce((n,x)=>n+x.duration,0)" :current-id="currentId" :search="search" @update:search="search=$event" @select="selectItem" @remove="removeItem" @move="moveItem" @remove-selected="removeSelected" @relink="overlay='relink'" @clear="clearQueue" @add-demo="loadDemo" @close="playlistOpen=false"/>
+      <PlaylistPanel v-if="playlistOpen" :items="filteredItems" :all-count="items.length" :total-duration="items.reduce((n,x)=>n+x.duration,0)" :current-id="currentId" :search="search" @update:search="search=$event" @select="selectItem" @remove="removeItem" @move="moveItem" @reorder="reorderItems" @remove-selected="removeSelected" @relink="overlay='relink'" @clear="clearQueue" @add-demo="loadDemo" @close="playlistOpen=false"/>
     </section>
 
     <footer class="statusbar"><span><span class="status-light"></span>{{ current ? (playing?'演示播放中':'已载入演示媒体') : '就绪' }}</span><span class="status-right">{{ current ? '媒体参数为演示数据' : '本地视频播放器' }} <span class="status-divider">·</span> Vue 3 交互原型</span></footer>

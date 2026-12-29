@@ -2,12 +2,14 @@
 import { computed, ref, watch } from 'vue'
 import { Search, ListVideo, Film, Clock3, X, Trash2, Plus, ChevronUp, ChevronDown, AlertTriangle, FolderSearch } from 'lucide-vue-next'
 const props=defineProps({items:{type:Array,required:true},allCount:{type:Number,default:0},totalDuration:{type:Number,default:0},currentId:{type:Number,default:null},search:{type:String,default:''}})
-const emit=defineEmits(['update:search','select','remove','clear','add-demo','close','move','remove-selected','relink'])
+const emit=defineEmits(['update:search','select','remove','clear','add-demo','close','move','remove-selected','relink','reorder'])
 const total=computed(()=>props.totalDuration||props.items.reduce((n,x)=>n+x.duration,0))
-const selected=ref([])
+const selected=ref([]),draggedId=ref(null)
 function time(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return h?[h,m,sec].map(v=>String(v).padStart(2,'0')).join(':'):[m,sec].map(v=>String(v).padStart(2,'0')).join(':')}
 function toggleSelected(id){selected.value=selected.value.includes(id)?selected.value.filter(x=>x!==id):[...selected.value,id]}
 function selectVisible(){const ids=props.items.map(x=>x.id);selected.value=ids.every(id=>selected.value.includes(id))?selected.value.filter(id=>!ids.includes(id)):[...new Set([...selected.value,...ids])]}
+function startDrag(event,item){if(item.availability==='missing'){event.preventDefault();return}draggedId.value=item.id;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(item.id))}
+function dropOn(targetId){if(draggedId.value!==null&&draggedId.value!==targetId)emit('reorder',draggedId.value,targetId);draggedId.value=null}
 watch(()=>props.search,()=>{selected.value=[]})
 watch(()=>props.items.map(x=>x.id),ids=>{selected.value=selected.value.filter(id=>ids.includes(id))})
 </script>
@@ -19,7 +21,7 @@ watch(()=>props.items.map(x=>x.id),ids=>{selected.value=selected.value.filter(id
     <label class="queue-search"><Search :size="15"/><input :value="search" placeholder="搜索队列中的视频" aria-label="搜索队列" @input="emit('update:search',$event.target.value)"/><button v-if="search" aria-label="清除搜索" @click="emit('update:search','')"><X :size="13"/></button></label>
     <div class="queue-summary"><span>视频 <b>{{ allCount }}</b></span><span>筛选结果 <b>{{ items.length }}</b></span></div>
     <div class="queue-list" role="list">
-      <div v-for="(item,index) in items" :key="item.id" class="queue-item" :class="{active:currentId===item.id,selected:selected.includes(item.id),missing:item.availability==='missing'}" role="listitem">
+      <div v-for="(item,index) in items" :key="item.id" class="queue-item" :draggable="item.availability!=='missing'" @dragstart="startDrag($event,item)" @dragover.prevent @drop.prevent.stop="dropOn(item.id)" @dragend="draggedId=null" :class="{active:currentId===item.id,selected:selected.includes(item.id),missing:item.availability==='missing'}" role="listitem">
         <label class="queue-select" :aria-label="'选择 '+item.name"><input type="checkbox" :checked="selected.includes(item.id)" @click.stop @change="toggleSelected(item.id)"/></label>
         <button class="queue-item-main" :disabled="item.availability==='missing'" @click="emit('select',item)">
           <span class="queue-thumb"><AlertTriangle v-if="item.availability==='missing'" :size="17"/><Film v-else-if="currentId!==item.id" :size="17"/><span v-else class="equalizer"><i></i><i></i><i></i></span></span>

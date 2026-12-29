@@ -32,12 +32,13 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);nextTick((
         </template>
         <template v-else-if="kind==='error'">
           <div class="design-alert"><AlertTriangle :size="22"/><div><strong>无法解码媒体内容</strong><p>文件可能已损坏，或当前解码路径暂不支持该编码格式。</p></div></div>
-          <h3>建议尝试</h3><ol class="design-recovery"><li>重新打开文件，确认文件可以正常读取。</li><li>尝试切换硬件/软件解码路径。</li><li>查看技术详情并复制错误报告。</li></ol>
+          <h3>建议尝试</h3><ol class="design-recovery"><li>重新打开文件，确认文件可以正常读取。</li><li>尝试切换硬件/软件解码路径。</li><li>查看技术详情并复制错误报告。</li></ol><div class="design-dual-actions"><button @click="emit('action','重试播放状态预览')">重试播放</button><button @click="emit('action','选择其他文件状态预览')">选择其他文件</button><button class="danger-outline" @click="emit('action','移除队列项状态预览')">从队列移除</button></div>
           <details class="design-technical"><summary>技术详情（示例）</summary><code>Demuxer: sample.mp4\nDecoder: HEVC\nStatus: AVERROR_INVALIDDATA\nSource: demonstration only</code><button class="design-inline-action" @click="copy('示例错误报告')"><Copy :size="14"/>复制错误详情</button></details>
         </template>
         <template v-else-if="kind==='screenshot'">
           <div class="design-result-icon" :class="{failed:shotState==='failure'}"><component :is="shotState==='success'?CheckCircle2:AlertTriangle" :size="30"/></div><h3 class="design-centered">{{shotState==='success'?'截图已保存':'截图保存失败'}}</h3><p class="design-centered muted">{{shotState==='success'?'文件写入成功后展示保存位置与后续操作。':'无法写入目标目录。请检查权限或选择其他保存位置。'}}</p>
           <div class="design-result-path"><span>{{shotState==='success'?'保存位置':'失败原因'}}</span><strong>{{shotState==='success'?'D:\\Pictures\\LNPlayer\\sample_001.png':'目标目录不可写 · 示例状态'}}</strong></div>
+          <div v-if="shotState==='success'" class="design-dual-actions"><button @click="emit('action','打开截图目录状态预览')"><FolderOpen :size="14"/>打开目录</button><button @click="copy('D:\\Pictures\\LNPlayer\\sample_001.png')"><Copy :size="14"/>复制路径</button></div><div v-else class="design-dual-actions"><button @click="emit('action','更改截图保存位置状态预览')">更改保存位置</button><button @click="emit('action','重新截图状态预览')">重试截图</button></div>
           <div class="design-dual-actions"><button :class="{active:shotState==='success'}" @click="shotState='success'">成功状态</button><button class="danger-outline" :class="{active:shotState==='failure'}" @click="shotState='failure'">失败状态</button></div>
         </template>
         <template v-else-if="kind==='relink'">
