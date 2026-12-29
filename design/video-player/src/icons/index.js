@@ -22,7 +22,7 @@ const drawings = {
   FileVideo: ['M6 3.8h8l4 4v12.4H6z','M14 3.8v4h4','m10 11 5 3-5 3z'],
   AlertTriangle: ['m12 4 9 15.5H3z','M12 9v4.5','M12 16.5h.1'],
   Minus: ['M5 12h14'],
-  Copy: ['M8 8h11v12H8z','M5 16H4.5a.5.5 0 0 1-.5-.5v-13c0-.3.2-.5.5-.5h11c.3 0 .5.2.5.5V4'],
+  Copy: ['M9 8h10v12H9z','M5 16V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2'],
   Ratio: ['M3.5 6.5h17v11h-17z','M8 9.5v5','M6.5 12h3','M16 9.5v5','M14.5 12h3'],
   RotateCw: ['M18.5 8.5a8 8 0 1 0 1.2 5.2','M18.5 8.5 20.5 5.5 22.5 8.5'],
   Search: ['M10.8 4.5a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6Z','m15.5 15.5 4.2 4.2'],
@@ -46,6 +46,7 @@ const drawings = {
   VolumeX: ['M4 9h3l4-3.5v13L7 15H4z','m15 9 5 6','m20 9-5 6'],
   Maximize: ['M4 9V4h5','M15 4h5v5','M20 15v5h-5','M9 20H4v-5'],
   Restore: ['M8 8V4h12v12h-4','M4 8h12v12H4z','M4 11h12']
+  Minimize: ['M4 4l5 5m-5 0h5V4','M20 4l-5 5m5 0h-5V4','M20 20l-5-5m5 0h-5v5','M4 20l5-5m-5 0h5v5'],
 }
 
 export const iconNames = Object.freeze(Object.keys(drawings))
@@ -76,5 +77,5 @@ export const {
   FileVideo, AlertTriangle, Minus, Copy, Ratio, RotateCw, Search, Clock3,
   Trash2, Plus, ChevronUp, ChevronDown, FolderSearch, Monitor, SlidersHorizontal,
   Captions, Keyboard, PlayCircle, Palette, Settings2, AlertCircle, RotateCcw,
-  Volume2, VolumeX, Maximize, CheckCircle2, Restore
+  Volume2, VolumeX, Maximize, CheckCircle2, Restore, Minimize
 } = Object.fromEntries(iconNames.map(name => [name, createPlayerIcon(name)]))
