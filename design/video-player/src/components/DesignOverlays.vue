@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { X, Copy, FileVideo, Film, AlertTriangle, FolderOpen, Info } from 'lucide-vue-next'
+import { X, Copy, FileVideo, Film, AlertTriangle, FolderOpen, Info } from '../icons/index.js'
 const props = defineProps({ kind: { type: String, required: true }, current: { type: Object, default: null }, queueCount: { type: Number, default: 0 }, isPrototype: { type: Boolean, default: false } })
 const emit = defineEmits(['close','action'])
 const tab = ref('文件'), shotState=ref('success'), relinkState=ref('idle'), modalRef=ref(null)
