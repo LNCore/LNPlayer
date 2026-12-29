@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
   ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, FolderOpen,
@@ -10,7 +10,9 @@ import BrandMark from './components/BrandMark.vue'
 import PlaylistPanel from './components/PlaylistPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
 import DesignOverlays from './components/DesignOverlays.vue'
-import IconAuditGallery from './components/IconAuditGallery.vue'
+const IconAuditGallery = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('./components/IconAuditGallery.vue'))
+  : null
 
 const isDesignPreview = import.meta.env.DEV
 const demoItems = [
