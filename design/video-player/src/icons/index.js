@@ -52,6 +52,20 @@ const drawings = {
   WindowClose: ['m7 7 10 10','m17 7L7 17'],
 }
 
+const compactDrawings = {
+  ListVideo: ['M4 7h2.5','M4 12h2.5','M4 17h2.5','M9 6h11v12H9z','m13 9 4 3-4 3z'],
+  AudioLines: ['M7 9v6','M12 5v14','M17 9v6'],
+  Settings: ['M10 3.5h4l.7 2.3 2 .8 2.2-1.1 2.1 2.1-1.1 2.2.8 2 .3 1.2-.3 1.2-.8 2 1.1 2.2-2.1 2.1-2.2-1.1-2 .8L14 20.5h-4l-.7-2.3-2-.8-2.2 1.1L3 16.4l1.1-2.2-.8-2-.3-.2.3-1 .8-2L3 6.8l2.1-2.1 2.2 1.1 2-.8z','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
+  AlertTriangle: ['m12 4 9 15H3z','M12 9v5'],
+  RotateCw: ['M18.5 7.5A7.5 7.5 0 1 0 19 14','M18.5 4.5v3.5H15'],
+  FolderSearch: ['M3.5 7h6l2 2H17v9H4z','M15.5 13.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z','m17.3 17.3 2 2'],
+  Keyboard: ['M3.5 6h17v12h-17z','M7 10h.1','M12 10h.1','M17 10h.1','M8 14h8'],
+  Palette: ['M12 3.5a8.5 8.5 0 1 0 0 17h1a2 2 0 0 0 1.4-3.4 1.7 1.7 0 0 1 1.2-2.9h.7a2.7 2.7 0 0 0 2.7-2.7A8 8 0 0 0 12 3.5z','M8 9h.1','M12 7.5h.1','M16 9h.1'],
+  AlertCircle: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z','M12 8v6'],
+  RotateCcw: ['M5.5 7.5A7.5 7.5 0 1 1 5 14','M5.5 4.5v3.5H9'],
+  Restore: ['M8 8V4.5h12v12h-3.5','M4 8h12v12H4z']
+}
+
 export const iconNames = Object.freeze(Object.keys(drawings))
 
 export function createPlayerIcon(name) {
@@ -66,6 +80,7 @@ export function createPlayerIcon(name) {
         const targetWeight = renderedSize <= 14 ? 1.5 : renderedSize <= 16 ? 1.58 : renderedSize <= 18 ? 1.66 : renderedSize <= 20 ? 1.73 : 1.8
         const opticalStroke = targetWeight * 24 / renderedSize
         const solidPaths = { Play: [0], Pause: [0, 1], SkipBack: [1], SkipForward: [1], PlayCircle: [1] }
+        const paths = renderedSize <= 16 ? (compactDrawings[name] || drawings[name]) : drawings[name]
         return h('svg', {
         xmlns: 'http://www.w3.org/2000/svg',
         class: 'ln-icon',
@@ -74,7 +89,7 @@ export function createPlayerIcon(name) {
         'stroke-linecap': 'round', 'stroke-linejoin': 'round',
         'aria-hidden': attrs['aria-label'] ? undefined : 'true',
         focusable: 'false', ...attrs
-        }, drawings[name].map((d, i) => h('path', solidPaths[name]?.includes(i) ? { key: i, d, fill: 'currentColor', stroke: 'none' } : { key: i, d })))
+        }, paths.map((d, i) => h('path', solidPaths[name]?.includes(i) ? { key: i, d, fill: 'currentColor', stroke: 'none' } : { key: i, d })))
       }
     }
   })
