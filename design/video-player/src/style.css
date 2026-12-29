@@ -122,7 +122,17 @@ button:disabled {
 .title-actions {
   gap:5px
 }
-.title-button,.window-buttons button {
+.title-button {
+  width:36px;
+  height:36px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:#68707c;
+  display:grid;
+  place-items:center
+}
+.window-buttons button {
   width:46px;
   height:36px;
   border:0;
