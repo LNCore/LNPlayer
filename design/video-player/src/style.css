@@ -117,14 +117,14 @@ body{min-width:0}
 
 
 /* Unified Rounded Outline icon system — ICON_DESIGN_SPEC.md */
-.lucide {
+.ln-icon {
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
   flex-shrink: 0;
 }
-button .lucide,
-a .lucide {
+button .ln-icon,
+a .ln-icon {
   pointer-events: none;
 }
 .control-button.chosen {
@@ -135,7 +135,7 @@ a .lucide {
   color: var(--red, #c52b39);
   background: var(--red-soft, #fcebed);
 }
-.control-button.chosen .lucide,
-.settings-nav button.active .lucide {
+.control-button.chosen .ln-icon,
+.settings-nav button.active .ln-icon {
   color: inherit;
 }
