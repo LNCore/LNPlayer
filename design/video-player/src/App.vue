@@ -4,7 +4,7 @@ import {
   Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
   ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, FolderOpen,
   Repeat, X, Check, Gauge, Film, Info, Camera, FileVideo, AlertTriangle,
-  Minus, Maximize, Restore, Minimize, Copy, Ratio, RotateCw
+  Minus, Maximize, Restore, Minimize, Ratio, RotateCw
 } from './icons/index.js'
 import BrandMark from './components/BrandMark.vue'
 import PlaylistPanel from './components/PlaylistPanel.vue'
@@ -67,8 +67,11 @@ function performClearQueue(){items.value=[];currentId.value=null;progress.value=
 function handleOverlayAction(action){if(action==='confirm-clear'){performClearQueue();overlay.value='';return}notify(action)}
 function applySettings(settings) { settingsState.value={...settings};autoNext.value=settings.autoNext;speed.value=settings.speed||'1.0×';repeatMode.value=({'关闭':'off','列表循环':'all','单项循环':'one'})[settings.repeat]||'off';shuffleEnabled.value=Boolean(settings.shuffle);playlistOpen.value=settings.showPlaylist!==false; }
 function onKey(e) {
-  if (settingsOpen.value) return
-  if (iconAuditOpen.value && e.key === 'Escape') { iconAuditOpen.value = false; e.preventDefault(); return }
+  if (settingsOpen.value || overlay.value) return
+  if (iconAuditOpen.value) {
+    if (e.key === 'Escape') { iconAuditOpen.value = false; e.preventDefault() }
+    return
+  }
   if(e.key==='Escape'){e.preventDefault();if(overlay.value)overlay.value='';else if(popup.value||menuOpen.value)closeTransient();else if(fullscreen.value)fullscreen.value=false;return}
   if(popup.value||menuOpen.value){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const root=document.querySelector('.stage-context, .control-popover');const buttons=[...(root?.querySelectorAll('button:not(:disabled)')||[])];if(buttons.length){const index=buttons.indexOf(document.activeElement);buttons[(index+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()}return}if(e.key==='Enter'&&document.activeElement?.tagName==='BUTTON'){e.preventDefault();document.activeElement.click();return}if(e.key==='Tab')return}
   if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName) || e.altKey || e.ctrlKey || e.metaKey) return
