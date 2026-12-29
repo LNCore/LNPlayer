@@ -2845,3 +2845,29 @@ color: inherit;
     display: none;
   }
 }
+
+
+/* Small-window layout: the prototype must remain usable below desktop width. */
+@media (max-width: 960px) {
+  body { min-width: 0; padding: 12px; }
+  .app-frame { width: calc(100vw - 24px); height: calc(100dvh - 24px); min-height: 0; }
+}
+@media (max-width: 620px) {
+  body { padding: 0; overflow: hidden; }
+  .app-frame { width: 100vw; height: 100dvh; min-height: 0; border: 0; border-radius: 0; }
+  .workspace { min-height: 0; }
+  .stage { min-width: 0; }
+  .playlist-panel { min-width: 0; }
+}
+@media (max-height: 620px) {
+  body { padding-top: 0; padding-bottom: 0; }
+  .app-frame { height: 100dvh; min-height: 0; }
+  .titlebar { height: 42px; }
+  .control-dock { padding-top: 8px; padding-bottom: 8px; }
+}
+@media (max-width: 380px) {
+  .playlist-panel { width: 100%; }
+  .volume-slider,.volume-number,.transport-secondary { display: none; }
+  .control-dock { gap: 4px; }
+  .control-button { min-width: 30px; padding-left: 5px; padding-right: 5px; }
+}
