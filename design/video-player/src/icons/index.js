@@ -47,7 +47,7 @@ const drawings = {
   Maximize: ['M4 9V4h5','M15 4h5v5','M20 15v5h-5','M9 20H4v-5'],
   Restore: ['M8 8V4h12v12h-4','M4 8h12v12H4z','M4 11h12'],
   Minimize: ['M4 4l5 5m-5 0h5V4','M20 4l-5 5m5 0h-5V4','M20 20l-5-5m5 0h-5v5','M4 20l5-5m-5 0h5v5'],
-  WindowMinimize: ['M5.5 15.5h13','M6.5 15.5v2h11v-2'],
+  WindowMinimize: ['M6.5 15.5v2h11v-2'],
   WindowMaximize: ['M5.5 5.5h13v13h-13z'],
   WindowClose: ['m7 7 10 10','m17 7L7 17'],
 }
