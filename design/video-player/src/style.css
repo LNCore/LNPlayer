@@ -114,3 +114,25 @@ body{min-width:0}
 .queue-context-menu button{height:32px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:#434b56;text-align:left;font-size:11px}
 .queue-context-menu button:hover,.queue-context-menu button:focus-visible{background:#fcebed;color:#a52a36}
 .queue-context-menu button:focus-visible{outline:2px solid #d52b3a;outline-offset:-2px}
+
+
+/* Unified Rounded Outline icon system — ICON_DESIGN_SPEC.md */
+.lucide {
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+button .lucide,
+a .lucide {
+  pointer-events: none;
+}
+.control-button.chosen,
+.settings-nav button.active {
+  color: var(--red, #c52b39);
+  background: var(--red-soft, #fcebed);
+}
+.control-button.chosen .lucide,
+.settings-nav button.active .lucide {
+  color: inherit;
+}
