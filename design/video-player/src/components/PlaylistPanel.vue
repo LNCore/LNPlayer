@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Search, ListVideo, Film, Clock3, X, Trash2, Plus, ChevronUp, ChevronDown, AlertTriangle, FolderSearch } from 'lucide-vue-next'
+import { Search, ListVideo, Film, Clock3, X, Trash2, Plus, ChevronUp, ChevronDown, AlertTriangle, FolderSearch } from '../icons/index.js'
 const props=defineProps({items:{type:Array,required:true},allCount:{type:Number,default:0},totalDuration:{type:Number,default:0},currentId:{type:Number,default:null},search:{type:String,default:''},isPrototype:{type:Boolean,default:false}})
 const emit=defineEmits(['update:search','select','remove','clear','add-demo','close','move','remove-selected','relink','reorder'])
 const total=computed(()=>props.totalDuration||props.items.reduce((n,x)=>n+x.duration,0))
