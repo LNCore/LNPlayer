@@ -1,11 +1,11 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { formatMediaTime } from '../utils/formatMediaTime.js'
 import { Search, ListVideo, Film, Clock3, X, Trash2, Plus, ChevronUp, ChevronDown, AlertTriangle, FolderSearch } from '../icons/index.js'
 const props=defineProps({items:{type:Array,required:true},allCount:{type:Number,default:0},totalDuration:{type:Number,default:0},currentId:{type:Number,default:null},search:{type:String,default:''},isPrototype:{type:Boolean,default:false}})
 const emit=defineEmits(['update:search','select','remove','clear','add-demo','close','move','remove-selected','relink','reorder'])
 const total=computed(()=>props.totalDuration||props.items.reduce((n,x)=>n+x.duration,0))
 const selected=ref([]),draggedId=ref(null),contextItemId=ref(null)
-function time(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return h?[h,m,sec].map(v=>String(v).padStart(2,'0')).join(':'):[m,sec].map(v=>String(v).padStart(2,'0')).join(':')}
 function toggleSelected(id){selected.value=selected.value.includes(id)?selected.value.filter(x=>x!==id):[...selected.value,id]}
 function selectVisible(){const ids=props.items.map(x=>x.id);selected.value=ids.every(id=>selected.value.includes(id))?selected.value.filter(id=>!ids.includes(id)):[...new Set([...selected.value,...ids])]}
 function startDrag(event,item){if(item.availability==='missing'){event.preventDefault();return}draggedId.value=item.id;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(item.id))}
@@ -30,13 +30,13 @@ watch(()=>props.items.map(x=>x.id),ids=>{selected.value=selected.value.filter(id
         <button class="queue-item-main" :disabled="item.availability==='missing'" @click="emit('select',item)">
           <span class="queue-thumb"><AlertTriangle v-if="item.availability==='missing'" :size="16"/><Film v-else-if="currentId!==item.id" :size="16"/><span v-else class="equalizer"><i></i><i></i><i></i></span></span>
           <span class="queue-copy"><strong>{{ item.name }}</strong><small v-if="item.availability==='missing'" class="queue-item-warning">文件不可用 · {{item.missingReason||'需要重新定位'}}</small><small v-else>{{ item.resolution }} <span>·</span> {{ item.size }}</small></span>
-          <span class="queue-duration">{{ time(item.duration) }}</span>
+          <span class="queue-duration">{{ formatMediaTime(item.duration) }}</span>
         </button>
         <div class="queue-item-tools"><button v-if="item.availability==='missing'" class="queue-move" :aria-label="'重新定位 '+item.name" title="重新定位文件" @click="emit('relink',item)"><FolderSearch :size="14"/></button><button class="queue-move" :disabled="index===0" :aria-label="'上移 '+item.name" title="上移" @click="emit('move',item.id,-1,items.map(x=>x.id))"><ChevronUp :size="14"/></button><button class="queue-move" :disabled="index===items.length-1" :aria-label="'下移 '+item.name" title="下移" @click="emit('move',item.id,1,items.map(x=>x.id))"><ChevronDown :size="14"/></button><button class="queue-remove" :aria-label="'从队列移除 '+item.name" title="从队列移除" @click="emit('remove',item)"><X :size="14"/></button></div>
         <div v-if="contextItemId===item.id" class="queue-context-menu" @click.stop @keydown.esc.stop.prevent="contextItemId=null"><button v-if="item.availability!=='missing'" @click="emit('select',item);contextItemId=null">播放</button><button v-if="item.availability==='missing'" @click="emit('relink',item);contextItemId=null">重新定位文件</button><button @click="emit('remove',item);contextItemId=null">从队列移除</button></div>
       </div>
       <div v-if="!items.length" class="queue-empty"><div class="queue-empty-icon"><ListVideo :size="24"/></div><b>{{ search?'没有匹配的视频':'播放队列为空' }}</b><p>{{ search?'尝试其他关键词，或清除搜索条件。':'打开视频后，文件会显示在当前播放队列中。' }}</p><button v-if="search" class="text-action" @click="emit('update:search','')">清除搜索</button><button v-else-if="isPrototype" class="small-primary" @click="emit('add-demo')"><Plus :size="14"/> 载入演示队列</button></div>
     </div>
-    <footer class="queue-footer"><span><Film :size="14"/> {{ allCount }} 个视频</span><span><Clock3 :size="14"/> {{ allCount?time(total):'—' }}</span></footer>
+    <footer class="queue-footer"><span><Film :size="14"/> {{ allCount }} 个视频</span><span><Clock3 :size="14"/> {{ allCount?formatMediaTime(total):'—' }}</span></footer>
   </aside>
 </template>
