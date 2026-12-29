@@ -1,5 +1,6 @@
 export function formatMediaTime(value) {
-  const seconds = Math.max(0, Math.floor(Number(value) || 0))
+  const numeric = Number(value)
+  const seconds = Number.isFinite(numeric) ? Math.max(0, Math.floor(numeric)) : 0
   if (seconds === 0) return '00:00'
 
   const hours = Math.floor(seconds / 3600)
