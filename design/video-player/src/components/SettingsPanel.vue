@@ -2,7 +2,7 @@
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, AlertCircle, Search, RotateCcw } from 'lucide-vue-next'
 
-const props=defineProps({autoNext:{type:Boolean,default:true},settings:{type:Object,default:()=>({})}})
+const props=defineProps({autoNext:{type:Boolean,default:true},settings:{type:Object,default:()=>({})},isPrototype:{type:Boolean,default:false}})
 const emit=defineEmits(['close','update:auto-next','apply'])
 const groups=[
   {name:'常规',icon:Settings2,desc:'启动、文件关联与配置位置'},
@@ -82,7 +82,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
   <section ref="dialogRef" class="settings-window settings-window-expanded" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" @keydown.tab="trapTab">
     <header class="settings-header">
       <div class="settings-title"><span class="settings-logo">L</span><div><b id="settings-dialog-title">播放器设置</b><small>配置你的播放体验</small></div></div>
-      <div class="settings-header-actions"><span class="prototype-label">交互原型 · 不写入配置</span><button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button></div>
+      <div class="settings-header-actions"><span v-if="isPrototype" class="prototype-label">交互原型 · 不写入配置</span><button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button></div>
     </header>
     <div class="settings-layout">
       <nav class="settings-nav" aria-label="设置分类">
