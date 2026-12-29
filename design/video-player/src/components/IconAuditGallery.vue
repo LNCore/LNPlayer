@@ -13,6 +13,20 @@ onMounted(() => {
   nextTick(() => searchInput.value?.focus())
 })
 onBeforeUnmount(() => nextTick(() => previousFocus?.focus?.()))
+function trapTab(event) {
+  if (event.key !== 'Tab') return
+  const nodes = [...event.currentTarget.querySelectorAll('button:not(:disabled), input:not(:disabled)')]
+    .filter(node => node.getClientRects().length)
+  if (!nodes.length) return
+  const first = nodes[0], last = nodes[nodes.length - 1]
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 const filteredEntries = computed(() => {
   const term = query.value.trim().toLocaleLowerCase()
   return term ? entries.filter(item => item.name.toLocaleLowerCase().includes(term)) : entries
@@ -21,7 +35,7 @@ const filteredEntries = computed(() => {
 
 <template>
   <div class="icon-audit-backdrop" role="presentation" @click.self="emit('close')">
-    <section class="icon-audit-window" role="dialog" aria-modal="true" aria-labelledby="icon-audit-title">
+    <section class="icon-audit-window" role="dialog" aria-modal="true" aria-labelledby="icon-audit-title" @keydown="trapTab">
       <header class="icon-audit-header">
         <div>
           <span class="icon-audit-kicker">LNPLAYER · DESIGN SYSTEM</span>
