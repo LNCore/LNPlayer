@@ -53,3 +53,17 @@ test('Vue templates only reference registered icons imported by their SFC', () =
     }
   }
 })
+
+
+test('CSS does not override the icon component optical stroke calculation', () => {
+  const css = readFileSync(resolve(here, '../style.css'), 'utf8')
+  const iconRule = css.match(/\.ln-icon\s*\{([^}]*)\}/)?.[1] || ''
+  assert.doesNotMatch(iconRule, /stroke-width\s*:/)
+})
+
+test('about dialog uses the shared BrandMark instead of a text glyph', () => {
+  const source = readFileSync(resolve(here, '../components/DesignOverlays.vue'), 'utf8')
+  assert.match(source, /import BrandMark from ['"]\.\/BrandMark\.vue['"]/)
+  assert.match(source, /class="design-about-mark"><BrandMark/)
+  assert.doesNotMatch(source, /class="design-about-mark">L</)
+})
