@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { X, Copy, FileVideo, Film, AlertTriangle, FolderOpen, Info, CheckCircle2 } from '../icons/index.js'
+import BrandMark from './BrandMark.vue'
 const props = defineProps({ kind: { type: String, required: true }, current: { type: Object, default: null }, queueCount: { type: Number, default: 0 }, isPrototype: { type: Boolean, default: false } })
 const emit = defineEmits(['close','action'])
 const tab = ref('文件'), shotState=ref('success'), relinkState=ref('idle'), modalRef=ref(null)
@@ -51,7 +52,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);clearTimeo
           <p class="design-modal-note">这是状态流设计预览，不调用系统文件选择器、不修改真实文件路径。</p>
         </template>
         <template v-else>
-          <div class="design-about-mark">L</div><h3 class="design-centered">LNPlayer</h3><p class="design-centered muted">本地视频播放器</p>
+          <div class="design-about-mark"><BrandMark :size="32" /></div><h3 class="design-centered">LNPlayer</h3><p class="design-centered muted">本地视频播放器</p>
           <div class="design-about-meta"><span>版本</span><strong>版本号由构建元数据提供</strong><span>构建类型</span><strong>Debug / Release（运行时读取）</strong><span>界面技术</span><strong>Qt Desktop · FFmpeg</strong><span>第三方许可</span><strong>随正式发行包提供许可清单</strong></div>
           <p class="design-modal-note"><Info :size="16"/> 当前为产品设计占位，不代表正式版本或许可证声明。</p>
         </template>
