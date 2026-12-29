@@ -28,7 +28,7 @@ const defaults={
   diagnostics:'标准'
 }
 const draft=ref({...defaults,...props.settings,autoNext:props.settings.autoNext??props.autoNext})
-const active=ref('常规'),dirty=ref(false),saved=ref(false),query=ref('')
+const active=ref('常规'),dirty=ref(false),saved=ref(false),query=ref(''),discardConfirm=ref(false)
 const dialogRef=ref(null)
 let previousFocus=null
 const page=computed(()=>groups.find(x=>x.name===active.value))
@@ -62,7 +62,8 @@ function reset(){
   for(const key of keys)draft.value[key]=key==='autoNext'?props.autoNext:defaults[key]
   changed()
 }
-function close(){if(dirty.value&&!window.confirm('存在未应用的设置更改。关闭将放弃这些更改，是否继续？'))return;dirty.value=false;emit('close');nextTick(()=>previousFocus?.focus?.())}
+function close(){if(dirty.value){discardConfirm.value=true;return}emit('close');nextTick(()=>previousFocus?.focus?.())}
+function discardChanges(){dirty.value=false;discardConfirm.value=false;emit('close');nextTick(()=>previousFocus?.focus?.())}
 function trapTab(e){
   const nodes=[...(dialogRef.value?.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])')||[])].filter(x=>x.getClientRects().length)
   if(!nodes.length)return
@@ -216,6 +217,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
       </main>
     </div>
     <footer class="settings-footer"><span class="settings-footer-note">更改仅保存在原型内存中 · Qt 配置由桌面版本管理</span><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用（原型状态）</span><button class="secondary-button" @click="reset"><RotateCcw :size="14"/> 恢复当前分类默认值</button><button class="secondary-button" @click="close">关闭</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="15"/> 应用</button></div></footer>
+    <div v-if="discardConfirm" class="settings-confirm-backdrop"><section class="settings-confirm" role="alertdialog" aria-modal="true" aria-labelledby="discard-title"><h3 id="discard-title">放弃未应用的更改？</h3><p>当前设置尚未应用。关闭后，这些更改将不会保留。</p><div><button class="secondary-button" @click="discardConfirm=false">继续编辑</button><button class="primary-button" @click="discardChanges">放弃更改</button></div></section></div>
   </section>
 </div>
 </template>

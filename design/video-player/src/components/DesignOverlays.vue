@@ -1,11 +1,11 @@
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { X, Copy, FileVideo, Film, AudioLines, Subtitles, AlertTriangle, FolderOpen, CheckCircle2, Info, ExternalLink } from 'lucide-vue-next'
-const props = defineProps({ kind: { type: String, required: true }, current: { type: Object, default: null } })
+const props = defineProps({ kind: { type: String, required: true }, current: { type: Object, default: null }, queueCount: { type: Number, default: 0 } })
 const emit = defineEmits(['close','action'])
 const tab = ref('文件'), shotState=ref('success'), relinkState=ref('idle'), modalRef=ref(null)
 let previousFocus=null
-const title = computed(() => ({media:'媒体信息',error:'无法播放此视频',screenshot:'截图结果',relink:'重新定位文件',about:'关于 LNPlayer'}[props.kind] || '详情'))
+const title = computed(() => ({media:'媒体信息',error:'无法播放此视频',screenshot:'截图结果',relink:'重新定位文件',clearQueue:'清空播放队列',about:'关于 LNPlayer'}[props.kind] || '详情'))
 const demoName = computed(() => props.current?.name || '')
 const demoOnly = '以下内容为界面设计示例，不代表真实媒体检测或文件操作结果。'
 const fields = computed(() => props.kind==='media' && props.current ? ({
@@ -29,6 +29,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);nextTick((
           <template v-else><p class="design-modal-note"><Info :size="15"/> {{demoOnly}}</p>
           <nav class="design-tabs" aria-label="媒体信息分类"><button v-for="name in ['文件','视频','音频','字幕']" :key="name" :class="{active:tab===name}" @click="tab=name">{{name}}</button></nav>
           <div class="design-info-grid"><div v-for="field in fields" :key="field[0]" class="design-info-cell"><span>{{field[0]}}</span><strong>{{field[1]||'未知'}}</strong><button aria-label="复制字段" @click="copy(field[1]||'未知')"><Copy :size="13"/></button></div></div></template>
+        </template>
+        <template v-else-if="kind==='clearQueue'">
+          <div class="design-alert warning"><AlertTriangle :size="22"/><div><strong>清空播放队列？</strong><p>将从当前会话中移除全部 {{queueCount}} 个视频项目。此操作不会删除电脑上的原始文件。</p></div></div>
+          <div class="design-confirm-actions"><button @click="emit('close')">取消</button><button class="danger-button" @click="emit('action','confirm-clear')">清空队列</button></div>
         </template>
         <template v-else-if="kind==='error'">
           <div class="design-alert"><AlertTriangle :size="22"/><div><strong>无法解码媒体内容</strong><p>文件可能已损坏，或当前解码路径暂不支持该编码格式。</p></div></div>
