@@ -57,9 +57,9 @@ function removeItem(item) { const index=items.value.findIndex(x=>x.id===item.id)
 function moveItem(id,delta,visibleIds=items.value.map(x=>x.id)){const visibleIndex=visibleIds.indexOf(id),targetId=visibleIds[visibleIndex+delta];if(visibleIndex<0||targetId===undefined)return;const from=items.value.findIndex(x=>x.id===id),to=items.value.findIndex(x=>x.id===targetId);if(from<0||to<0)return;const next=[...items.value];[next[from],next[to]]=[next[to],next[from]];items.value=next}
 function reorderItems(fromId,toId){if(fromId===toId)return;const from=items.value.findIndex(x=>x.id===fromId),to=items.value.findIndex(x=>x.id===toId);if(from<0||to<0)return;const next=[...items.value];const [moved]=next.splice(from,1);next.splice(to,0,moved);items.value=next}
 function removeSelected(ids){if(!ids?.length)return;const removedCurrent=ids.includes(currentId.value);items.value=items.value.filter(x=>!ids.includes(x.id));if(removedCurrent){currentId.value=items.value[0]?.id??null;progress.value=0;playing.value=false}}
-function clearQueue() { if(settingsState.value.confirmClear!==false){overlay='clearQueue';return}performClearQueue() }
+function clearQueue() { if(settingsState.value.confirmClear!==false){overlay.value='clearQueue';return}performClearQueue() }
 function performClearQueue(){items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空')}
-function handleOverlayAction(action){if(action==='confirm-clear'){performClearQueue();overlay='';return}notify(action)}
+function handleOverlayAction(action){if(action==='confirm-clear'){performClearQueue();overlay.value='';return}notify(action)}
 function applySettings(settings) { settingsState.value={...settings}; autoNext.value=settings.autoNext; speed.value=settings.speed||'1.0×'; repeatMode.value=({ '关闭':'off','列表循环':'all','单项循环':'one' })[settings.repeat]||'off'; playlistOpen.value=settings.showPlaylist!==false; }
 function onKey(e) {
   if (settingsOpen.value) return
