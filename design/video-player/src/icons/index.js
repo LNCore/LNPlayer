@@ -22,7 +22,6 @@ const drawings = {
   FileVideo: ['M6 3.8h8l4 4v12.4H6z','M14 3.8v4h4','m10 11 5 3-5 3z'],
   AlertTriangle: ['m12 4 9 15.5H3z','M12 9v4.5','M12 16.5h.1'],
   Minus: ['M5 12h14'],
-  Square: ['M6 5.5h12v13H6z'],
   Copy: ['M8 8h11v12H8z','M5 16H4.5a.5.5 0 0 1-.5-.5v-13c0-.3.2-.5.5-.5h11c.3 0 .5.2.5.5V4'],
   Ratio: ['M3.5 6.5h17v11h-17z','M8 9.5v5','M6.5 12h3','M16 9.5v5','M14.5 12h3'],
   RotateCw: ['M19.5 8.5V4.5l-4 0','M19.5 4.5 16.8 7.2','M19 7.5a7.5 7.5 0 1 0 1 5.5'],
@@ -42,31 +41,31 @@ const drawings = {
   Settings2: ['M4 7h7','M15 7h5','M11 4.8v4.4','M4 17h3','M11 17h9','M7 14.8v4.4','M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z','M5 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z'],
   AlertCircle: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z','M12 8v4.5','M12 16h.1'],
   CheckCircle2: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z','m7.8 12.2 2.7 2.7 5.8-6.1'],
-  ExternalLink: ['M13 5h6v6','m19 5-9 9','M17 13v5.5a.5.5 0 0 1-.5.5h-12a.5.5 0 0 1-.5-.5v-12a.5.5 0 0 1 .5-.5H10'],
   RotateCcw: ['M5 8V4l2 2','M5 6a8 8 0 1 1-2 6'],
   Volume2: ['M4 9h3l4-3.5v13L7 15H4z','M15 9a4 4 0 0 1 0 6','M17.5 6.5a8 8 0 0 1 0 11'],
   VolumeX: ['M4 9h3l4-3.5v13L7 15H4z','m15 9 5 6','m20 9-5 6'],
   Maximize: ['M4 9V4h5','M15 4h5v5','M20 15v5h-5','M9 20H4v-5'],
-  Minimize: ['M5 12h14']
+  Restore: ['M8 8V4h12v12h-4','M4 8h12v12H4z','M4 11h12']
 }
 
 export const iconNames = Object.freeze(Object.keys(drawings))
 
 export function createPlayerIcon(name) {
+  if (!drawings[name]) throw new Error(`Unknown LNPlayer icon: ${name}`)
   return defineComponent({
     name: `Player${name}`,
     inheritAttrs: false,
-    props: { size: { type: [Number, String], default: 24 }, strokeWidth: { type: [Number, String], default: 1.9 } },
+    props: { size: { type: [Number, String], default: 24 } },
     setup(props, { attrs }) {
       return () => h('svg', {
         xmlns: 'http://www.w3.org/2000/svg',
         class: 'ln-icon',
         width: props.size, height: props.size, viewBox: '0 0 24 24',
-        fill: 'none', stroke: 'currentColor', 'stroke-width': props.strokeWidth,
+        fill: 'none', stroke: 'currentColor', 'stroke-width': 1.9,
         'stroke-linecap': 'round', 'stroke-linejoin': 'round',
         'aria-hidden': attrs['aria-label'] ? undefined : 'true',
         focusable: 'false', ...attrs
-      }, (drawings[name] || []).map((d, i) => h('path', { key: i, d })))
+      }, drawings[name].map((d, i) => h('path', { key: i, d })))
     }
   })
 }
@@ -74,8 +73,8 @@ export function createPlayerIcon(name) {
 export const {
   Play, Pause, SkipBack, SkipForward, ListVideo, Subtitles, AudioLines, Settings,
   MoreHorizontal, FolderOpen, Repeat, X, Check, Gauge, Film, Info, Camera,
-  FileVideo, AlertTriangle, Minus, Square, Copy, Ratio, RotateCw, Search, Clock3,
+  FileVideo, AlertTriangle, Minus, Copy, Ratio, RotateCw, Search, Clock3,
   Trash2, Plus, ChevronUp, ChevronDown, FolderSearch, Monitor, SlidersHorizontal,
   Captions, Keyboard, PlayCircle, Palette, Settings2, AlertCircle, RotateCcw,
-  Volume2, VolumeX, Maximize, Minimize, CheckCircle2, ExternalLink
+  Volume2, VolumeX, Maximize, CheckCircle2, Restore
 } = Object.fromEntries(iconNames.map(name => [name, createPlayerIcon(name)]))
