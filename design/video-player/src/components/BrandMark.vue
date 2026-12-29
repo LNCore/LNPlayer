@@ -11,8 +11,7 @@ defineProps({
     :height="size"
     viewBox="0 0 32 32"
     :class="['ln-brand-mark', `ln-brand-mark--${variant}`]"
-    role="img"
-    aria-label="LNPlayer"
+    aria-hidden="true"
     focusable="false"
   >
     <path
