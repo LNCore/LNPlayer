@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import BrandMark from './BrandMark.vue'
-import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, AlertCircle, Search, RotateCcw } from '../icons/index.js'
+import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, Search, RotateCcw } from '../icons/index.js'
 
 const props=defineProps({autoNext:{type:Boolean,default:true},settings:{type:Object,default:()=>({})},isPrototype:{type:Boolean,default:false}})
 const emit=defineEmits(['close','update:auto-next','apply'])
