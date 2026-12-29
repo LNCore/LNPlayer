@@ -127,7 +127,10 @@ button .lucide,
 a .lucide {
   pointer-events: none;
 }
-.control-button.chosen,
+.control-button.chosen {
+  color: #f07883;
+  background: #d52b3a22;
+}
 .settings-nav button.active {
   color: var(--red, #c52b39);
   background: var(--red-soft, #fcebed);
