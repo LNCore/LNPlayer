@@ -1,0 +1,55 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { X, Search, iconNames, createPlayerIcon } from '../icons/index.js'
+
+const emit = defineEmits(['close'])
+const sizes = [14, 16, 18, 20, 24, 32]
+const query = ref('')
+const entries = iconNames.map(name => ({ name, component: createPlayerIcon(name) }))
+const filteredEntries = computed(() => {
+  const term = query.value.trim().toLocaleLowerCase()
+  return term ? entries.filter(item => item.name.toLocaleLowerCase().includes(term)) : entries
+})
+</script>
+
+<template>
+  <div class="icon-audit-backdrop" role="presentation" @click.self="emit('close')">
+    <section class="icon-audit-window" role="dialog" aria-modal="true" aria-labelledby="icon-audit-title">
+      <header class="icon-audit-header">
+        <div>
+          <span class="icon-audit-kicker">LNPLAYER · DESIGN SYSTEM</span>
+          <h2 id="icon-audit-title">原创图标审查</h2>
+          <p>统一比较全部图标的尺寸、线条重量与不同表面状态。</p>
+        </div>
+        <button class="icon-audit-close" aria-label="关闭图标审查" @click="emit('close')"><X :size="18" /></button>
+      </header>
+      <div class="icon-audit-toolbar">
+        <label class="icon-audit-search">
+          <Search :size="16" />
+          <input v-model="query" type="search" placeholder="按图标名称筛选" aria-label="按图标名称筛选" />
+        </label>
+        <span>{{ filteredEntries.length }} / {{ entries.length }} 个图标</span>
+      </div>
+      <div class="icon-audit-grid">
+        <article v-for="item in filteredEntries" :key="item.name" class="icon-audit-card">
+          <header><strong>{{ item.name }}</strong><code>24 × 24</code></header>
+          <div class="icon-audit-size-row">
+            <span v-for="size in sizes" :key="size" class="icon-audit-size">
+              <component :is="item.component" :size="size" />
+              <small>{{ size }}</small>
+            </span>
+          </div>
+          <div class="icon-audit-state-row">
+            <span class="icon-audit-state light"><component :is="item.component" :size="18" />默认</span>
+            <span class="icon-audit-state dark"><component :is="item.component" :size="18" />深色</span>
+            <span class="icon-audit-state selected"><component :is="item.component" :size="18" />选中</span>
+          </div>
+        </article>
+      </div>
+      <footer class="icon-audit-footer">
+        <span>预览基准：24×24 网格 · 1.9 px 描边 · round cap / join</span>
+        <button @click="emit('close')">完成审查</button>
+      </footer>
+    </section>
+  </div>
+</template>
