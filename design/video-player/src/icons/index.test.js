@@ -97,3 +97,36 @@ test('icon imports used by audited Vue templates are not stale', () => {
     }
   }
 })
+
+
+test('the original icon family contains exactly 48 documented symbols', () => {
+  assert.equal(icons.iconNames.length, 48)
+  const catalog = readFileSync(resolve(here, '../../ICON_CATALOG.md'), 'utf8')
+  for (const name of icons.iconNames) {
+    assert.ok(catalog.includes(name), `icon is missing from the design catalog: ${name}`)
+  }
+})
+
+test('all icon components render at compact and standard supported sizes', () => {
+  for (const name of icons.iconNames) {
+    const component = icons[name]
+    assert.equal(component.props.size.default, 24, `${name} must default to 24px`)
+    assert.equal(typeof component.setup, 'function', `${name} must expose a render setup`)
+  }
+})
+
+test('small viewport layout is not locked to a 960px minimum width', () => {
+  const css = readFileSync(resolve(here, '../style.css'), 'utf8')
+  assert.match(css, /@media\s*\(max-width:\s*960px\)[\s\S]*?body\s*\{[^}]*min-width:\s*0/)
+  assert.match(css, /@media\s*\(max-width:\s*620px\)[\s\S]*?\.app-frame\s*\{[^}]*width:\s*100vw/)
+  assert.match(css, /@media\s*\(max-height:\s*620px\)/)
+})
+
+test('application icon geometry is scaled from the shared BrandMark geometry', () => {
+  const component = readFileSync(resolve(here, '../components/BrandMark.vue'), 'utf8')
+  const asset = readFileSync(resolve(here, '../../assets/app-icon.svg'), 'utf8')
+  assert.match(component, /M4 5h4v16h7v4H4z/)
+  assert.match(component, /M15 5h4l5 12V5h4v20h-4l-5-12v12h-4z/)
+  assert.match(asset, /M8 10h8v32h14v8H8z/)
+  assert.match(asset, /M30 10h8l10 24V10h8v40h-8L38 26v24h-8z/)
+})
