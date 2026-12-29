@@ -31,19 +31,19 @@ function feedback(message) { osd.value=message; clearTimeout(osdTimer); osdTimer
 function notify(message) { notice.value=message; clearTimeout(noticeTimer); noticeTimer=setTimeout(()=>notice.value='',3200) }
 function loadDemo() { items.value=[...demoItems]; currentId.value=1; progress.value=0; playing.value=false; previewState.value='ready'; feedback('已载入演示队列'); }
 function previewScenario(state) { items.value=[];currentId.value=null;progress.value=0;playing.value=false;previewState.value=state;closeTransient();feedback(({loading:'加载状态预览',error:'解码错误状态预览',noVideo:'无视频流状态预览',empty:'空播放器状态'}[state]||'状态预览')) }
-function selectItem(item) { if(!item)return; currentId.value=item.id; progress.value=0; playing.value=true; feedback('切换到演示视频') }
+function selectItem(item) { if(!item)return; currentId.value=item.id; progress.value=0; playing.value=true; previewState.value='ready'; feedback('切换到演示视频') }
 function nextItem({play=true}={}) { if(!items.value.length)return; const index=items.value.findIndex(x=>x.id===currentId.value); const next=items.value[(index+1+items.value.length)%items.value.length]; currentId.value=next.id; progress.value=0; playing.value=play; if(play)feedback('切换到下一条演示视频') }
 function previousItem() { if(!items.value.length)return; const index=items.value.findIndex(x=>x.id===currentId.value); const previous=items.value[(index-1+items.value.length)%items.value.length]; selectItem(previous) }
 function seekBySeconds(delta) { if(!current.value)return; seek(Math.max(0,Math.min(100,progress.value+delta/current.value.duration*100))) }
 function finishDemoPlayback() {
-  if(repeatMode.value==='one'){progress.value=0;playing.value=true;feedback('单项循环');return}
   const index=items.value.findIndex(x=>x.id===currentId.value)
   const hasNext=index>=0&&index<items.value.length-1
-  if(hasNext&&autoNext.value){nextItem();return}
-  if(repeatMode.value==='all'&&items.value.length){nextItem();return}
-  progress.value=100;playing.value=false;feedback('演示视频播放结束')
+  if(repeatMode.value==='one'){progress.value=0;playing.value=true;feedback('单项循环');return}
+  if(hasNext&&(autoNext.value||repeatMode.value==='all')){nextItem();return}
+  if(!hasNext&&repeatMode.value==='all'&&items.value.length){currentId.value=items.value[0].id;progress.value=0;playing.value=true;feedback('列表循环');return}
+  progress.value=100;playing.value=false;previewState.value='ended';feedback('演示视频播放结束')
 }
-function togglePlay() { if (!current.value) { notify('请先载入演示视频；真实文件选择由 Qt 播放器提供。'); return } if(progress.value>=100)progress.value=0; playing.value=!playing.value; feedback(playing.value?'播放':'暂停') }
+function togglePlay() { if (!current.value) { notify('请先打开视频。'); return } if(progress.value>=100){progress.value=0;previewState.value='ready'} playing.value=!playing.value; feedback(playing.value?'播放':'暂停') }
 function seek(value) { progress.value=Math.max(0,Math.min(100,Number(value)||0)); if(progress.value>=100)playing.value=false; feedback('定位到 '+elapsed.value) }
 function setVolume(value) { volume.value=Number(value); if(volume.value>0) muted.value=false; else muted.value=true }
 function toggleMute() { muted.value=!muted.value; feedback(muted.value?'静音':'取消静音') }
@@ -91,7 +91,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
           <div class="stage-shade"></div>
           <div class="stage-meta"><span class="meta-chip">UI PREVIEW</span><span class="meta-chip">{{ current.resolution }}</span><span class="meta-name">{{ current.name }}</span></div>
           <div class="demo-disclaimer"><Info :size="13"/> 演示画面与媒体参数，不代表真实解码输出</div>
-          <button v-if="!playing" class="stage-play" aria-label="播放演示视频" @click.stop="togglePlay"><Play :size="27" fill="currentColor"/></button>
+          <div v-if="previewState==='ended'" class="playback-ended" role="status"><span class="ended-icon"><Check :size="22"/></span><strong>播放已结束</strong><span>{{ current.name }}</span><div><button class="primary-button" @click.stop="progress=0;previewState='ready';playing=true">重新播放</button><button class="outline-button" :disabled="!items.length" @click.stop="nextItem()">播放下一项</button></div></div>
+          <button v-else-if="!playing" class="stage-play" aria-label="播放演示视频" @click.stop="togglePlay"><Play :size="27" fill="currentColor"/></button>
         </template>
         <div v-else-if="previewState==='loading' || previewState==='buffering'" class="empty-stage"><div class="loading-spinner"></div><h1>{{previewState==='loading'?'正在打开视频':'正在缓冲'}}</h1><p>{{previewState==='loading'?'正在读取媒体信息并初始化解码器':'网络/存储读取暂时跟不上播放进度，正在等待数据'}}</p><button class="outline-button" @click.stop="previewScenario('empty')">取消预览</button></div>
         <div v-else-if="['error','noVideo','deviceLost','frozen'].includes(previewState)" class="empty-stage" role="alert"><div class="error-symbol"><Info :size="28"/></div><h1>{{({error:'无法播放此视频',noVideo:'未找到可播放的视频流',deviceLost:'视频输出设备不可用',frozen:'检测到画面停止更新'})[previewState]}}</h1><p>{{({error:'文件可能已损坏，或当前编码格式不受支持。',noVideo:'该文件中没有可用的视频轨道。',deviceLost:'渲染设备可能已断开或重置。可尝试重新初始化输出设备。',frozen:'播放时钟仍在运行，但视频帧未继续更新。建议重新打开媒体或切换解码路径。'})[previewState]}}</p><div class="empty-actions"><button class="primary-button" @click.stop="loadDemo()"><Play :size="15" fill="currentColor"/> 重试</button><button class="outline-button" @click.stop="overlay='error'">查看详情</button><button class="outline-button" @click.stop="previewScenario('empty')">返回</button></div><span class="drop-hint">此为界面状态预览，不代表真实媒体检测结果</span></div>
@@ -107,8 +108,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
         <div v-if="menuOpen" class="stage-context" @click.stop>
           <button @click="togglePlay"><component :is="playing?Pause:Play" :size="15"/>{{ playing?'暂停':'播放' }}<kbd>Space</kbd></button>
           <button @click="playlistOpen=!playlistOpen"><ListVideo :size="15"/>播放列表</button>
+          <button @click="openPopup('aspect')"><Film :size="15"/>画面比例</button>
+          <button @click="openPopup('rotation')"><Film :size="15"/>画面旋转</button>
+          <button @click="openPopup('subtitle')"><Subtitles :size="15"/>字幕</button>
+          <button @click="openPopup('audio')"><AudioLines :size="15"/>音轨</button>
+          <button @click="overlay='screenshot'"><Camera :size="15"/>截图</button>
           <button @click="overlay='media'"><Info :size="15"/>媒体信息</button>
-          <button @click="overlay='error'"><Info :size="15"/>错误详情示例</button>
           <button @click="settingsOpen=true"><Settings :size="15"/>播放器设置</button>
         </div>
 
@@ -130,11 +135,13 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
               <div class="volume-wrap"><button class="control-button" :aria-label="muted?'取消静音':'静音'" :title="muted?'取消静音':'静音'" @click="toggleMute"><component :is="muted?VolumeX:Volume2" :size="18"/></button><input aria-label="音量" class="volume-slider" type="range" min="0" max="100" :value="muted?0:volume" :style="{ '--value': (muted?0:volume)+'%' }" @input="setVolume($event.target.value)"/><span class="volume-number">{{ muted?0:volume }}%</span></div>
               <div class="popup-anchor"><button class="control-button" title="字幕" aria-label="字幕" @click="openPopup('subtitle')"><Subtitles :size="18"/></button><div v-if="popup==='subtitle'" class="control-popover"><b>字幕</b><button @click="feedback('演示：关闭字幕');closeTransient()">关闭</button><button @click="feedback('演示：默认字幕');closeTransient()">默认字幕（演示）</button><span class="popover-note">真实轨道由媒体文件提供</span></div></div>
               <div class="popup-anchor"><button class="control-button" title="音轨" aria-label="音轨" @click="openPopup('audio')"><AudioLines :size="18"/></button><div v-if="popup==='audio'" class="control-popover"><b>音轨</b><button @click="feedback('演示：默认音轨');closeTransient()">默认音轨（演示）</button><span class="popover-note">真实轨道由媒体文件提供</span></div></div>
-              <div class="popup-anchor"><button class="control-button" title="播放速度" aria-label="播放速度" @click="openPopup('speed')"><Gauge :size="18"/></button><div v-if="popup==='speed'" class="control-popover"><b>播放速度</b><button v-for="v in ['0.5×','0.75×','1.0×','1.25×','1.5×','2.0×']" :key="v" @click="speed=v;feedback('演示速度：'+v);closeTransient()">{{ v }} <Check v-if="speed===v" :size="14"/></button></div></div>
+              <div class="popup-anchor"><button class="control-button" title="播放速度" aria-label="播放速度" @click="openPopup('speed')"><Gauge :size="18"/></button><div v-if="popup==='speed'" class="control-popover"><b>播放速度</b><button v-for="v in ['0.25×','0.5×','0.75×','1.0×','1.25×','1.5×','1.75×','2.0×','3.0×','4.0×']" :key="v" @click="speed=v;feedback('演示速度：'+v);closeTransient()">{{ v }} <Check v-if="speed===v" :size="14"/></button></div></div>
               <button class="control-button" :class="{chosen:playlistOpen}" title="播放列表" aria-label="切换播放列表" @click="playlistOpen=!playlistOpen"><ListVideo :size="18"/></button>
               <button class="control-button" title="更多选项" aria-label="更多选项" @click="openPopup('more')"><MoreHorizontal :size="19"/></button>
               <button class="control-button" title="全屏" aria-label="切换全屏" @click="toggleFullscreen"><component :is="fullscreen?Minimize:Maximize" :size="18"/></button>
-              <div v-if="popup==='more'" class="control-popover more-menu"><b>操作</b><button @click="overlay='screenshot';closeTransient()"><Camera :size="14"/> 截图结果预览</button><button @click="overlay='relink';closeTransient()"><FileVideo :size="14"/> 重新定位文件</button><button @click="overlay='about';closeTransient()"><Info :size="14"/> 关于 LNPlayer</button><button @click="overlay='media';closeTransient()"><Film :size="14"/> 媒体信息</button><button @click="settingsOpen=true;closeTransient()"><Settings :size="14"/> 设置</button><b>界面状态预览</b><button @click="previewScenario('loading')">加载中</button><button @click="previewScenario('buffering')">缓冲中</button><button @click="previewScenario('error')">解码失败</button><button @click="previewScenario('noVideo')">无视频流</button><button @click="previewScenario('deviceLost')">输出设备丢失</button><button @click="previewScenario('frozen')">画面冻结</button><button @click="previewScenario('empty')">空播放器</button></div>
+              <div v-if="popup==='more'" class="control-popover more-menu"><b>画面与媒体</b><button @click="overlay='media';closeTransient()"><Film :size="14"/> 媒体信息</button><button @click="overlay='screenshot';closeTransient()"><Camera :size="14"/> 保存当前帧截图</button><button @click="openPopup('aspect')"><Film :size="14"/> 画面比例</button><button @click="openPopup('rotation')"><Film :size="14"/> 画面旋转</button><b>播放列表</b><button @click="playlistOpen=!playlistOpen;closeTransient()"><ListVideo :size="14"/> {{playlistOpen?'隐藏':'显示'}}播放列表</button><button @click="overlay='relink';closeTransient()"><FileVideo :size="14"/> 重新定位失效文件</button><b>应用</b><button @click="settingsOpen=true;closeTransient()"><Settings :size="14"/> 播放器设置</button><button @click="overlay='about';closeTransient()"><Info :size="14"/> 关于 LNPlayer</button></div>
+              <div v-if="popup==='aspect'" class="control-popover"><b>画面比例</b><button v-for="v in ['自动','16:9','4:3','21:9','铺满窗口']" :key="v" @click="feedback('画面比例：'+v);closeTransient()">{{v}}</button></div>
+              <div v-if="popup==='rotation'" class="control-popover"><b>画面旋转</b><button v-for="v in ['0°','90°','180°','270°']" :key="v" @click="feedback('画面旋转：'+v);closeTransient()">{{v}}</button></div>
             </div>
           </div>
         </div>

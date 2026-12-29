@@ -1,29 +1,34 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { X, Copy, FileVideo, Film, AudioLines, Subtitles, AlertTriangle, FolderOpen, CheckCircle2, Info, ExternalLink } from 'lucide-vue-next'
 const props = defineProps({ kind: { type: String, required: true }, current: { type: Object, default: null } })
 const emit = defineEmits(['close','action'])
-const tab = ref('文件')
+const tab = ref('文件'), shotState=ref('success'), relinkState=ref('idle'), modalRef=ref(null)
+let previousFocus=null
 const title = computed(() => ({media:'媒体信息',error:'无法播放此视频',screenshot:'截图结果',relink:'重新定位文件',about:'关于 LNPlayer'}[props.kind] || '详情'))
-const demoName = computed(() => props.current?.name || '沿海公路 · 4K 演示片')
+const demoName = computed(() => props.current?.name || '')
 const demoOnly = '以下内容为界面设计示例，不代表真实媒体检测或文件操作结果。'
-const fields = computed(() => props.kind==='media' ? ({
+const fields = computed(() => props.kind==='media' && props.current ? ({
 '文件':[['文件名',demoName.value],['完整路径','D:\\Videos\\Sample.mp4'],['容器','MP4'],['文件大小','1.82 GB'],['时长','08:42']],
 '视频':[['编码','HEVC / H.265'],['分辨率','3840 × 2160'],['帧率','23.976 fps'],['像素格式','yuv420p10le'],['色彩空间','BT.2020']],
 '音频':[['编码','AAC'],['采样率','48 kHz'],['声道','2.0 Stereo'],['语言','中文']],
 '字幕':[['轨道','未检测（示例）'],['外挂字幕','未加载']]
 })[tab.value] || [] : [])
-function copy(value){emit('action','已复制示例内容（原型反馈）')}
+async function copy(value){try{await navigator.clipboard.writeText(String(value));emit('action','已复制到剪贴板')}catch{emit('action','浏览器未授予剪贴板权限，请手动选择并复制内容')}}
+function onKey(e){if(e.key==='Escape'){e.preventDefault();emit('close');return}if(e.key==='Tab'&&modalRef.value){const nodes=[...modalRef.value.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex=\"-1\"])')].filter(x=>x.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}
+onMounted(()=>{previousFocus=document.activeElement;window.addEventListener('keydown',onKey,true);nextTick(()=>modalRef.value?.querySelector('button')?.focus())})
+onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);nextTick(()=>previousFocus?.focus?.())})
 </script>
 <template>
   <div class="design-modal-backdrop" @click.self="emit('close')">
-    <section class="design-modal" role="dialog" aria-modal="true" :aria-label="title">
+    <section ref="modalRef" class="design-modal" role="dialog" aria-modal="true" :aria-label="title">
       <header class="design-modal-header"><div><span class="design-modal-kicker">LNPLAYER · UI PREVIEW</span><h2>{{title}}</h2></div><button class="design-modal-close" aria-label="关闭" @click="emit('close')"><X :size="19"/></button></header>
       <div class="design-modal-body">
         <template v-if="kind==='media'">
-          <p class="design-modal-note"><Info :size="15"/> {{demoOnly}}</p>
+          <template v-if="!current"><div class="design-empty-state"><Film :size="30"/><strong>尚未载入媒体</strong><span>打开视频后，这里会显示文件、视频、音频和字幕流的检测信息。</span></div></template>
+          <template v-else><p class="design-modal-note"><Info :size="15"/> {{demoOnly}}</p>
           <nav class="design-tabs" aria-label="媒体信息分类"><button v-for="name in ['文件','视频','音频','字幕']" :key="name" :class="{active:tab===name}" @click="tab=name">{{name}}</button></nav>
-          <div class="design-info-grid"><div v-for="field in fields" :key="field[0]" class="design-info-cell"><span>{{field[0]}}</span><strong>{{field[1]}}</strong><button aria-label="复制字段" @click="copy(field[1])"><Copy :size="13"/></button></div></div>
+          <div class="design-info-grid"><div v-for="field in fields" :key="field[0]" class="design-info-cell"><span>{{field[0]}}</span><strong>{{field[1]||'未知'}}</strong><button aria-label="复制字段" @click="copy(field[1]||'未知')"><Copy :size="13"/></button></div></div></template>
         </template>
         <template v-else-if="kind==='error'">
           <div class="design-alert"><AlertTriangle :size="22"/><div><strong>无法解码媒体内容</strong><p>文件可能已损坏，或当前解码路径暂不支持该编码格式。</p></div></div>
@@ -31,14 +36,14 @@ function copy(value){emit('action','已复制示例内容（原型反馈）')}
           <details class="design-technical"><summary>技术详情（示例）</summary><code>Demuxer: sample.mp4\nDecoder: HEVC\nStatus: AVERROR_INVALIDDATA\nSource: demonstration only</code><button class="design-inline-action" @click="copy('示例错误报告')"><Copy :size="14"/>复制错误详情</button></details>
         </template>
         <template v-else-if="kind==='screenshot'">
-          <div class="design-result-icon"><CheckCircle2 :size="30"/></div><h3 class="design-centered">截图反馈状态预览</h3><p class="design-centered muted">成功态与失败态均需在真实写入结果返回后展示；此原型不创建图片文件。</p>
-          <div class="design-result-path"><span>成功示例路径</span><strong>D:\\Pictures\\LNPlayer\\sample_001.png</strong></div>
-          <div class="design-dual-actions"><button @click="emit('action','成功状态预览：未实际写入文件')">预览成功反馈</button><button class="danger-outline" @click="emit('action','失败状态预览：示例目录不可写')">预览失败反馈</button></div>
+          <div class="design-result-icon" :class="{failed:shotState==='failure'}"><component :is="shotState==='success'?CheckCircle2:AlertTriangle" :size="30"/></div><h3 class="design-centered">{{shotState==='success'?'截图已保存':'截图保存失败'}}</h3><p class="design-centered muted">{{shotState==='success'?'文件写入成功后展示保存位置与后续操作。':'无法写入目标目录。请检查权限或选择其他保存位置。'}}</p>
+          <div class="design-result-path"><span>{{shotState==='success'?'保存位置':'失败原因'}}</span><strong>{{shotState==='success'?'D:\\Pictures\\LNPlayer\\sample_001.png':'目标目录不可写 · 示例状态'}}</strong></div>
+          <div class="design-dual-actions"><button :class="{active:shotState==='success'}" @click="shotState='success'">成功状态</button><button class="danger-outline" :class="{active:shotState==='failure'}" @click="shotState='failure'">失败状态</button></div>
         </template>
         <template v-else-if="kind==='relink'">
-          <div class="design-alert warning"><FileVideo :size="22"/><div><strong>原文件暂时不可用</strong><p>{{demoName}}</p><small>上次位置：D:\\Videos\\Sample.mp4</small></div></div>
-          <div class="design-drop-target"><FolderOpen :size="26"/><strong>选择文件以重新定位</strong><span>选择正确的视频文件后，桌面版会重新验证媒体并更新队列引用。</span><button @click="emit('action','文件选择器仅在 Qt 桌面版提供；此处为交互预览。')">选择替代文件</button></div>
-          <p class="design-modal-note">在确认新文件可读取之前，不覆盖原路径；取消操作保留失效状态。</p>
+          <div class="design-alert warning"><FileVideo :size="22"/><div><strong>原文件暂时不可用</strong><p>{{demoName||'coastline_4k.mp4'}}</p><small>上次位置：D:\\Videos\\Sample.mp4</small></div></div>
+          <div class="design-drop-target"><component :is="relinkState==='matched'?CheckCircle2:FolderOpen" :size="26"/><strong>{{({idle:'选择文件以重新定位',validating:'正在验证媒体文件',matched:'文件匹配成功',mismatch:'所选文件不匹配',failure:'无法读取所选文件',cancelled:'已取消重新定位'})[relinkState]}}</strong><span>{{({idle:'选择正确的视频文件后，桌面版会重新验证媒体并更新队列引用。',validating:'正在检查文件可访问性、容器和媒体流信息。',matched:'已确认文件可读取。确认后才会更新队列引用。',mismatch:'所选文件与原媒体不匹配，原路径保持不变。',failure:'文件无法读取，请选择其他文件或检查访问权限。',cancelled:'原失效状态和原路径均保持不变。'})[relinkState]}}</span><div class="design-dual-actions"><button @click="relinkState='validating';setTimeout(()=>relinkState='matched',650)">选择文件</button><button v-if="relinkState==='matched'" @click="emit('action','重新定位成功状态预览；未修改真实队列')">确认替换</button><button class="danger-outline" @click="relinkState='mismatch'">预览不匹配</button><button @click="relinkState='cancelled'">取消</button></div></div>
+          <p class="design-modal-note">这是状态流设计预览，不调用系统文件选择器、不修改真实文件路径。</p>
         </template>
         <template v-else>
           <div class="design-about-mark">L</div><h3 class="design-centered">LNPlayer</h3><p class="design-centered muted">本地视频播放器</p>

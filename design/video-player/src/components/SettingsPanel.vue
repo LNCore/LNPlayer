@@ -21,7 +21,7 @@ const defaults={
   speed:'1.0×',repeat:'关闭',shuffle:false,rememberVolume:true,
   theme:'浅色 · 红白',showPlaylist:true,autoHide:true,autoHideDelay:'3 秒',alwaysOnTop:false,mouseWheel:'调节音量',doubleClick:'切换全屏',
   renderer:'Direct3D 11（Windows）',decode:'自动选择',vsync:'自动',
-  aspect:'自动（保持原始比例）',scale:'适应窗口',rotation:'0°',brightness:0,contrast:0,saturation:0,hue:0,sharpen:0,denoise:0,grayscale:false,
+  aspect:'自动（保持原始比例）',customRatioW:16,customRatioH:9,scale:'适应窗口',rotation:'0°',brightness:0,contrast:0,saturation:0,hue:0,sharpen:0,denoise:0,grayscale:false,
   autoSubtitle:true,subtitleEnabled:true,subtitleFont:'Segoe UI',subtitleSize:'标准',subtitleColor:'白色',subtitlePosition:'底部',subtitleDelay:0,subtitleEncoding:'自动检测',
   preferredAudio:'自动选择',channel:'自动',audioLanguage:'跟随媒体首选语言',
   shortcutQuery:'',shotFormat:'PNG',shotDirectory:'Data/Screenshots',shotPattern:'{filename}_{timestamp}',shotQuality:92,
@@ -37,7 +37,11 @@ const shortcuts=[
  ['音量降低','↓'],['音量提高','↑'],['静音切换','M'],['全屏切换','F'],['播放列表','P'],['字幕开关','V'],
  ['截图','Ctrl + Alt + S'],['播放速度降低','['],['播放速度提高',']'],['退出 / 关闭菜单','Esc']
 ]
-const filteredShortcuts=computed(()=>shortcuts.filter(x=>x.join(' ').toLocaleLowerCase().includes(query.value.toLocaleLowerCase())))
+const recording=ref(null),shortcutMap=ref({}),shortcutConflict=ref('')
+const filteredShortcuts=computed(()=>shortcuts.filter(x=>(x[0]+' '+(shortcutMap.value[x[0]]||x[1])).toLocaleLowerCase().includes(query.value.toLocaleLowerCase())))
+function beginRecord(name){recording.value=name;shortcutConflict.value=''}
+function recordKey(e){if(!recording.value)return;e.preventDefault();e.stopPropagation();if(['Control','Alt','Shift','Meta'].includes(e.key))return;if(e.key==='Escape'){recording.value=null;return}const parts=[];if(e.ctrlKey)parts.push('Ctrl');if(e.altKey)parts.push('Alt');if(e.shiftKey)parts.push('Shift');if(e.metaKey)parts.push('Win');const key=e.key===' '?'Space':e.key.length===1?e.key.toUpperCase():e.key;parts.push(key);const value=parts.join(' + ');const conflict=shortcuts.find(x=>x[0]!==recording.value&&(shortcutMap.value[x[0]]||x[1])===value);if(conflict){shortcutConflict.value='与「'+conflict[0]+'」冲突，请录制其他组合键。';return}shortcutMap.value={...shortcutMap.value,[recording.value]:value};recording.value=null;shortcutConflict.value='';changed()}
+
 function changed(){dirty.value=true;saved.value=false}
 function set(key,value){draft.value[key]=value;changed()}
 function apply(){const applied={...draft.value};emit('apply',applied);emit('update:auto-next',applied.autoNext);dirty.value=false;saved.value=true}
@@ -47,7 +51,7 @@ function reset(){
     '播放':['speed','repeat','autoNext','shuffle','rememberVolume'],
     '界面':['theme','showPlaylist','autoHide','autoHideDelay','alwaysOnTop','mouseWheel','doubleClick'],
     '视频输出':['renderer','decode','vsync'],
-    '画面调整':['aspect','scale','rotation','brightness','contrast','saturation','hue','sharpen','denoise','grayscale'],
+    '画面调整':['aspect','customRatioW','customRatioH','scale','rotation','brightness','contrast','saturation','hue','sharpen','denoise','grayscale'],
     '字幕':['autoSubtitle','subtitleEnabled','subtitleFont','subtitleSize','subtitleColor','subtitlePosition','subtitleDelay','subtitleEncoding'],
     '音轨':['preferredAudio','channel','audioLanguage'],
     '快捷键':[],
@@ -66,8 +70,8 @@ function trapTab(e){
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 }
 function onKey(e){if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close()}}
-onMounted(()=>{previousFocus=document.activeElement;window.addEventListener('keydown',onKey,true);nextTick(()=>dialogRef.value?.querySelector('button')?.focus())})
-onBeforeUnmount(()=>window.removeEventListener('keydown',onKey,true))
+onMounted(()=>{previousFocus=document.activeElement;window.addEventListener('keydown',onKey,true);window.addEventListener('keydown',recordKey,true);nextTick(()=>dialogRef.value?.querySelector('button')?.focus())})
+onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);window.removeEventListener('keydown',recordKey,true)})
 watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
 </script>
 
@@ -112,7 +116,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
 
         <template v-else-if="active==='界面'">
           <section class="settings-section"><h3>窗口与外观</h3>
-            <div class="setting-field"><label for="setting-theme">界面主题</label><select id="setting-theme" :value="draft.theme" @change="set('theme',$event.target.value)"><option>浅色 · 红白</option><option>深色</option><option>跟随系统</option></select></div>
+            <div class="setting-field"><label for="setting-theme">界面主题</label><select id="setting-theme" :value="draft.theme" @change="set('theme',$event.target.value)"><option>浅色 · 红白</option></select></div>
             <label class="setting-toggle"><span><b>默认显示播放列表</b><small>打开播放器时显示右侧队列面板</small></span><input type="checkbox" :checked="draft.showPlaylist" @change="set('showPlaylist',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>自动隐藏播放控制栏</b><small>鼠标离开控制区域后隐藏</small></span><input type="checkbox" :checked="draft.autoHide" @change="set('autoHide',$event.target.checked)"/></label>
             <div class="setting-field"><label for="setting-hide-delay">控制栏隐藏延迟</label><select id="setting-hide-delay" :value="draft.autoHideDelay" @change="set('autoHideDelay',$event.target.value)"><option>1 秒</option><option>2 秒</option><option>3 秒</option><option>5 秒</option><option>永不</option></select></div>
@@ -141,6 +145,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
         <template v-else-if="active==='画面调整'">
           <section class="settings-section"><h3>画面显示</h3>
             <div class="setting-field"><label for="setting-aspect">画面比例</label><select id="setting-aspect" :value="draft.aspect" @change="set('aspect',$event.target.value)"><option>自动（保持原始比例）</option><option>16:9</option><option>4:3</option><option>21:9</option><option>铺满窗口</option><option>自定义比例</option></select></div>
+            <div v-if="draft.aspect==='自定义比例'" class="setting-field setting-ratio-fields"><label>自定义比例</label><div><input aria-label="比例宽度" type="number" min="1" max="10000" :value="draft.customRatioW" @input="set('customRatioW',Math.max(1,Number($event.target.value)||1))"/><span>:</span><input aria-label="比例高度" type="number" min="1" max="10000" :value="draft.customRatioH" @input="set('customRatioH',Math.max(1,Number($event.target.value)||1))"/></div></div>
             <div class="setting-field"><label for="setting-scale">缩放模式</label><select id="setting-scale" :value="draft.scale" @change="set('scale',$event.target.value)"><option>适应窗口</option><option>实际尺寸</option><option>填充窗口</option></select></div>
             <div class="setting-field"><label for="setting-rotation">画面旋转</label><select id="setting-rotation" :value="draft.rotation" @change="set('rotation',$event.target.value)"><option>0°</option><option>90°</option><option>180°</option><option>270°</option></select></div>
           </section>
@@ -178,7 +183,8 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
         <template v-else-if="active==='快捷键'">
           <section class="settings-section"><h3>快捷键映射</h3>
             <label class="shortcut-search"><Search :size="15"/><input v-model="query" aria-label="搜索快捷键" placeholder="搜索操作名称或按键"/></label>
-            <div v-for="item in filteredShortcuts" :key="item[0]" class="shortcut-line"><span>{{item[0]}}</span><kbd>{{item[1]}}</kbd></div>
+            <div v-for="item in filteredShortcuts" :key="item[0]" class="shortcut-line"><span>{{item[0]}}</span><kbd>{{shortcutMap[item[0]]||item[1]}}</kbd><button class="shortcut-edit" :class="{recording:recording===item[0]}" @click="beginRecord(item[0])">{{recording===item[0]?'请按下组合键':'更改'}}</button></div>
+            <p v-if="recording" class="settings-note">正在录制「{{recording}}」快捷键。按 Esc 取消；按下组合键完成录制。</p><p v-if="shortcutConflict" class="settings-error" role="alert">{{shortcutConflict}}</p>
             <div v-if="!filteredShortcuts.length" class="settings-empty"><b>没有匹配的快捷键</b><p>请尝试其他操作名称或按键。</p></div>
             <p class="settings-note"><Info :size="15"/> 当前展示默认映射。桌面端自定义映射应在保存前检测重复按键、系统保留组合键和输入焦点冲突。</p>
           </section>
@@ -186,7 +192,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
 
         <template v-else-if="active==='截图'">
           <section class="settings-section"><h3>保存格式</h3>
-            <div class="setting-field"><label for="setting-format">图片格式</label><select id="setting-format" :value="draft.shotFormat" @change="set('shotFormat',$event.target.value)"><option>PNG</option><option>JPEG</option><option>BMP</option></select></div>
+            <div class="setting-field"><label for="setting-format">图片格式</label><select id="setting-format" :value="draft.shotFormat" @change="set('shotFormat',$event.target.value)"><option>PNG</option><option>JPEG</option></select></div>
             <div v-if="draft.shotFormat==='JPEG'" class="setting-range"><label for="setting-quality">JPEG 质量</label><input id="setting-quality" type="range" min="50" max="100" :value="draft.shotQuality" @input="set('shotQuality',Number($event.target.value))"/><output>{{draft.shotQuality}}</output></div>
           </section>
           <section class="settings-section"><h3>保存位置与命名</h3>
