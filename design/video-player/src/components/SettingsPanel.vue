@@ -37,15 +37,16 @@ const shortcuts=[
  ['音量降低','↓'],['音量提高','↑'],['静音切换','M'],['全屏切换','F'],['播放列表','P'],['字幕开关','V'],
  ['截图','Ctrl + Alt + S'],['播放速度降低','['],['播放速度提高',']'],['退出 / 关闭菜单','Esc']
 ]
-const recording=ref(null),shortcutMap=ref({}),shortcutConflict=ref('')
+const recording=ref(null),shortcutMap=ref({...props.settings.shortcuts}),shortcutConflict=ref('')
 const filteredShortcuts=computed(()=>shortcuts.filter(x=>(x[0]+' '+(shortcutMap.value[x[0]]||x[1])).toLocaleLowerCase().includes(query.value.toLocaleLowerCase())))
 function beginRecord(name){recording.value=name;shortcutConflict.value=''}
 function recordKey(e){if(!recording.value)return;e.preventDefault();e.stopPropagation();if(['Control','Alt','Shift','Meta'].includes(e.key))return;if(e.key==='Escape'){recording.value=null;return}const parts=[];if(e.ctrlKey)parts.push('Ctrl');if(e.altKey)parts.push('Alt');if(e.shiftKey)parts.push('Shift');if(e.metaKey)parts.push('Win');const key=e.key===' '?'Space':e.key.length===1?e.key.toUpperCase():e.key;parts.push(key);const value=parts.join(' + ');const conflict=shortcuts.find(x=>x[0]!==recording.value&&(shortcutMap.value[x[0]]||x[1])===value);if(conflict){shortcutConflict.value='与「'+conflict[0]+'」冲突，请录制其他组合键。';return}shortcutMap.value={...shortcutMap.value,[recording.value]:value};recording.value=null;shortcutConflict.value='';changed()}
 
 function changed(){dirty.value=true;saved.value=false}
 function set(key,value){draft.value[key]=value;changed()}
-function apply(){const applied={...draft.value};emit('apply',applied);emit('update:auto-next',applied.autoNext);dirty.value=false;saved.value=true}
+function apply(){const applied={...draft.value,shortcuts:{...shortcutMap.value}};emit('apply',applied);emit('update:auto-next',applied.autoNext);dirty.value=false;saved.value=true}
 function reset(){
+  if(active.value==='快捷键'){shortcutMap.value={};recording.value=null;shortcutConflict.value='';changed();return}
   const keys={
     '常规':['rememberWindow','rememberPosition','openLastQueue','confirmClear'],
     '播放':['speed','repeat','autoNext','shuffle','rememberVolume'],
@@ -69,7 +70,7 @@ function trapTab(e){
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 }
-function onKey(e){if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close()}}
+function onKey(e){if(e.key==='Escape'){e.stopPropagation();e.preventDefault();if(recording.value){recording.value=null;shortcutConflict.value='';return}close()}}
 onMounted(()=>{previousFocus=document.activeElement;window.addEventListener('keydown',onKey,true);window.addEventListener('keydown',recordKey,true);nextTick(()=>dialogRef.value?.querySelector('button')?.focus())})
 onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);window.removeEventListener('keydown',recordKey,true)})
 watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
@@ -116,7 +117,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
 
         <template v-else-if="active==='界面'">
           <section class="settings-section"><h3>窗口与外观</h3>
-            <div class="setting-field"><label for="setting-theme">界面主题</label><select id="setting-theme" :value="draft.theme" @change="set('theme',$event.target.value)"><option>浅色 · 红白</option></select></div>
+            <div class="setting-field"><label>界面主题</label><div class="theme-fixed-choice"><span class="theme-swatch"></span><strong>浅色 · 红白</strong><small>首发版本 · 统一视觉主题</small></div></div>
             <label class="setting-toggle"><span><b>默认显示播放列表</b><small>打开播放器时显示右侧队列面板</small></span><input type="checkbox" :checked="draft.showPlaylist" @change="set('showPlaylist',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>自动隐藏播放控制栏</b><small>鼠标离开控制区域后隐藏</small></span><input type="checkbox" :checked="draft.autoHide" @change="set('autoHide',$event.target.checked)"/></label>
             <div class="setting-field"><label for="setting-hide-delay">控制栏隐藏延迟</label><select id="setting-hide-delay" :value="draft.autoHideDelay" @change="set('autoHideDelay',$event.target.value)"><option>1 秒</option><option>2 秒</option><option>3 秒</option><option>5 秒</option><option>永不</option></select></div>
@@ -186,7 +187,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
             <div v-for="item in filteredShortcuts" :key="item[0]" class="shortcut-line"><span>{{item[0]}}</span><kbd>{{shortcutMap[item[0]]||item[1]}}</kbd><button class="shortcut-edit" :class="{recording:recording===item[0]}" @click="beginRecord(item[0])">{{recording===item[0]?'请按下组合键':'更改'}}</button></div>
             <p v-if="recording" class="settings-note">正在录制「{{recording}}」快捷键。按 Esc 取消；按下组合键完成录制。</p><p v-if="shortcutConflict" class="settings-error" role="alert">{{shortcutConflict}}</p>
             <div v-if="!filteredShortcuts.length" class="settings-empty"><b>没有匹配的快捷键</b><p>请尝试其他操作名称或按键。</p></div>
-            <p class="settings-note"><Info :size="15"/> 当前展示默认映射。桌面端自定义映射应在保存前检测重复按键、系统保留组合键和输入焦点冲突。</p>
+            <p class="settings-note"><Info :size="15"/> 修改后点击“应用”保存原型状态。重复映射会被阻止；Esc 可取消当前录制。</p>
           </section>
         </template>
 
