@@ -71,7 +71,7 @@ function trapTab(e){
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 }
-function onKey(e){if(e.key==='Escape'){e.stopPropagation();e.preventDefault();if(recording.value){recording.value=null;shortcutConflict.value='';return}close()}}
+function onKey(e){if(e.key==='Escape'){e.stopImmediatePropagation();e.stopPropagation();e.preventDefault();if(recording.value){recording.value=null;shortcutConflict.value='';return}close()}}
 onMounted(()=>{previousFocus=document.activeElement;window.addEventListener('keydown',onKey,true);window.addEventListener('keydown',recordKey,true);nextTick(()=>dialogRef.value?.querySelector('button')?.focus())})
 onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);window.removeEventListener('keydown',recordKey,true)})
 watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
