@@ -74,3 +74,26 @@ test('window minimize glyph is a single non-overlapping baseline slot', () => {
   assert.match(source, /WindowMinimize:\s*\['M6\.5 15\.5v2h11v-2'\]/)
   assert.doesNotMatch(source, /WindowMinimize:\s*\['M5\.5 15\.5h13'/)
 })
+
+
+test('icon imports used by audited Vue templates are not stale', () => {
+  for (const relativePath of vueFiles) {
+    const source = readFileSync(resolve(here, relativePath), 'utf8')
+    const templateStart = source.indexOf('<template>')
+    const templateEnd = source.lastIndexOf('</template>')
+    const template = templateStart >= 0 && templateEnd > templateStart
+      ? source.slice(templateStart + '<template>'.length, templateEnd)
+      : ''
+    const importBlocks = [...source.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"][^'"]*icons\/index\.js['"]/g)]
+    const imported = importBlocks.flatMap(match =>
+      match[1].split(',').map(value => value.trim()).filter(Boolean)
+    )
+    for (const name of imported) {
+      if (!icons.iconNames.includes(name)) continue
+      const usedAsTag = new RegExp('<' + name + '(?:\\s|/|>)').test(template)
+      const usedDynamically = [...template.matchAll(/:is="([^"]+)"/g)]
+        .some(match => match[1].split(/[^A-Za-z0-9_$]+/).includes(name))
+      assert.ok(usedAsTag || usedDynamically, `${relativePath} imports unused icon: ${name}`)
+    }
+  }
+})
