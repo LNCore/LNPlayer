@@ -1,13 +1,14 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { X, Search, iconNames, createPlayerIcon } from '../icons/index.js'
+import BrandMark from './BrandMark.vue'
 
 const emit = defineEmits(['close'])
 const sizes = [14, 16, 18, 20, 24, 32]
 const query = ref('')
 const searchInput = ref(null)
 let previousFocus = null
-const entries = iconNames.map(name => ({ name, component: createPlayerIcon(name) }))
+const entries = [...iconNames.map(name => ({ name, component: createPlayerIcon(name) })), { name: 'BrandMark', component: BrandMark }]
 onMounted(() => {
   previousFocus = document.activeElement
   nextTick(() => searchInput.value?.focus())
@@ -40,7 +41,7 @@ const filteredEntries = computed(() => {
         <div>
           <span class="icon-audit-kicker">LNPLAYER · DESIGN SYSTEM</span>
           <h2 id="icon-audit-title">原创图标审查</h2>
-          <p>统一比较全部图标的尺寸、线条重量与不同表面状态。</p>
+          <p>检查 14–32px 实际显示尺寸、浅/深色表面与交互状态；品牌标识单独列出。</p>
         </div>
         <button class="icon-audit-close" aria-label="关闭图标审查" @click="emit('close')"><X :size="18" /></button>
       </header>
@@ -68,7 +69,7 @@ const filteredEntries = computed(() => {
         </article>
       </div>
       <footer class="icon-audit-footer">
-        <span>预览基准：24×24 网格 · 1.9 px 描边 · round cap / join</span>
+        <span>预览基准：24×24 母版 · 光学描边补偿 · 7 种状态 · 6 档尺寸</span>
         <button @click="emit('close')">完成审查</button>
       </footer>
     </section>
