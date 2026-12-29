@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
-  Play, SkipBack, SkipForward,
+  Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
   ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, FolderOpen,
   Repeat, X, Check, Gauge, Film, Info, Camera, FileVideo, AlertTriangle,
   Minus, Maximize, Restore, Minimize, Copy, Ratio, RotateCw
