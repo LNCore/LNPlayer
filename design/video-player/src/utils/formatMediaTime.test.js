@@ -20,5 +20,6 @@ test('normalizes invalid, negative, and fractional input', () => {
   assert.equal(formatMediaTime(-1), '00:00')
   assert.equal(formatMediaTime(12.9), '00:12')
   assert.equal(formatMediaTime(Number.NaN), '00:00')
+  assert.equal(formatMediaTime(Number.POSITIVE_INFINITY), '00:00')
   assert.equal(formatMediaTime('not-a-duration'), '00:00')
 })
