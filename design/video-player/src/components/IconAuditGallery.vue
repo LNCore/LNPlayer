@@ -1,11 +1,18 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { X, Search, iconNames, createPlayerIcon } from '../icons/index.js'
 
 const emit = defineEmits(['close'])
 const sizes = [14, 16, 18, 20, 24, 32]
 const query = ref('')
+const searchInput = ref(null)
+let previousFocus = null
 const entries = iconNames.map(name => ({ name, component: createPlayerIcon(name) }))
+onMounted(() => {
+  previousFocus = document.activeElement
+  nextTick(() => searchInput.value?.focus())
+})
+onBeforeUnmount(() => nextTick(() => previousFocus?.focus?.()))
 const filteredEntries = computed(() => {
   const term = query.value.trim().toLocaleLowerCase()
   return term ? entries.filter(item => item.name.toLocaleLowerCase().includes(term)) : entries
@@ -26,7 +33,7 @@ const filteredEntries = computed(() => {
       <div class="icon-audit-toolbar">
         <label class="icon-audit-search">
           <Search :size="16" />
-          <input v-model="query" type="search" placeholder="按图标名称筛选" aria-label="按图标名称筛选" />
+          <input ref="searchInput" v-model="query" type="search" placeholder="按图标名称筛选" aria-label="按图标名称筛选" />
         </label>
         <span>{{ filteredEntries.length }} / {{ entries.length }} 个图标</span>
       </div>
