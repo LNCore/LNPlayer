@@ -5,7 +5,7 @@ import {
   Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
   ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, FolderOpen,
   Repeat, X, Check, Gauge, Film, Info, Camera, FileVideo, AlertTriangle,
-  Minus, Maximize, Restore, Minimize, Ratio, RotateCw
+  Minus, Maximize, Restore, Minimize, WindowMinimize, WindowMaximize, WindowClose, Ratio, RotateCw
 } from './icons/index.js'
 import BrandMark from './components/BrandMark.vue'
 import PlaylistPanel from './components/PlaylistPanel.vue'
@@ -97,7 +97,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
         <button class="title-button" aria-label="媒体信息" title="媒体信息" @click.stop="overlay='media'"><Info :size="16"/></button>
         <button v-if="isDesignPreview" class="title-button design-icon-audit-trigger" aria-label="打开原创图标审查" title="原创图标审查" @click.stop="iconAuditOpen=true">图标审查</button>
         <div v-if="isDesignPreview" class="popup-anchor design-preview-anchor"><button class="title-button design-preview-trigger" aria-label="打开设计状态预览" @click.stop="openPopup('states')">设计预览</button><div v-if="popup==='states'" class="control-popover more-menu design-state-menu" @click.stop><b>主窗口状态</b><button @click="previewScenario('empty')">空播放器</button><button @click="loadDemo();closeTransient()">正常播放队列</button><button @click="loadMissingDemo();closeTransient()">失效文件队列</button><button @click="loadLongDemo();closeTransient()">长列表（36 项）</button><button @click="previewScenario('loading')">正在加载</button><button @click="previewScenario('buffering')">正在缓冲</button><button @click="previewScenario('error')">解码失败</button><button @click="previewScenario('noVideo')">无视频流</button><button @click="previewScenario('deviceLost')">输出设备丢失</button><button @click="previewScenario('frozen')">画面冻结</button></div></div>
-        <div class="window-buttons"><button aria-label="最小化窗口" title="最小化窗口" @click.stop="notify('最小化操作由 Qt 桌面窗口宿主执行。')"><Minus :size="16"/></button><button :aria-label="maximized?'还原窗口':'最大化窗口'" :title="maximized?'还原窗口':'最大化窗口'" @click.stop="toggleMaximized"><component :is="maximized?Restore:Maximize" :size="14"/></button><button class="window-close" aria-label="关闭窗口" title="关闭窗口" @click.stop="notify('关闭操作由 Qt 桌面窗口宿主执行。')"><X :size="16"/></button></div>
+        <div class="window-buttons"><button aria-label="最小化窗口" title="最小化窗口" @click.stop="notify('最小化操作由 Qt 桌面窗口宿主执行。')"><WindowMinimize :size="16"/></button><button :aria-label="maximized?'还原窗口':'最大化窗口'" :title="maximized?'还原窗口':'最大化窗口'" @click.stop="toggleMaximized"><component :is="maximized?Restore:WindowMaximize" :size="16"/></button><button class="window-close" aria-label="关闭窗口" title="关闭窗口" @click.stop="notify('关闭操作由 Qt 桌面窗口宿主执行。')"><WindowClose :size="16"/></button></div>
       </div>
     </header>
 
