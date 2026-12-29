@@ -1,9 +1,9 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Maximize, Minimize,
   ListVideo, Subtitles, AudioLines, Settings, MoreHorizontal, FolderOpen,
-  Repeat, X, Check, Gauge, Film, Info, Camera, FileVideo
+  Repeat, X, Check, Gauge, Film, Info, Camera, FileVideo, AlertTriangle
 } from 'lucide-vue-next'
 import PlaylistPanel from './components/PlaylistPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
@@ -22,6 +22,7 @@ const playing = ref(false), progress = ref(0), volume = ref(68), muted = ref(fal
 const playlistOpen = ref(true), settingsOpen = ref(false), fullscreen = ref(false), maximized = ref(false)
 const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref(''), previewState = ref('empty'), overlay = ref('')
 const repeatMode = ref('off'), speed = ref('1.0×'), search = ref(''), autoNext = ref(true), settingsState = ref({})
+const aspectRatio = ref('自动'), rotation = ref('0°'), lastAudibleVolume = ref(68)
 const elapsed = computed(() => formatTime(current.value ? Math.floor(current.value.duration * progress.value / 100) : 0))
 const durationText = computed(() => formatTime(current.value?.duration || 0))
 const filteredItems = computed(() => items.value.filter(x => x.name.toLocaleLowerCase().includes(search.value.toLocaleLowerCase())))
@@ -32,27 +33,27 @@ function notify(message) { notice.value=message; clearTimeout(noticeTimer); noti
 function loadDemo() { items.value=[...demoItems]; currentId.value=1; progress.value=0; playing.value=false; previewState.value='ready'; feedback('已载入演示队列'); }
 function loadMissingDemo(){items.value=[...demoItems.slice(0,3)];items.value[1]={...items.value[1],availability:'missing',missingReason:'原文件路径不可访问'};currentId.value=1;progress.value=0;playing.value=false;previewState.value='ready';feedback('已载入失效文件队列示例')}
 function loadLongDemo(){items.value=Array.from({length:36},(_,i)=>({...demoItems[i%demoItems.length],id:i+1,name:`${demoItems[i%demoItems.length].name} · ${String(i+1).padStart(2,'0')}`}));currentId.value=1;progress.value=0;playing.value=false;previewState.value='ready';feedback('已载入 36 项长队列示例')}
-function previewScenario(state) { items.value=[];currentId.value=null;progress.value=0;playing.value=false;previewState.value=state;closeTransient();feedback(({loading:'加载状态预览',error:'解码错误状态预览',noVideo:'无视频流状态预览',empty:'空播放器状态'}[state]||'状态预览')) }
-function selectItem(item) { if(!item)return; currentId.value=item.id; progress.value=0; playing.value=true; previewState.value='ready'; feedback('切换到演示视频') }
-function nextItem({play=true}={}) { if(!items.value.length)return; const index=items.value.findIndex(x=>x.id===currentId.value); const next=items.value[(index+1+items.value.length)%items.value.length]; currentId.value=next.id; progress.value=0; playing.value=play; if(play)feedback('切换到下一条演示视频') }
-function previousItem() { if(!items.value.length)return; const index=items.value.findIndex(x=>x.id===currentId.value); const previous=items.value[(index-1+items.value.length)%items.value.length]; selectItem(previous) }
+function previewScenario(state) { if(state==='empty'){items.value=[];currentId.value=null;progress.value=0}else if(!current.value){loadDemo()} playing.value=false;previewState.value=state;closeTransient();feedback(({loading:'加载状态预览',buffering:'缓冲状态预览',error:'解码错误状态预览',noVideo:'无视频流状态预览',empty:'空播放器状态'}[state]||'状态预览')) }
+function selectItem(item) { if(!item||item.availability==='missing'){notify('该文件不可用，请先重新定位文件。');return false} currentId.value=item.id; progress.value=0; playing.value=true; previewState.value='ready'; feedback('切换到演示视频');return true }
+function nextItem({play=true}={}) { if(!items.value.length)return false; const index=items.value.findIndex(x=>x.id===currentId.value);if(index<0)return false;let target=index+1;if(target>=items.value.length){if(repeatMode.value!=='all')return false;target=0}for(let checked=0;checked<items.value.length;checked++){const candidate=items.value[target];if(candidate?.availability!=='missing'){currentId.value=candidate.id;progress.value=0;playing.value=play;previewState.value='ready';if(play)feedback('切换到下一条演示视频');return true}target=(target+1)%items.value.length;if(target===index)break}notify('队列中没有可播放的下一项。');return false}
+function previousItem() { if(!items.value.length)return false;const index=items.value.findIndex(x=>x.id===currentId.value);if(index<0)return false;let target=index-1;if(target<0){if(repeatMode.value!=='all')return false;target=items.value.length-1}for(let checked=0;checked<items.value.length;checked++){const candidate=items.value[target];if(candidate?.availability!=='missing')return selectItem(candidate);target=(target-1+items.value.length)%items.value.length;if(target===index)break}return false}
 function seekBySeconds(delta) { if(!current.value)return; seek(Math.max(0,Math.min(100,progress.value+delta/current.value.duration*100))) }
 function finishDemoPlayback() {
   const index=items.value.findIndex(x=>x.id===currentId.value)
   const hasNext=index>=0&&index<items.value.length-1
   if(repeatMode.value==='one'){progress.value=0;playing.value=true;feedback('单项循环');return}
-  if(hasNext&&(autoNext.value||repeatMode.value==='all')){nextItem();return}
-  if(!hasNext&&repeatMode.value==='all'&&items.value.length){currentId.value=items.value[0].id;progress.value=0;playing.value=true;feedback('列表循环');return}
+  if(hasNext&&autoNext.value){nextItem();return}
+  if(!hasNext&&repeatMode.value==='all'&&items.value.length){const first=items.value.find(x=>x.availability!=='missing');if(first){currentId.value=first.id;progress.value=0;playing.value=true;previewState.value='ready';feedback('列表循环');return}}
   progress.value=100;playing.value=false;previewState.value='ended';feedback('演示视频播放结束')
 }
 function togglePlay() { if (!current.value) { notify('请先打开视频。'); return } if(progress.value>=100){progress.value=0;previewState.value='ready'} playing.value=!playing.value; feedback(playing.value?'播放':'暂停') }
 function seek(value) { progress.value=Math.max(0,Math.min(100,Number(value)||0)); if(progress.value>=100)playing.value=false; feedback('定位到 '+elapsed.value) }
-function setVolume(value) { volume.value=Number(value); if(volume.value>0) muted.value=false; else muted.value=true }
-function toggleMute() { muted.value=!muted.value; feedback(muted.value?'静音':'取消静音') }
+function setVolume(value) { const next=Math.max(0,Math.min(100,Number(value)||0));volume.value=next;if(next>0){lastAudibleVolume.value=next;muted.value=false}else muted.value=true }
+function toggleMute() { if(muted.value){if(volume.value===0)volume.value=lastAudibleVolume.value||68;muted.value=false}else muted.value=true;feedback(muted.value?'静音':'取消静音') }
 function toggleFullscreen() { fullscreen.value=!fullscreen.value; maximized.value=false; feedback(fullscreen.value?'全屏预览':'退出全屏预览') }
 function toggleMaximized() { maximized.value=!maximized.value; feedback(maximized.value?'最大化预览':'还原窗口预览') }
 function closeTransient() { popup.value=''; menuOpen.value=false }
-function openPopup(name) { popup.value=popup.value===name?'':name; menuOpen.value=false }
+function openPopup(name) { popup.value=popup.value===name?'':name;menuOpen.value=false;if(popup.value)nextTick(()=>document.querySelector('.control-popover')?.querySelector('button')?.focus()) }
 function removeItem(item) { const index=items.value.findIndex(x=>x.id===item.id); items.value=items.value.filter(x=>x.id!==item.id); if(currentId.value===item.id){const next=items.value[Math.min(index,items.value.length-1)];currentId.value=next?.id??null;progress.value=0;playing.value=false} }
 function moveItem(id,delta,visibleIds=items.value.map(x=>x.id)){const visibleIndex=visibleIds.indexOf(id),targetId=visibleIds[visibleIndex+delta];if(visibleIndex<0||targetId===undefined)return;const from=items.value.findIndex(x=>x.id===id),to=items.value.findIndex(x=>x.id===targetId);if(from<0||to<0)return;const next=[...items.value];[next[from],next[to]]=[next[to],next[from]];items.value=next}
 function reorderItems(fromId,toId){if(fromId===toId)return;const from=items.value.findIndex(x=>x.id===fromId),to=items.value.findIndex(x=>x.id===toId);if(from<0||to<0)return;const next=[...items.value];const [moved]=next.splice(from,1);next.splice(to,0,moved);items.value=next}
@@ -63,8 +64,9 @@ function handleOverlayAction(action){if(action==='confirm-clear'){performClearQu
 function applySettings(settings) { settingsState.value={...settings}; autoNext.value=settings.autoNext; speed.value=settings.speed||'1.0×'; repeatMode.value=({ '关闭':'off','列表循环':'all','单项循环':'one' })[settings.repeat]||'off'; playlistOpen.value=settings.showPlaylist!==false; }
 function onKey(e) {
   if (settingsOpen.value) return
+  if(e.key==='Escape'){if(overlay.value)overlay.value='';else if(popup.value||menuOpen.value)closeTransient();else if(fullscreen.value)fullscreen.value=false;return}
+  if(popup.value||menuOpen.value){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const root=document.querySelector('.stage-context, .control-popover');const buttons=[...(root?.querySelectorAll('button:not(:disabled)')||[])];if(buttons.length){const index=buttons.indexOf(document.activeElement);buttons[(index+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()}return}if(e.key==='Enter'&&document.activeElement?.tagName==='BUTTON'){e.preventDefault();document.activeElement.click();return}if(e.key==='Tab')return}
   if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName) || e.altKey || e.ctrlKey || e.metaKey) return
-  if(e.key==='Escape'){closeTransient();if(fullscreen.value)fullscreen.value=false;return}
   if(e.code==='Space'&&!e.repeat){e.preventDefault();togglePlay()}
   if(e.key.toLowerCase()==='f')toggleFullscreen()
   if(e.key.toLowerCase()==='m')toggleMute()
@@ -97,6 +99,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
           <div class="stage-shade"></div>
           <div class="stage-meta"><span class="meta-chip">UI PREVIEW</span><span class="meta-chip">{{ current.resolution }}</span><span class="meta-name">{{ current.name }}</span></div>
           <div class="demo-disclaimer"><Info :size="13"/> 演示画面与媒体参数，不代表真实解码输出</div>
+          <div v-if="['loading','buffering','error','noVideo','deviceLost','frozen'].includes(previewState)" class="stage-state-overlay" :class="'state-'+previewState" role="status"><div class="state-card"><div v-if="previewState==='loading'||previewState==='buffering'" class="loading-spinner"></div><AlertTriangle v-else :size="26"/><strong>{{({loading:'正在打开视频',buffering:'正在缓冲',error:'无法播放此视频',noVideo:'未找到可播放的视频流',deviceLost:'视频输出设备不可用',frozen:'检测到画面停止更新'})[previewState]}}</strong><span>{{({loading:'正在读取媒体信息并初始化解码器。',buffering:'正在等待数据，当前媒体与播放队列已保留。',error:'文件可能已损坏，或当前编码格式不受支持。',noVideo:'该文件中没有可用的视频轨道。',deviceLost:'渲染设备可能已断开或重置。',frozen:'视频帧未继续更新，建议重新打开媒体或切换解码路径。'})[previewState]}}</span><div class="state-actions"><button v-if="previewState==='loading'||previewState==='buffering'" class="outline-button" @click.stop="previewScenario('ready')">取消</button><template v-else><button class="primary-button" @click.stop="previewScenario('ready');playing=true">重试</button><button class="outline-button" @click.stop="overlay='error'">查看详情</button><button class="outline-button" @click.stop="previewScenario('ready')">返回播放</button></template></div><small>设计状态预览 · 队列与当前媒体已保留</small></div></div>
           <div v-if="previewState==='ended'" class="playback-ended" role="status"><span class="ended-icon"><Check :size="22"/></span><strong>播放已结束</strong><span>{{ current.name }}</span><div><button class="primary-button" @click.stop="progress=0;previewState='ready';playing=true">重新播放</button><button class="outline-button" :disabled="!items.length" @click.stop="nextItem()">播放下一项</button></div></div>
           <button v-else-if="!playing" class="stage-play" aria-label="播放演示视频" @click.stop="togglePlay"><Play :size="27" fill="currentColor"/></button>
         </template>
@@ -134,7 +137,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
               <button class="control-button" title="上一条" aria-label="上一条" :disabled="!items.length" @click="previousItem"><SkipBack :size="18"/></button>
               <button class="play-button" :aria-label="playing?'暂停':'播放'" :title="playing?'暂停':'播放'" :disabled="!current" @click="togglePlay"><component :is="playing?Pause:Play" :size="19" fill="currentColor"/></button>
               <button class="control-button" title="下一条" aria-label="下一条" :disabled="!items.length" @click="nextItem()"><SkipForward :size="18"/></button>
-              <button class="control-button optional-control" title="循环模式" aria-label="循环模式" @click="repeatMode=repeatMode==='off'?'all':repeatMode==='all'?'one':'off';feedback('循环：'+({off:'关闭',all:'列表',one:'单个'}[repeatMode]))"><Repeat :size="17" :class="{ 'is-active':repeatMode!=='off' }"/></button>
+              <button class="control-button optional-control" title="循环模式" :aria-label="'循环模式：'+({off:'关闭',all:'列表',one:'单个'}[repeatMode])" :aria-pressed="repeatMode!=='off'" @click="repeatMode=repeatMode==='off'?'all':repeatMode==='all'?'one':'off';feedback('循环：'+({off:'关闭',all:'列表',one:'单个'}[repeatMode]))"><Repeat :size="17" :class="{ 'is-active':repeatMode!=='off' }"/></button>
             </div>
             <div class="playing-label"><span class="playing-indicator" :class="{live:playing}"></span><span>{{ current?.name || '尚未载入视频' }}</span></div>
             <div class="utility-controls">
@@ -146,8 +149,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
               <button class="control-button" title="更多选项" aria-label="更多选项" @click="openPopup('more')"><MoreHorizontal :size="19"/></button>
               <button class="control-button" title="全屏" aria-label="切换全屏" @click="toggleFullscreen"><component :is="fullscreen?Minimize:Maximize" :size="18"/></button>
               <div v-if="popup==='more'" class="control-popover more-menu"><b>画面与媒体</b><button @click="overlay='media';closeTransient()"><Film :size="14"/> 媒体信息</button><button @click="overlay='screenshot';closeTransient()"><Camera :size="14"/> 保存当前帧截图</button><button @click="openPopup('aspect')"><Film :size="14"/> 画面比例</button><button @click="openPopup('rotation')"><Film :size="14"/> 画面旋转</button><b>播放列表</b><button @click="playlistOpen=!playlistOpen;closeTransient()"><ListVideo :size="14"/> {{playlistOpen?'隐藏':'显示'}}播放列表</button><button @click="overlay='relink';closeTransient()"><FileVideo :size="14"/> 重新定位失效文件</button><b>应用</b><button @click="settingsOpen=true;closeTransient()"><Settings :size="14"/> 播放器设置</button><button @click="overlay='about';closeTransient()"><Info :size="14"/> 关于 LNPlayer</button></div>
-              <div v-if="popup==='aspect'" class="control-popover"><b>画面比例</b><button v-for="v in ['自动','16:9','4:3','21:9','铺满窗口']" :key="v" @click="feedback('画面比例：'+v);closeTransient()">{{v}}</button></div>
-              <div v-if="popup==='rotation'" class="control-popover"><b>画面旋转</b><button v-for="v in ['0°','90°','180°','270°']" :key="v" @click="feedback('画面旋转：'+v);closeTransient()">{{v}}</button></div>
+              <div v-if="popup==='aspect'" class="control-popover"><b>画面比例</b><button v-for="v in ['自动','16:9','4:3','21:9','铺满窗口']" :key="v" @click="aspectRatio=v;feedback('画面比例：'+v);closeTransient()">{{v}} <Check v-if="aspectRatio===v" :size="14"/></button></div>
+              <div v-if="popup==='rotation'" class="control-popover"><b>画面旋转</b><button v-for="v in ['0°','90°','180°','270°']" :key="v" @click="rotation=v;feedback('画面旋转：'+v);closeTransient()">{{v}} <Check v-if="rotation===v" :size="14"/></button></div>
             </div>
           </div>
         </div>
