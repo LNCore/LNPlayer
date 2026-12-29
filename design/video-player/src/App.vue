@@ -30,6 +30,7 @@ function formatTime(s) { if (!s) return '00:00'; const h=Math.floor(s/3600),m=Ma
 function feedback(message) { osd.value=message; clearTimeout(osdTimer); osdTimer=setTimeout(()=>osd.value='',1600) }
 function notify(message) { notice.value=message; clearTimeout(noticeTimer); noticeTimer=setTimeout(()=>notice.value='',3200) }
 function loadDemo() { items.value=[...demoItems]; currentId.value=1; progress.value=0; playing.value=false; previewState.value='ready'; feedback('已载入演示队列'); }
+function loadMissingDemo(){items.value=[...demoItems.slice(0,3)];items.value[1]={...items.value[1],availability:'missing',missingReason:'原文件路径不可访问'};currentId.value=1;progress.value=0;playing.value=false;previewState.value='ready';feedback('已载入失效文件队列示例')}
 function previewScenario(state) { items.value=[];currentId.value=null;progress.value=0;playing.value=false;previewState.value=state;closeTransient();feedback(({loading:'加载状态预览',error:'解码错误状态预览',noVideo:'无视频流状态预览',empty:'空播放器状态'}[state]||'状态预览')) }
 function selectItem(item) { if(!item)return; currentId.value=item.id; progress.value=0; playing.value=true; previewState.value='ready'; feedback('切换到演示视频') }
 function nextItem({play=true}={}) { if(!items.value.length)return; const index=items.value.findIndex(x=>x.id===currentId.value); const next=items.value[(index+1+items.value.length)%items.value.length]; currentId.value=next.id; progress.value=0; playing.value=play; if(play)feedback('切换到下一条演示视频') }
@@ -78,6 +79,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
         <button class="title-button" aria-label="载入演示视频" title="载入演示视频" @click.stop="loadDemo"><FolderOpen :size="17"/></button>
         <button class="title-button" aria-label="打开设置" title="设置" @click.stop="settingsOpen=true"><Settings :size="17"/></button>
         <button class="title-button" aria-label="媒体信息" title="媒体信息" @click.stop="overlay='media'"><Info :size="17"/></button>
+        <div class="popup-anchor design-preview-anchor"><button class="title-button design-preview-trigger" aria-label="打开设计状态预览" @click.stop="openPopup('states')">设计预览</button><div v-if="popup==='states'" class="control-popover more-menu design-state-menu" @click.stop><b>主窗口状态</b><button @click="previewScenario('empty')">空播放器</button><button @click="loadDemo();closeTransient()">正常播放队列</button><button @click="loadMissingDemo();closeTransient()">失效文件队列</button><button @click="previewScenario('loading')">正在加载</button><button @click="previewScenario('buffering')">正在缓冲</button><button @click="previewScenario('error')">解码失败</button><button @click="previewScenario('noVideo')">无视频流</button><button @click="previewScenario('deviceLost')">输出设备丢失</button><button @click="previewScenario('frozen')">画面冻结</button></div></div>
         <div class="window-buttons"><button aria-label="最小化（桌面版）" title="最小化由 Qt 桌面窗口管理器执行" @click.stop="notify('最小化由 Qt 桌面窗口管理器执行。')">−</button><button aria-label="最大化或还原预览窗口" :title="maximized?'还原窗口预览':'最大化窗口预览'" @click.stop="toggleMaximized">□</button><button class="window-close" aria-label="关闭（桌面版）" title="关闭应用由 Qt 桌面窗口管理器执行" @click.stop="notify('关闭应用由 Qt 桌面窗口管理器执行。')">×</button></div>
       </div>
     </header>
@@ -147,7 +149,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
         </div>
       </section>
 
-      <PlaylistPanel v-if="playlistOpen" :items="filteredItems" :all-count="items.length" :total-duration="items.reduce((n,x)=>n+x.duration,0)" :current-id="currentId" :search="search" @update:search="search=$event" @select="selectItem" @remove="removeItem" @move="moveItem" @remove-selected="removeSelected" @clear="clearQueue" @add-demo="loadDemo" @close="playlistOpen=false"/>
+      <PlaylistPanel v-if="playlistOpen" :items="filteredItems" :all-count="items.length" :total-duration="items.reduce((n,x)=>n+x.duration,0)" :current-id="currentId" :search="search" @update:search="search=$event" @select="selectItem" @remove="removeItem" @move="moveItem" @remove-selected="removeSelected" @relink="overlay='relink'" @clear="clearQueue" @add-demo="loadDemo" @close="playlistOpen=false"/>
     </section>
 
     <footer class="statusbar"><span><span class="status-light"></span>{{ current ? (playing?'演示播放中':'已载入演示媒体') : '就绪' }}</span><span class="status-right">{{ current ? '媒体参数为演示数据' : '本地视频播放器' }} <span class="status-divider">·</span> Vue 3 交互原型</span></footer>

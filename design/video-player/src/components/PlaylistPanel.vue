@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { Search, ListVideo, Film, Clock3, X, Trash2, Plus, ChevronUp, ChevronDown } from 'lucide-vue-next'
+import { Search, ListVideo, Film, Clock3, X, Trash2, Plus, ChevronUp, ChevronDown, AlertTriangle, FolderSearch } from 'lucide-vue-next'
 const props=defineProps({items:{type:Array,required:true},allCount:{type:Number,default:0},totalDuration:{type:Number,default:0},currentId:{type:Number,default:null},search:{type:String,default:''}})
-const emit=defineEmits(['update:search','select','remove','clear','add-demo','close','move','remove-selected'])
+const emit=defineEmits(['update:search','select','remove','clear','add-demo','close','move','remove-selected','relink'])
 const total=computed(()=>props.totalDuration||props.items.reduce((n,x)=>n+x.duration,0))
 const selected=ref([])
 function time(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return h?[h,m,sec].map(v=>String(v).padStart(2,'0')).join(':'):[m,sec].map(v=>String(v).padStart(2,'0')).join(':')}
@@ -19,14 +19,14 @@ watch(()=>props.items.map(x=>x.id),ids=>{selected.value=selected.value.filter(id
     <label class="queue-search"><Search :size="15"/><input :value="search" placeholder="搜索队列中的视频" aria-label="搜索队列" @input="emit('update:search',$event.target.value)"/><button v-if="search" aria-label="清除搜索" @click="emit('update:search','')"><X :size="13"/></button></label>
     <div class="queue-summary"><span>视频 <b>{{ allCount }}</b></span><span>筛选结果 <b>{{ items.length }}</b></span></div>
     <div class="queue-list" role="list">
-      <div v-for="(item,index) in items" :key="item.id" class="queue-item" :class="{active:currentId===item.id,selected:selected.includes(item.id)}" role="listitem">
+      <div v-for="(item,index) in items" :key="item.id" class="queue-item" :class="{active:currentId===item.id,selected:selected.includes(item.id),missing:item.availability==='missing'}" role="listitem">
         <label class="queue-select" :aria-label="'选择 '+item.name"><input type="checkbox" :checked="selected.includes(item.id)" @click.stop @change="toggleSelected(item.id)"/></label>
-        <button class="queue-item-main" @click="emit('select',item)">
-          <span class="queue-thumb"><Film v-if="currentId!==item.id" :size="17"/><span v-else class="equalizer"><i></i><i></i><i></i></span></span>
-          <span class="queue-copy"><strong>{{ item.name }}</strong><small>{{ item.resolution }} <span>·</span> {{ item.size }}</small></span>
+        <button class="queue-item-main" :disabled="item.availability==='missing'" @click="emit('select',item)">
+          <span class="queue-thumb"><AlertTriangle v-if="item.availability==='missing'" :size="17"/><Film v-else-if="currentId!==item.id" :size="17"/><span v-else class="equalizer"><i></i><i></i><i></i></span></span>
+          <span class="queue-copy"><strong>{{ item.name }}</strong><small v-if="item.availability==='missing'" class="queue-item-warning">文件不可用 · {{item.missingReason||'需要重新定位'}}</small><small v-else>{{ item.resolution }} <span>·</span> {{ item.size }}</small></span>
           <span class="queue-duration">{{ time(item.duration) }}</span>
         </button>
-        <div class="queue-item-tools"><button class="queue-move" :disabled="index===0" :aria-label="'上移 '+item.name" title="上移" @click="emit('move',item.id,-1,items.map(x=>x.id))"><ChevronUp :size="13"/></button><button class="queue-move" :disabled="index===items.length-1" :aria-label="'下移 '+item.name" title="下移" @click="emit('move',item.id,1,items.map(x=>x.id))"><ChevronDown :size="13"/></button><button class="queue-remove" :aria-label="'从队列移除 '+item.name" title="从队列移除" @click="emit('remove',item)"><X :size="14"/></button></div>
+        <div class="queue-item-tools"><button v-if="item.availability==='missing'" class="queue-move" :aria-label="'重新定位 '+item.name" title="重新定位文件" @click="emit('relink',item)"><FolderSearch :size="14"/></button><button class="queue-move" :disabled="index===0" :aria-label="'上移 '+item.name" title="上移" @click="emit('move',item.id,-1,items.map(x=>x.id))"><ChevronUp :size="13"/></button><button class="queue-move" :disabled="index===items.length-1" :aria-label="'下移 '+item.name" title="下移" @click="emit('move',item.id,1,items.map(x=>x.id))"><ChevronDown :size="13"/></button><button class="queue-remove" :aria-label="'从队列移除 '+item.name" title="从队列移除" @click="emit('remove',item)"><X :size="14"/></button></div>
       </div>
       <div v-if="!items.length" class="queue-empty"><div class="queue-empty-icon"><ListVideo :size="22"/></div><b>{{ search?'没有匹配的视频':'播放队列为空' }}</b><p>{{ search?'尝试其他关键词，或清除搜索条件。':'载入演示队列预览列表样式。真实文件由桌面版本添加。' }}</p><button v-if="search" class="text-action" @click="emit('update:search','')">清除搜索</button><button v-else class="small-primary" @click="emit('add-demo')"><Plus :size="14"/> 载入演示队列</button></div>
     </div>
