@@ -63,6 +63,10 @@ const filteredEntries = computed(() => {
           </div>
           <div class="icon-audit-state-row">
             <span class="icon-audit-state light"><component :is="item.component" :size="18" />默认</span>
+            <span class="icon-audit-state hover"><component :is="item.component" :size="18" />悬停</span>
+            <span class="icon-audit-state pressed"><component :is="item.component" :size="18" />按下</span>
+            <span class="icon-audit-state focus"><component :is="item.component" :size="18" />焦点</span>
+            <span class="icon-audit-state disabled"><component :is="item.component" :size="18" />禁用</span>
             <span class="icon-audit-state dark"><component :is="item.component" :size="18" />深色</span>
             <span class="icon-audit-state selected"><component :is="item.component" :size="18" />选中</span>
           </div>
