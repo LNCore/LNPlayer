@@ -76,7 +76,8 @@ export function createPlayerIcon(name) {
     props: { size: { type: [Number, String], default: 24 } },
     setup(props, { attrs }) {
       return () => {
-        const renderedSize = Number.parseFloat(props.size) || 24
+        const requestedSize = Number.parseFloat(props.size)
+        const renderedSize = Number.isFinite(requestedSize) && requestedSize >= 12 ? requestedSize : 24
         const targetWeight = renderedSize <= 14 ? 1.5 : renderedSize <= 16 ? 1.58 : renderedSize <= 18 ? 1.66 : renderedSize <= 20 ? 1.73 : 1.8
         const opticalStroke = targetWeight * 24 / renderedSize
         const solidPaths = { Play: [0], Pause: [0, 1], SkipBack: [1], SkipForward: [1], PlayCircle: [1] }
