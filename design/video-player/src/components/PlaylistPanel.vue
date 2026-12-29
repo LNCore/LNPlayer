@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Search, ListVideo, Film, Clock3, X, Trash2, Plus, ChevronUp, ChevronDown, AlertTriangle, FolderSearch } from 'lucide-vue-next'
 const props=defineProps({items:{type:Array,required:true},allCount:{type:Number,default:0},totalDuration:{type:Number,default:0},currentId:{type:Number,default:null},search:{type:String,default:''}})
 const emit=defineEmits(['update:search','select','remove','clear','add-demo','close','move','remove-selected','relink','reorder'])
@@ -11,6 +11,9 @@ function selectVisible(){const ids=props.items.map(x=>x.id);selected.value=ids.e
 function startDrag(event,item){if(item.availability==='missing'){event.preventDefault();return}draggedId.value=item.id;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(item.id))}
 function dropOn(targetId){if(draggedId.value!==null&&draggedId.value!==targetId)emit('reorder',draggedId.value,targetId);draggedId.value=null}
 function openContext(event,item){contextItemId.value=item.id;nextTick(()=>document.querySelector('.queue-context-menu button:not(:disabled)')?.focus())}
+function onOutsideClick(event){if(!event.target.closest('.playlist-panel'))contextItemId.value=null}
+onMounted(()=>document.addEventListener('click',onOutsideClick))
+onBeforeUnmount(()=>document.removeEventListener('click',onOutsideClick))
 watch(()=>props.search,()=>{selected.value=[]})
 watch(()=>props.items.map(x=>x.id),ids=>{selected.value=selected.value.filter(id=>ids.includes(id))})
 </script>
