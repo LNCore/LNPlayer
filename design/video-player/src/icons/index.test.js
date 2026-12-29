@@ -32,7 +32,11 @@ test('unknown icon names fail explicitly', () => {
 test('Vue templates only reference registered icons imported by their SFC', () => {
   for (const relativePath of vueFiles) {
     const source = readFileSync(resolve(here, relativePath), 'utf8')
-    const template = source.match(/<template>([\s\S]*?)<\/template>/)?.[1] || ''
+    const templateStart = source.indexOf('<template>')
+    const templateEnd = source.lastIndexOf('</template>')
+    const template = templateStart >= 0 && templateEnd > templateStart
+      ? source.slice(templateStart + '<template>'.length, templateEnd)
+      : ''
     const importBlocks = [...source.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"][^'"]*icons\/index\.js['"]/g)]
     const imported = new Set(importBlocks.flatMap(match =>
       match[1].split(',').map(value => value.trim()).filter(Boolean)
