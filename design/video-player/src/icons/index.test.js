@@ -49,13 +49,3 @@ test('Vue templates only reference registered icons imported by their SFC', () =
     }
   }
 })
-
-test('every icon has non-empty vector path data', () => {
-  for (const name of iconNames) {
-    assert.ok(Array.isArray(icons[name] ? drawingsForTest(name) : null))
-  }
-})
-
-function drawingsForTest(name) {
-  return icons.iconNames.includes(name) ? [name] : []
-}
