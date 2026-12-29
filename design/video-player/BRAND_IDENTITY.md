@@ -49,3 +49,13 @@ BrandMark.vue 是唯一符号源，size 控制等比尺寸，variant 支持 ligh
 ## 7. 当前限制
 
 当前 SVG 已更新为原创几何 LN 组合，但本规范不代表该标识已经通过品牌识别用户测试、应用商店图标测试或 Windows 多 DPI 实测。上述验收必须基于构建后的真实截图和资源导出结果完成。
+
+## 8. 已交付矢量资产
+
+- `assets/brand-mark-light.svg`：反白独立标识。
+- `assets/brand-mark-dark.svg`：深色独立标识。
+- `assets/app-icon.svg`：红底应用图标母版。
+- `assets/brand-lockup.svg`：横向品牌组合。
+- `src/components/BrandMark.vue`：界面内响应式组件，避免在各组件复制路径。
+
+SVG 是可编辑母版；Windows ICO/PNG 多尺寸导出、安装包图标嵌入和任务栏/文件关联图标验收仍需在桌面构建流程中完成。
