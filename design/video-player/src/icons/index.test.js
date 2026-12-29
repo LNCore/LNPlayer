@@ -67,3 +67,10 @@ test('about dialog uses the shared BrandMark instead of a text glyph', () => {
   assert.match(source, /class="design-about-mark"><BrandMark/)
   assert.doesNotMatch(source, /class="design-about-mark">L</)
 })
+
+
+test('window minimize glyph is a single non-overlapping baseline slot', () => {
+  const source = readFileSync(resolve(here, './index.js'), 'utf8')
+  assert.match(source, /WindowMinimize:\s*\['M6\.5 15\.5v2h11v-2'\]/)
+  assert.doesNotMatch(source, /WindowMinimize:\s*\['M5\.5 15\.5h13'/)
+})
