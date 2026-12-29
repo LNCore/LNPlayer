@@ -109,3 +109,8 @@ body{min-width:0}
   .settings-main{padding:14px}
   .settings-footer{height:auto;min-height:56px}
 }
+
+.queue-context-menu{position:absolute;z-index:35;right:26px;top:42px;min-width:156px;padding:5px;border:1px solid #e1e4e8;border-radius:8px;background:#fff;box-shadow:0 10px 30px #1b24301f;display:flex;flex-direction:column;gap:2px}
+.queue-context-menu button{height:32px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:#434b56;text-align:left;font-size:11px}
+.queue-context-menu button:hover,.queue-context-menu button:focus-visible{background:#fcebed;color:#a52a36}
+.queue-context-menu button:focus-visible{outline:2px solid #d52b3a;outline-offset:-2px}
