@@ -65,6 +65,7 @@ export function createPlayerIcon(name) {
         const renderedSize = Number.parseFloat(props.size) || 24
         const targetWeight = renderedSize <= 14 ? 1.5 : renderedSize <= 16 ? 1.58 : renderedSize <= 18 ? 1.66 : renderedSize <= 20 ? 1.73 : 1.8
         const opticalStroke = targetWeight * 24 / renderedSize
+        const solidPaths = { Play: [0], Pause: [0, 1], SkipBack: [1], SkipForward: [1], PlayCircle: [1] }
         return h('svg', {
         xmlns: 'http://www.w3.org/2000/svg',
         class: 'ln-icon',
@@ -73,7 +74,7 @@ export function createPlayerIcon(name) {
         'stroke-linecap': 'round', 'stroke-linejoin': 'round',
         'aria-hidden': attrs['aria-label'] ? undefined : 'true',
         focusable: 'false', ...attrs
-        }, drawings[name].map((d, i) => h('path', { key: i, d })))
+        }, drawings[name].map((d, i) => h('path', solidPaths[name]?.includes(i) ? { key: i, d, fill: 'currentColor', stroke: 'none' } : { key: i, d })))
       }
     }
   })
