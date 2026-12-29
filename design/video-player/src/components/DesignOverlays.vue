@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { X, Copy, FileVideo, Film, AudioLines, Subtitles, AlertTriangle, FolderOpen, CheckCircle2, Info, ExternalLink } from 'lucide-vue-next'
-const props = defineProps({ kind: { type: String, required: true }, current: { type: Object, default: null }, queueCount: { type: Number, default: 0 } })
+const props = defineProps({ kind: { type: String, required: true }, current: { type: Object, default: null }, queueCount: { type: Number, default: 0 }, isPrototype: { type: Boolean, default: false } })
 const emit = defineEmits(['close','action'])
 const tab = ref('文件'), shotState=ref('success'), relinkState=ref('idle'), modalRef=ref(null)
 let previousFocus=null
@@ -56,7 +56,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey,true);nextTick((
           <p class="design-modal-note"><Info :size="15"/> 当前为产品设计占位，不代表正式版本或许可证声明。</p>
         </template>
       </div>
-      <footer class="design-modal-footer"><span>示例数据 · 不执行真实文件操作</span><button @click="emit('close')">关闭</button></footer>
+      <footer class="design-modal-footer"><span v-if="isPrototype">示例数据 · 不执行真实文件操作</span><button @click="emit('close')">关闭</button></footer>
     </section>
   </div>
 </template>
