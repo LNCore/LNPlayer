@@ -2703,3 +2703,145 @@ color: inherit;
     padding: 10px 14px;
   }
 }
+
+
+/* Brand and interaction finish pass — shared visual rules for the prototype. */
+:root {
+  --focus-ring: #356da8;
+  --focus-ring-soft: rgba(53,109,168,.18);
+  --surface-hover: #f5f6f8;
+  --surface-selected: #fff2f3;
+  --border-strong: #c8ced6;
+  --shadow-popover: 0 12px 32px rgba(23,31,43,.16);
+}
+:where(button,input,select,[tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.brand-mark {
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.settings-logo {
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.playlist-panel {
+  border-left: 1px solid #262d36;
+}
+.playlist-header {
+  min-height: 66px;
+}
+.queue-item {
+  transition: background-color .14s ease, border-color .14s ease, transform .14s ease;
+}
+.queue-item.active {
+  border-color: #e8aeb4;
+  background: #fff5f6;
+}
+.queue-item:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.queue-item-tools button {
+  min-width: 28px;
+  min-height: 28px;
+}
+.control-button,.play-button,.title-button,.quiet-icon {
+  transition: color .14s ease, background-color .14s ease, border-color .14s ease;
+}
+.control-button:focus-visible,.play-button:focus-visible {
+  outline-color: #f4a0a7;
+}
+.control-popover {
+  box-shadow: var(--shadow-popover);
+}
+.settings-nav button {
+  min-height: 40px;
+}
+.settings-nav button:focus-visible {
+  outline-offset: -2px;
+}
+.settings-section {
+  scroll-margin-top: 20px;
+}
+.settings-footer {
+  background: #fff;
+}
+.settings-actions button {
+  min-height: 36px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (max-width: 860px) {
+  .playlist-panel {
+    width: min(300px, 42vw);
+  }
+  .brand-area {
+    gap: 7px;
+  }
+  .window-title {
+    max-width: 180px;
+  }
+  .design-icon-audit-trigger,.design-preview-anchor {
+    display: none;
+  }
+  .volume-number {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .playlist-panel {
+    width: min(270px, 48vw);
+  }
+  .title-separator,.window-title,.preview-pill {
+    display: none;
+  }
+  .titlebar {
+    padding-left: 8px;
+  }
+  .title-actions {
+    gap: 0;
+  }
+  .window-buttons {
+    margin-left: 2px;
+    padding-right: 2px;
+  }
+  .window-buttons button {
+    width: 32px;
+  }
+  .control-dock {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .optional-control,.playing-label {
+    display: none;
+  }
+  .transport,.utility-controls {
+    gap: 2px;
+  }
+}
+@media (max-width: 460px) {
+  .playlist-panel {
+    position: absolute;
+    z-index: 25;
+    inset: 0 0 0 auto;
+    width: min(320px, 88vw);
+    box-shadow: -18px 0 48px rgba(0,0,0,.3);
+  }
+  .control-line {
+    gap: 4px;
+  }
+  .volume-slider {
+    width: 42px;
+  }
+  .utility-controls > .popup-anchor:nth-of-type(2) {
+    display: none;
+  }
+}
