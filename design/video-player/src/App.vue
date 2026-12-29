@@ -10,6 +10,7 @@ import BrandMark from './components/BrandMark.vue'
 import PlaylistPanel from './components/PlaylistPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
 import DesignOverlays from './components/DesignOverlays.vue'
+import IconAuditGallery from './components/IconAuditGallery.vue'
 
 const isDesignPreview = import.meta.env.DEV
 const demoItems = [
@@ -23,7 +24,7 @@ const currentId = ref(null)
 const current = computed(() => items.value.find(x => x.id === currentId.value) || null)
 const playing = ref(false), progress = ref(0), volume = ref(68), muted = ref(false)
 const playlistOpen = ref(true), settingsOpen = ref(false), fullscreen = ref(false), maximized = ref(false)
-const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref(''), previewState = ref('empty'), overlay = ref('')
+const menuOpen = ref(false), popup = ref(''), osd = ref(''), notice = ref(''), previewState = ref('empty'), overlay = ref(''), iconAuditOpen = ref(false)
 const repeatMode = ref('off'), speed = ref('1.0×'), search = ref(''), autoNext = ref(true), settingsState = ref({})
 const aspectRatio = ref('自动'), rotation = ref('0°'), lastAudibleVolume = ref(68), shuffleEnabled = ref(false)
 const elapsed = computed(() => formatTime(current.value ? Math.floor(current.value.duration * progress.value / 100) : 0))
@@ -67,6 +68,7 @@ function handleOverlayAction(action){if(action==='confirm-clear'){performClearQu
 function applySettings(settings) { settingsState.value={...settings};autoNext.value=settings.autoNext;speed.value=settings.speed||'1.0×';repeatMode.value=({'关闭':'off','列表循环':'all','单项循环':'one'})[settings.repeat]||'off';shuffleEnabled.value=Boolean(settings.shuffle);playlistOpen.value=settings.showPlaylist!==false; }
 function onKey(e) {
   if (settingsOpen.value) return
+  if (iconAuditOpen.value && e.key === 'Escape') { iconAuditOpen.value = false; e.preventDefault(); return }
   if(e.key==='Escape'){e.preventDefault();if(overlay.value)overlay.value='';else if(popup.value||menuOpen.value)closeTransient();else if(fullscreen.value)fullscreen.value=false;return}
   if(popup.value||menuOpen.value){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const root=document.querySelector('.stage-context, .control-popover');const buttons=[...(root?.querySelectorAll('button:not(:disabled)')||[])];if(buttons.length){const index=buttons.indexOf(document.activeElement);buttons[(index+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()}return}if(e.key==='Enter'&&document.activeElement?.tagName==='BUTTON'){e.preventDefault();document.activeElement.click();return}if(e.key==='Tab')return}
   if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName) || e.altKey || e.ctrlKey || e.metaKey) return
@@ -88,6 +90,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
         <button v-if="isDesignPreview" class="title-button" aria-label="载入演示视频" title="载入演示视频" @click.stop="loadDemo"><FolderOpen :size="16"/></button>
         <button class="title-button" aria-label="打开设置" title="设置" @click.stop="settingsOpen=true"><Settings :size="16"/></button>
         <button class="title-button" aria-label="媒体信息" title="媒体信息" @click.stop="overlay='media'"><Info :size="16"/></button>
+        <button v-if="isDesignPreview" class="title-button design-icon-audit-trigger" aria-label="打开原创图标审查" title="原创图标审查" @click.stop="iconAuditOpen=true">图标审查</button>
         <div v-if="isDesignPreview" class="popup-anchor design-preview-anchor"><button class="title-button design-preview-trigger" aria-label="打开设计状态预览" @click.stop="openPopup('states')">设计预览</button><div v-if="popup==='states'" class="control-popover more-menu design-state-menu" @click.stop><b>主窗口状态</b><button @click="previewScenario('empty')">空播放器</button><button @click="loadDemo();closeTransient()">正常播放队列</button><button @click="loadMissingDemo();closeTransient()">失效文件队列</button><button @click="loadLongDemo();closeTransient()">长列表（36 项）</button><button @click="previewScenario('loading')">正在加载</button><button @click="previewScenario('buffering')">正在缓冲</button><button @click="previewScenario('error')">解码失败</button><button @click="previewScenario('noVideo')">无视频流</button><button @click="previewScenario('deviceLost')">输出设备丢失</button><button @click="previewScenario('frozen')">画面冻结</button></div></div>
         <div class="window-buttons"><button aria-label="最小化窗口" title="最小化窗口" @click.stop="notify('最小化操作由 Qt 桌面窗口宿主执行。')"><Minus :size="16"/></button><button :aria-label="maximized?'还原窗口':'最大化窗口'" :title="maximized?'还原窗口':'最大化窗口'" @click.stop="toggleMaximized"><component :is="maximized?Restore:Maximize" :size="14"/></button><button class="window-close" aria-label="关闭窗口" title="关闭窗口" @click.stop="notify('关闭操作由 Qt 桌面窗口宿主执行。')"><X :size="16"/></button></div>
       </div>
@@ -164,6 +167,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
 
     <footer class="statusbar"><span><span class="status-light"></span>{{ current ? (playing?'演示播放中':'已载入演示媒体') : '就绪' }}</span><span class="status-right">{{ current ? '媒体参数为演示数据' : '本地视频播放器' }} <span v-if="isDesignPreview" class="status-divider">·</span><span v-if="isDesignPreview">Vue 3 交互原型</span></span></footer>
     <div v-if="notice" class="notice-toast" role="status" aria-live="polite"><Info :size="16"/>{{ notice }}<button aria-label="关闭提示" @click="notice=''"><X :size="14"/></button></div>
+    <IconAuditGallery v-if="iconAuditOpen" @close="iconAuditOpen=false"/>
     <SettingsPanel v-if="settingsOpen" :is-prototype="isDesignPreview" :auto-next="autoNext" :settings="settingsState" @update:auto-next="autoNext=$event" @apply="applySettings" @close="settingsOpen=false"/>
     <DesignOverlays v-if="overlay" :is-prototype="isDesignPreview" :kind="overlay" :current="current" :queue-count="items.length" @close="overlay=''" @action="handleOverlayAction"/>
   </main>
