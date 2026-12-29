@@ -2563,7 +2563,7 @@ color: inherit;
 }
 .icon-audit-state-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   margin-top: 8px;
 }
@@ -2580,6 +2580,25 @@ color: inherit;
 .icon-audit-state.light {
   background: #f5f6f8;
   color: #68707c;
+}
+.icon-audit-state.hover {
+  background: #eef0f3;
+  color: #202228;
+}
+.icon-audit-state.pressed {
+  background: #e2e5e9;
+  color: #202228;
+  transform: translateY(1px);
+}
+.icon-audit-state.focus {
+  background: #fff;
+  color: #202228;
+  outline: 2px solid #356da8;
+  outline-offset: -2px;
+}
+.icon-audit-state.disabled {
+  background: #f5f6f8;
+  color: #a5abb4;
 }
 .icon-audit-state.dark {
   background: #171c24;
