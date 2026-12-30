@@ -102,16 +102,15 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
   <section ref="dialogRef" class="settings-window settings-window-expanded" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" @keydown.tab="trapTab">
     <header class="settings-header">
       <div class="settings-title"><span class="settings-logo"><BrandMark :size="18" /></span><div><b id="settings-dialog-title">播放器设置</b><small>配置你的播放体验</small></div></div>
-      <div class="settings-header-actions"><span v-if="isPrototype" class="prototype-label">交互原型 · 不写入配置</span><button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button></div>
+      <button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button>
     </header>
     <div class="settings-layout">
       <nav class="settings-nav" aria-label="设置分类">
         <span class="nav-overline">偏好设置</span>
         <button v-for="g in groups" :key="g.name" :class="{active:active===g.name}" :aria-current="active===g.name?'page':undefined" @click="active=g.name"><component :is="g.icon" :size="16"/>{{g.name}}</button>
-        <div class="settings-nav-foot">LNPlayer 桌面播放器<br/>设置预览</div>
       </nav>
       <main class="settings-main" :key="active">
-        <div class="settings-page-title"><div><h2>{{active}}</h2><p>{{page.desc}}</p></div><span>{{String(groups.findIndex(x=>x.name===active)+1).padStart(2,'0')}} <i>/ 10</i></span></div>
+        <div class="settings-page-title"><div><h2>{{active}}</h2><p>{{page.desc}}</p></div></div>
 
         <template v-if="active==='常规'">
           <section class="settings-section"><h3>启动与恢复</h3>
@@ -236,7 +235,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
         </template>
       </main>
     </div>
-    <footer class="settings-footer"><span class="settings-footer-note">更改仅保存在原型内存中 · Qt 配置由桌面版本管理</span><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用（原型状态）</span><button class="secondary-button" @click="reset"><RotateCcw :size="14"/> 恢复当前分类默认值</button><button class="secondary-button" @click="close">关闭</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="16"/> 应用</button></div></footer>
+    <footer class="settings-footer"><span class="settings-footer-note">更改仅保存在原型内存中 · Qt 配置由桌面版本管理</span><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用（原型状态）</span><button class="secondary-button" @click="reset"><RotateCcw :size="14"/> 恢复当前分类默认值</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="16"/> 应用</button></div></footer>
     <div v-if="discardConfirm" class="settings-confirm-backdrop"><section class="settings-confirm" role="alertdialog" aria-modal="true" aria-labelledby="discard-title"><h3 id="discard-title">放弃未应用的更改？</h3><p>当前设置尚未应用。关闭后，这些更改将不会保留。</p><div><button class="secondary-button" @click="discardConfirm=false">继续编辑</button><button class="primary-button" @click="discardChanges">放弃更改</button></div></section></div>
   </section>
 </div>
