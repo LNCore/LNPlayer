@@ -262,3 +262,28 @@ test('settings navigation consolidates categories and removes low-value performa
   assert.match(component, /active==='字幕与音频'[\s\S]*?subtitleEnabled/)
   assert.match(component, /恢复默认值/)
 })
+
+test('settings use progressive disclosure for secondary video and subtitle controls', () => {
+  const component = readFileSync(resolve(here, '../components/SettingsPanel.vue'), 'utf8')
+  assert.match(component, /v-if="draft\.autoHide"[\s\S]*?setting-hide-delay/)
+  assert.match(component, /v-if="advancedVideo"[\s\S]*?key:'brightness'[\s\S]*?key:'denoise'/)
+  assert.match(component, /:aria-expanded="advancedVideo"/)
+  assert.match(component, /<template v-if="draft\.subtitleEnabled">[\s\S]*?setting-font[\s\S]*?setting-delay/)
+})
+
+test('resetting keyboard shortcuts restores the actual default map', () => {
+  const component = readFileSync(resolve(here, '../components/SettingsPanel.vue'), 'utf8')
+  assert.match(component, /const defaultShortcutMap=Object\.fromEntries\(shortcuts\)/)
+  assert.match(component, /shortcutMap=ref\(\{\.\.\.defaultShortcutMap,[\s\S]*?props\.settings\.shortcuts/)
+  assert.match(component, /shortcutMap\.value=\{\.\.\.defaultShortcutMap\}/)
+  assert.doesNotMatch(component, /shortcutMap\.value=\{\}/)
+})
+
+test('settings grid adapts to available content width and keeps advanced controls aligned', () => {
+  const css = readFileSync(resolve(here, '../style.css'), 'utf8')
+  assert.match(css, /\.settings-main\s*\{[^}]*container-type:\s*inline-size/)
+  assert.match(css, /@container\s*\(max-width:\s*560px\)/)
+  assert.match(css, /\.settings-grid \.settings-advanced-filters\s*\{[^}]*display:\s*grid/)
+  assert.match(css, /\.settings-grid \.settings-disclosure\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/)
+})
+
