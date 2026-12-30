@@ -217,3 +217,17 @@ test('redundant player labels and duplicate playlist commands stay removed', () 
     assert.ok(!css.includes(staleSelector), `obsolete CSS selector remains: ${staleSelector}`)
   }
 })
+
+
+test('settings dialog is compact and does not duplicate the active sidebar category', () => {
+  const component = readFileSync(resolve(here, '../components/SettingsPanel.vue'), 'utf8')
+  const css = readFileSync(resolve(here, '../style.css'), 'utf8')
+  assert.match(component, /<nav class="settings-nav"/)
+  assert.match(component, /:class="\{active:active===g\.name\}"/)
+  assert.doesNotMatch(component, /settings-page-title|\{\{active\}\}|page\.desc/)
+  assert.doesNotMatch(component, /BrandMark/)
+  assert.match(css, /\.settings-window-expanded\s*\{\s*width:min\(820px,/)
+  assert.match(css, /height:min\(620px,/)
+  assert.match(css, /\.settings-nav\s*\{\s*width:180px;/)
+  assert.doesNotMatch(css, /\.settings-page-title/)
+})
