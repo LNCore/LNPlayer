@@ -729,13 +729,6 @@ button:disabled {
   display:flex;
   gap:2px
 }
-.section-eyebrow {
-  font-size:10px;
-  font-weight:700;
-  color:#9299a4;
-  letter-spacing:.7px;
-  text-transform:uppercase
-}
 .queue-search {
   height:35px;
   margin:0 14px 10px;
@@ -766,13 +759,6 @@ button:disabled {
   color:#8a919b;
   display:grid;
   place-items:center
-}
-.queue-summary {
-  display:flex;
-  justify-content:space-between;
-  padding:0 16px 9px;
-  color:#8b929d;
-  font-size:10px
 }
 .queue-summary b {
   color:#515965;
@@ -1108,14 +1094,6 @@ button:disabled {
   color:#b12835;
   font-weight:650
 }
-.settings-nav-foot {
-  margin-top:auto;
-  padding:12px 9px 0;
-  border-top:1px solid #e6e8eb;
-  color:#a0a6ae;
-  font-size:9px;
-  line-height:1.7
-}
 .settings-main {
   flex:1;
   min-width:0;
@@ -1139,16 +1117,6 @@ button:disabled {
   font-size:11px;
   color:#858d98;
   margin:0
-}
-.settings-page-title>span {
-  font-size:11px;
-  color:#b52b37;
-  font-weight:700
-}
-.settings-page-title i {
-  font-style:normal;
-  color:#a4aab2;
-  font-weight:500
 }
 .settings-section h3 {
   font-size:12px;
@@ -1462,18 +1430,6 @@ kbd {
 .settings-window-expanded {
   width:min(1040px,calc(100vw - 40px));
   height:min(760px,calc(100vh - 40px))
-}
-.settings-header-actions {
-  display:flex;
-  align-items:center;
-  gap:14px
-}
-.prototype-label {
-  font-size:10px;
-  color:#858d98;
-  background:#f4f5f7;
-  border-radius:5px;
-  padding:5px 8px
 }
 .settings-main {
   scrollbar-gutter:stable
