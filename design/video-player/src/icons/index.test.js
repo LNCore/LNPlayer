@@ -231,3 +231,19 @@ test('settings dialog is compact and does not duplicate the active sidebar categ
   assert.match(css, /\.settings-nav\s*\{\s*width:180px;/)
   assert.doesNotMatch(css, /\.settings-page-title/)
 })
+
+
+test('settings pages contain actionable controls without redundant explanations or mock status panels', () => {
+  const component = readFileSync(resolve(here, '../components/SettingsPanel.vue'), 'utf8')
+  const css = readFileSync(resolve(here, '../style.css'), 'utf8')
+  for (const stale of ['<small>', 'info-row', 'theme-fixed-choice', 'settings-footer-note', '当前运行时诊断', '播放中轨道状态', '能力与故障回退']) {
+    assert.ok(!component.includes(stale), `settings retains redundant or non-actionable UI: ${stale}`)
+  }
+  for (const id of ['setting-renderer', 'setting-decode', 'setting-vsync']) {
+    assert.ok(component.includes(`id="${id}"`), `missing actionable video output control: ${id}`)
+  }
+  assert.match(component, /v-if="recording" class="settings-note"/)
+  for (const selector of ['.theme-fixed-choice', '.theme-swatch', '.settings-footer-note']) {
+    assert.ok(!css.includes(selector), `obsolete settings style remains: ${selector}`)
+  }
+})
