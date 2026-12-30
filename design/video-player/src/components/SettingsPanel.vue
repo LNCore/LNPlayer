@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, PlayCircle, Camera, Settings2, Search, RotateCcw } from '../icons/index.js'
+import { X, Check, Monitor, Captions, Keyboard, PlayCircle, Camera, Settings2, Search, RotateCcw } from '../icons/index.js'
 
 const props=defineProps({autoNext:{type:Boolean,default:true},settings:{type:Object,default:()=>({})}})
 const emit=defineEmits(['close','update:auto-next','apply'])
