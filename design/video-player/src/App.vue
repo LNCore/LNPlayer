@@ -126,6 +126,7 @@ function onKey(e) {
     else if (fullscreen.value) fullscreen.value = false
     return
   }
+  if (overlay.value) return
   if (popup.value || menuOpen.value) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
@@ -142,7 +143,7 @@ function onKey(e) {
       document.activeElement.click()
       return
     }
-    if (e.key === 'Tab') return
+    return
   }
   if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName)) return
   const pressed = normalizeShortcut(eventShortcut(e))
