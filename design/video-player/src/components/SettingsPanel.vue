@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, Search, RotateCcw } from '../icons/index.js'
+import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Search, RotateCcw } from '../icons/index.js'
 
 const props=defineProps({autoNext:{type:Boolean,default:true},settings:{type:Object,default:()=>({})}})
 const emit=defineEmits(['close','update:auto-next','apply'])
@@ -110,12 +110,12 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
 
         <template v-if="active==='常规'">
           <section class="settings-section"><h3>启动与恢复</h3>
-            <label class="setting-toggle"><span><b>记住窗口大小与位置</b><small>下次启动时恢复窗口布局</small></span><input type="checkbox" :checked="draft.rememberWindow" @change="set('rememberWindow',$event.target.checked)"/></label>
-            <label class="setting-toggle"><span><b>记住每个视频的播放位置</b><small>重新打开视频时从上次位置继续</small></span><input type="checkbox" :checked="draft.rememberPosition" @change="set('rememberPosition',$event.target.checked)"/></label>
-            <label class="setting-toggle"><span><b>恢复上次播放队列</b><small>启动时恢复退出前的队列，不自动开始播放</small></span><input type="checkbox" :checked="draft.openLastQueue" @change="set('openLastQueue',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>记住窗口大小与位置</b></span><input type="checkbox" :checked="draft.rememberWindow" @change="set('rememberWindow',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>记住每个视频的播放位置</b></span><input type="checkbox" :checked="draft.rememberPosition" @change="set('rememberPosition',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>恢复上次播放队列</b></span><input type="checkbox" :checked="draft.openLastQueue" @change="set('openLastQueue',$event.target.checked)"/></label>
           </section>
           <section class="settings-section"><h3>操作确认</h3>
-            <label class="setting-toggle"><span><b>清空队列前确认</b><small>避免误操作清除当前会话队列</small></span><input type="checkbox" :checked="draft.confirmClear" @change="set('confirmClear',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>清空队列前确认</b></span><input type="checkbox" :checked="draft.confirmClear" @change="set('confirmClear',$event.target.checked)"/></label>
           </section>
         </template>
 
@@ -123,19 +123,19 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
           <section class="settings-section"><h3>默认播放行为</h3>
             <div class="setting-field"><label for="setting-speed">默认播放速度</label><select id="setting-speed" :value="draft.speed" @change="set('speed',$event.target.value)"><option>0.5×</option><option>0.75×</option><option>1.0×</option><option>1.25×</option><option>1.5×</option><option>2.0×</option></select></div>
             <div class="setting-field"><label for="setting-repeat">默认循环模式</label><select id="setting-repeat" :value="draft.repeat" @change="set('repeat',$event.target.value)"><option>关闭</option><option>列表循环</option><option>单项循环</option></select></div>
-            <label class="setting-toggle"><span><b>播放结束后自动播放下一个</b><small>到达队列末尾时遵循循环模式</small></span><input type="checkbox" :checked="draft.autoNext" @change="set('autoNext',$event.target.checked)"/></label>
-            <label class="setting-toggle"><span><b>随机播放</b><small>在当前队列中随机选择下一项</small></span><input type="checkbox" :checked="draft.shuffle" @change="set('shuffle',$event.target.checked)"/></label>
-            <label class="setting-toggle"><span><b>记住音量</b><small>下次启动时恢复上次音量</small></span><input type="checkbox" :checked="draft.rememberVolume" @change="set('rememberVolume',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>播放结束后自动播放下一个</b></span><input type="checkbox" :checked="draft.autoNext" @change="set('autoNext',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>随机播放</b></span><input type="checkbox" :checked="draft.shuffle" @change="set('shuffle',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>记住音量</b></span><input type="checkbox" :checked="draft.rememberVolume" @change="set('rememberVolume',$event.target.checked)"/></label>
           </section>
         </template>
 
         <template v-else-if="active==='界面'">
           <section class="settings-section"><h3>窗口与外观</h3>
-            <div class="setting-field"><label>界面主题</label><div class="theme-fixed-choice"><span class="theme-swatch"></span><strong>浅色 · 红白</strong><small>首发版本 · 统一视觉主题</small></div></div>
-            <label class="setting-toggle"><span><b>默认显示播放列表</b><small>打开播放器时显示右侧队列面板</small></span><input type="checkbox" :checked="draft.showPlaylist" @change="set('showPlaylist',$event.target.checked)"/></label>
-            <label class="setting-toggle"><span><b>自动隐藏播放控制栏</b><small>鼠标离开控制区域后隐藏</small></span><input type="checkbox" :checked="draft.autoHide" @change="set('autoHide',$event.target.checked)"/></label>
+            
+            <label class="setting-toggle"><span><b>默认显示播放列表</b></span><input type="checkbox" :checked="draft.showPlaylist" @change="set('showPlaylist',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>自动隐藏播放控制栏</b></span><input type="checkbox" :checked="draft.autoHide" @change="set('autoHide',$event.target.checked)"/></label>
             <div class="setting-field"><label for="setting-hide-delay">控制栏隐藏延迟</label><select id="setting-hide-delay" :value="draft.autoHideDelay" @change="set('autoHideDelay',$event.target.value)"><option>1 秒</option><option>2 秒</option><option>3 秒</option><option>5 秒</option><option>永不</option></select></div>
-            <label class="setting-toggle"><span><b>窗口始终置顶</b><small>让播放器窗口保持在其他窗口上方</small></span><input type="checkbox" :checked="draft.alwaysOnTop" @change="set('alwaysOnTop',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>窗口始终置顶</b></span><input type="checkbox" :checked="draft.alwaysOnTop" @change="set('alwaysOnTop',$event.target.checked)"/></label>
           </section>
           <section class="settings-section"><h3>鼠标行为</h3>
             <div class="setting-field"><label for="setting-wheel">滚轮行为</label><select id="setting-wheel" :value="draft.mouseWheel" @change="set('mouseWheel',$event.target.value)"><option>调节音量</option><option>±5 秒定位</option><option>画面缩放</option></select></div>
@@ -144,16 +144,10 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
         </template>
 
         <template v-else-if="active==='视频输出'">
-          <section class="settings-section"><h3>渲染路径</h3>
-            <div class="info-row"><span>Windows 视频渲染器</span><b>{{draft.renderer}}</b></div>
-            <div class="info-row"><span>垂直同步</span><b>{{draft.vsync}}</b></div>
-            <div class="info-row"><span>硬件解码策略</span><b>{{draft.decode}}</b></div>
-            <p class="settings-note"><Info :size="16"/> 当前原型不读取运行时设备。渲染器、解码器与设备状态必须由 Qt/Core 实际检测后显示。</p>
-          </section>
-          <section class="settings-section"><h3>能力与故障回退</h3>
-            <div class="info-row"><span>硬件解码不可用</span><b>回退软件解码并显示原因</b></div>
-            <div class="info-row"><span>渲染器初始化失败</span><b>显示错误详情与重试入口</b></div>
-            <div class="info-row"><span>设备丢失</span><b>尝试重建设备并反馈结果</b></div>
+          <section class="settings-section"><h3>视频输出</h3>
+            <div class="setting-field"><label for="setting-renderer">视频渲染器</label><select id="setting-renderer" :value="draft.renderer" @change="set('renderer',$event.target.value)"><option>自动选择</option><option>Direct3D 11（Windows）</option><option>Direct3D 12（Windows）</option></select></div>
+            <div class="setting-field"><label for="setting-decode">硬件解码</label><select id="setting-decode" :value="draft.decode" @change="set('decode',$event.target.value)"><option>自动选择</option><option>启用</option><option>禁用</option></select></div>
+            <div class="setting-field"><label for="setting-vsync">垂直同步</label><select id="setting-vsync" :value="draft.vsync" @change="set('vsync',$event.target.value)"><option>自动</option><option>启用</option><option>禁用</option></select></div>
           </section>
         </template>
 
@@ -166,14 +160,14 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
           </section>
           <section class="settings-section"><h3>图像滤镜</h3>
             <div v-for="f in [{key:'brightness',label:'亮度'},{key:'contrast',label:'对比度'},{key:'saturation',label:'饱和度'},{key:'hue',label:'色调'},{key:'sharpen',label:'锐化'},{key:'denoise',label:'降噪'}]" :key="f.key" class="setting-range"><label :for="'filter-'+f.key">{{f.label}}</label><input :id="'filter-'+f.key" type="range" min="-100" max="100" :value="draft[f.key]" @input="set(f.key,Number($event.target.value))"/><output>{{draft[f.key]}}</output></div>
-            <label class="setting-toggle"><span><b>灰度</b><small>将画面转换为黑白效果</small></span><input type="checkbox" :checked="draft.grayscale" @change="set('grayscale',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>灰度</b></span><input type="checkbox" :checked="draft.grayscale" @change="set('grayscale',$event.target.checked)"/></label>
           </section>
         </template>
 
         <template v-else-if="active==='字幕'">
           <section class="settings-section"><h3>字幕加载</h3>
-            <label class="setting-toggle"><span><b>启用字幕</b><small>允许显示当前媒体的字幕轨道</small></span><input type="checkbox" :checked="draft.subtitleEnabled" @change="set('subtitleEnabled',$event.target.checked)"/></label>
-            <label class="setting-toggle"><span><b>自动加载同名外挂字幕</b><small>从视频所在目录查找同名字幕文件</small></span><input type="checkbox" :checked="draft.autoSubtitle" @change="set('autoSubtitle',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>启用字幕</b></span><input type="checkbox" :checked="draft.subtitleEnabled" @change="set('subtitleEnabled',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>自动加载同名外挂字幕</b></span><input type="checkbox" :checked="draft.autoSubtitle" @change="set('autoSubtitle',$event.target.checked)"/></label>
             <div class="setting-field"><label for="setting-encoding">字幕编码</label><select id="setting-encoding" :value="draft.subtitleEncoding" @change="set('subtitleEncoding',$event.target.value)"><option>自动检测</option><option>UTF-8</option><option>GB18030</option><option>Big5</option></select></div>
           </section>
           <section class="settings-section"><h3>字幕样式与同步</h3>
@@ -190,9 +184,9 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
             <div class="setting-field"><label for="setting-audio-language">首选语言</label><select id="setting-audio-language" :value="draft.audioLanguage" @change="set('audioLanguage',$event.target.value)"><option>跟随媒体首选语言</option><option>中文</option><option>English</option><option>日语</option><option>不指定</option></select></div>
             <div class="setting-field"><label for="setting-audio-track">默认音轨选择</label><select id="setting-audio-track" :value="draft.preferredAudio" @change="set('preferredAudio',$event.target.value)"><option>自动选择</option><option>优先默认轨道</option><option>优先高质量轨道</option></select></div>
             <div class="setting-field"><label for="setting-channel">声道布局</label><select id="setting-channel" :value="draft.channel" @change="set('channel',$event.target.value)"><option>自动</option><option>立体声</option><option>5.1 环绕声</option><option>7.1 环绕声</option></select></div>
-            <p class="settings-note"><Info :size="16"/> 本页只定义视频文件内嵌音轨偏好，不提供独立音乐库或音频播放器功能。实际可用声道由系统音频后端决定。</p>
+            
           </section>
-          <section class="settings-section"><h3>播放中轨道状态</h3><div class="info-row"><span>当前媒体无音轨</span><b>禁用轨道选择并提示原因</b></div><div class="info-row"><span>轨道切换失败</span><b>保留原轨道并显示错误</b></div></section>
+          
         </template>
 
         <template v-else-if="active==='快捷键'">
@@ -201,7 +195,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
             <div v-for="item in filteredShortcuts" :key="item[0]" class="shortcut-line"><span>{{item[0]}}</span><kbd>{{shortcutMap[item[0]]||item[1]}}</kbd><button class="shortcut-edit" :class="{recording:recording===item[0]}" @click="beginRecord(item[0])">{{recording===item[0]?'请按下组合键':'更改'}}</button></div>
             <p v-if="recording" class="settings-note">正在录制「{{recording}}」快捷键。按 Esc 取消；按下组合键完成录制。</p><p v-if="shortcutConflict" class="settings-error" role="alert">{{shortcutConflict}}</p>
             <div v-if="!filteredShortcuts.length" class="settings-empty"><b>没有匹配的快捷键</b><p>请尝试其他操作名称或按键。</p></div>
-            <p class="settings-note"><Info :size="16"/> 修改后点击“应用”保存原型状态。重复映射会被阻止；Esc 可取消当前录制。</p>
+            
           </section>
         </template>
 
@@ -213,23 +207,18 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
           <section class="settings-section"><h3>保存位置与命名</h3>
             <div class="setting-field"><label for="setting-directory">默认保存目录</label><input id="setting-directory" class="setting-text-input" :value="draft.shotDirectory" @input="set('shotDirectory',$event.target.value)"/></div>
             <div class="setting-field"><label for="setting-pattern">文件命名模板</label><input id="setting-pattern" class="setting-text-input" :value="draft.shotPattern" @input="set('shotPattern',$event.target.value)"/></div>
-            <p class="settings-note"><Info :size="16"/> 原型不访问本地文件系统；桌面端需在目录不可写或截图失败时显示明确错误和重试入口。</p>
+            
           </section>
         </template>
 
         <template v-else>
-          <section class="settings-section"><h3>当前运行时诊断</h3>
-            <div class="info-row"><span>渲染器</span><b>由 Qt 运行时报告</b></div>
-            <div class="info-row"><span>解码器</span><b>由 Core / FFmpeg 报告</b></div>
-            <div class="info-row"><span>视频分辨率</span><b>无媒体时显示 —</b></div>
-            <div class="info-row"><span>帧率 / 丢帧</span><b>仅在有可靠统计接口时显示</b></div>
-            <div class="info-row"><span>硬件解码</span><b>显示实际选择及回退原因</b></div>
+          <section class="settings-section"><h3>诊断</h3>
+            <div class="setting-field"><label for="setting-diagnostics">信息详细程度</label><select id="setting-diagnostics" :value="draft.diagnostics" @change="set('diagnostics',$event.target.value)"><option>精简</option><option>标准</option><option>详细</option></select></div>
           </section>
-          <section class="settings-section"><h3>诊断信息等级</h3><div class="setting-field"><label for="setting-diagnostics">信息详细程度</label><select id="setting-diagnostics" :value="draft.diagnostics" @change="set('diagnostics',$event.target.value)"><option>精简</option><option>标准</option><option>详细</option></select></div><p class="settings-note"><AlertCircle :size="16"/> 不展示虚构的 FPS、GPU 占用、温度或缓存数据。诊断值必须来自可验证的运行时接口。</p></section>
         </template>
       </main>
     </div>
-    <footer class="settings-footer"><span class="settings-footer-note">更改仅保存在原型内存中 · Qt 配置由桌面版本管理</span><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用（原型状态）</span><button class="secondary-button" @click="reset"><RotateCcw :size="14"/> 恢复当前分类默认值</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="16"/> 应用</button></div></footer>
+    <footer class="settings-footer"><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用</span><button class="secondary-button" @click="reset"><RotateCcw :size="14"/> 恢复当前分类默认值</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="16"/> 应用</button></div></footer>
     <div v-if="discardConfirm" class="settings-confirm-backdrop"><section class="settings-confirm" role="alertdialog" aria-modal="true" aria-labelledby="discard-title"><h3 id="discard-title">放弃未应用的更改？</h3><p>当前设置尚未应用。关闭后，这些更改将不会保留。</p><div><button class="secondary-button" @click="discardConfirm=false">继续编辑</button><button class="primary-button" @click="discardChanges">放弃更改</button></div></section></div>
   </section>
 </div>
