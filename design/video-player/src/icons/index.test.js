@@ -287,3 +287,27 @@ test('settings grid adapts to available content width and keeps advanced control
   assert.match(css, /\.settings-grid \.settings-disclosure\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/)
 })
 
+
+
+test('compact optical variants cover dense high-frequency controls', () => {
+  const source = readFileSync(resolve(here, './index.js'), 'utf8')
+  const compact = source.match(/const compactDrawings = \{([\s\S]*?)\n\}/)?.[1] || ''
+  for (const name of ['ListVideo', 'Subtitles', 'AudioLines', 'MoreHorizontal', 'Settings', 'Volume2', 'VolumeX', 'AlertTriangle', 'Keyboard']) {
+    assert.match(compact, new RegExp('^\\s*' + name + ':', 'm'), name + ' needs a dedicated compact path')
+  }
+  assert.match(compact, /AlertCircle: \['M12 3\.5a8\.5 8\.5 0 1 0 0 17 8\.5 8\.5 0 0 0 0-17z'/)
+})
+
+test('icon audit gallery uses real browser interaction states rather than static state swatches', () => {
+  const gallery = readFileSync(resolve(here, '../components/IconAuditGallery.vue'), 'utf8')
+  const css = readFileSync(resolve(here, '../style.css'), 'utf8')
+  assert.match(gallery, /class="icon-audit-state hover"/)
+  assert.match(gallery, /class="icon-audit-state pressed"/)
+  assert.match(gallery, /class="icon-audit-state focus"/)
+  assert.match(gallery, /class="icon-audit-state disabled" disabled/)
+  assert.match(gallery, /aria-pressed="true"/)
+  assert.match(css, /\.icon-audit-state\.hover:hover/)
+  assert.match(css, /\.icon-audit-state\.pressed:active/)
+  assert.match(css, /\.icon-audit-state\.focus:focus-visible/)
+  assert.match(css, /\.icon-audit-state\.disabled:disabled/)
+})
