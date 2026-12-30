@@ -2616,3 +2616,92 @@ color: inherit;
   .control-dock { gap: 4px; }
   .control-button { min-width: 30px; padding-left: 5px; padding-right: 5px; }
 }
+
+/* Settings layout: consistent two-column alignment and compact vertical rhythm. */
+.settings-main {
+  padding:22px 24px;
+}
+.settings-section.settings-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:22px;
+  align-content:start;
+  margin-bottom:18px;
+}
+.settings-section.settings-grid > h3 {
+  grid-column:1 / -1;
+  margin:0 0 8px;
+  padding:0 0 9px;
+  border-bottom:1px solid #eceef1;
+  font-size:12px;
+  line-height:18px;
+  font-weight:650;
+  color:#343a43;
+}
+.settings-grid .setting-toggle {
+  min-width:0;
+  min-height:46px;
+  gap:12px;
+}
+.settings-grid .setting-field {
+  min-width:0;
+  min-height:48px;
+  gap:8px;
+}
+.settings-grid .setting-field label {
+  min-width:0;
+  line-height:1.4;
+}
+.settings-grid .setting-field select,
+.settings-grid .setting-field .setting-text-input {
+  width:56%;
+  min-width:0;
+  max-width:190px;
+  flex:none;
+}
+.settings-grid .setting-range {
+  min-width:0;
+  grid-template-columns:minmax(58px,auto) minmax(60px,1fr) 38px;
+  column-gap:9px;
+}
+.settings-grid > .shortcut-search,
+.settings-grid > .shortcut-line,
+.settings-grid > .settings-note,
+.settings-grid > .settings-error,
+.settings-grid > .settings-empty,
+.settings-grid > .setting-ratio-fields {
+  grid-column:1 / -1;
+}
+.settings-grid > .setting-ratio-fields > div {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.settings-grid > .setting-ratio-fields input {
+  width:88px;
+  min-width:0;
+}
+.settings-section.settings-grid + .settings-section.settings-grid {
+  padding-top:16px;
+  border-top:1px solid #eceef1;
+}
+@media (max-width:700px) {
+  .settings-section.settings-grid {
+    grid-template-columns:minmax(0,1fr);
+    column-gap:0;
+  }
+  .settings-section.settings-grid > h3,
+  .settings-grid > .shortcut-search,
+  .settings-grid > .shortcut-line,
+  .settings-grid > .settings-note,
+  .settings-grid > .settings-error,
+  .settings-grid > .settings-empty,
+  .settings-grid > .setting-ratio-fields {
+    grid-column:1;
+  }
+  .settings-grid .setting-field select,
+  .settings-grid .setting-field .setting-text-input {
+    width:58%;
+  }
+}
+
