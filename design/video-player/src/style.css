@@ -2400,18 +2400,31 @@ color: inherit;
   align-items: center;
   justify-content: center;
   gap: 5px;
+  padding: 0 4px;
+  border: 1px solid transparent;
   border-radius: 6px;
+  font: inherit;
   font-size: 10px;
+  cursor: pointer;
+  transition: background-color .12s ease, color .12s ease, border-color .12s ease;
 }
 .icon-audit-state.light {
   background: #f5f6f8;
   color: #68707c;
 }
 .icon-audit-state.hover {
+  background: #f5f6f8;
+  color: #68707c;
+}
+.icon-audit-state.hover:hover {
   background: #eef0f3;
   color: #202228;
 }
 .icon-audit-state.pressed {
+  background: #f5f6f8;
+  color: #68707c;
+}
+.icon-audit-state.pressed:active {
   background: #e2e5e9;
   color: #202228;
   transform: translateY(1px);
@@ -2419,18 +2432,26 @@ color: inherit;
 .icon-audit-state.focus {
   background: #fff;
   color: #202228;
+}
+.icon-audit-state.focus:focus-visible {
   outline: 2px solid #356da8;
   outline-offset: -2px;
 }
-.icon-audit-state.disabled {
+.icon-audit-state.disabled,
+.icon-audit-state.disabled:disabled {
   background: #f5f6f8;
   color: #a5abb4;
+  cursor: not-allowed;
 }
 .icon-audit-state.dark {
   background: #171c24;
   color: #c3c9d1;
 }
 .icon-audit-state.selected {
+  background: #f5f6f8;
+  color: #68707c;
+}
+.icon-audit-state.selected[aria-pressed="true"] {
   background: #fcebed;
   color: #c52b39;
 }
