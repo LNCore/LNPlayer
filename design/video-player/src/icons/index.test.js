@@ -181,10 +181,24 @@ test('menu arrow navigation starts at the correct edge when focus is outside the
 })
 
 
-test('Settings gear uses a centered inset eight-tooth outline', () => {
+test('Settings gear has rotationally symmetric eight-tooth geometry without corrective transforms', () => {
   const source = readFileSync(resolve(here, './index.js'), 'utf8')
-  assert.match(source, /Settings:\s*\['M10 2\.75h4l/)
-  assert.match(source, /name === 'Settings' \? 'translate\(0\.72 0\.72\) scale\(0\.94\)'/)
+  const path = source.match(/Settings:\s*\['([^']+)'/)?.[1]
+  assert.ok(path, 'Settings outer gear path must exist')
+  const points = [...path.matchAll(/[ML](-?\\d+\\.\\d+) (-?\\d+\\.\\d+)/g)]
+    .map(match => [Number(match[1]), Number(match[2])])
+  assert.equal(points.length, 24, 'eight teeth must use three unique vertices per tooth')
+  const hasPoint = (x, y) => points.some(([px, py]) => Math.hypot(px - x, py - y) < 0.002)
+  for (const [x, y] of points) {
+    const angle = Math.PI / 4
+    const dx = x - 12
+    const dy = y - 12
+    const rotatedX = 12 + dx * Math.cos(angle) - dy * Math.sin(angle)
+    const rotatedY = 12 + dx * Math.sin(angle) + dy * Math.cos(angle)
+    assert.ok(hasPoint(rotatedX, rotatedY), 'gear outline must repeat exactly every 45 degrees')
+  }
+  assert.match(source, /M12 8\.5a3\.5 3\.5 0 1 0 0 7 3\.5 3\.5 0 0 0 0-7Z/)
+  assert.doesNotMatch(source, /name === 'Settings' \\? ['"]translate\\(/)
 })
 
 test('redundant player labels and duplicate playlist commands stay removed', () => {
