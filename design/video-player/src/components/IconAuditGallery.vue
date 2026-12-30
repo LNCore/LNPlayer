@@ -41,7 +41,7 @@ const filteredEntries = computed(() => {
         <div>
           <span class="icon-audit-kicker">LNPLAYER · DESIGN SYSTEM</span>
           <h2 id="icon-audit-title">原创图标审查</h2>
-          <p>检查 14–32px 实际显示尺寸、浅/深色表面与交互状态；品牌标识单独列出。</p>
+          <p>检查 14–32px 显示尺寸与真实按钮交互状态；品牌标识单独列出。</p>
         </div>
         <button class="icon-audit-close" aria-label="关闭图标审查" @click="emit('close')"><X :size="18" /></button>
       </header>
@@ -61,19 +61,19 @@ const filteredEntries = computed(() => {
               <small>{{ size }}</small>
             </span>
           </div>
-          <div class="icon-audit-state-row">
-            <span class="icon-audit-state light"><component :is="item.component" :size="18" />默认</span>
-            <span class="icon-audit-state hover"><component :is="item.component" :size="18" />悬停</span>
-            <span class="icon-audit-state pressed"><component :is="item.component" :size="18" />按下</span>
-            <span class="icon-audit-state focus"><component :is="item.component" :size="18" />焦点</span>
-            <span class="icon-audit-state disabled"><component :is="item.component" :size="18" />禁用</span>
-            <span class="icon-audit-state dark"><component :is="item.component" :size="18" />深色</span>
-            <span class="icon-audit-state selected"><component :is="item.component" :size="18" />选中</span>
+          <div class="icon-audit-state-row" :aria-label="item.name + ' 交互状态预览'">
+            <button type="button" class="icon-audit-state light" :aria-label="item.name + ' 默认状态'"><component :is="item.component" :size="18" />默认</button>
+            <button type="button" class="icon-audit-state hover" :aria-label="item.name + ' 悬停状态'"><component :is="item.component" :size="18" />悬停</button>
+            <button type="button" class="icon-audit-state pressed" :aria-label="item.name + ' 按压状态'"><component :is="item.component" :size="18" />按压</button>
+            <button type="button" class="icon-audit-state focus" :aria-label="item.name + ' 键盘焦点状态'"><component :is="item.component" :size="18" />焦点</button>
+            <button type="button" class="icon-audit-state disabled" disabled :aria-label="item.name + ' 禁用状态'"><component :is="item.component" :size="18" />禁用</button>
+            <button type="button" class="icon-audit-state dark" :aria-label="item.name + ' 深色表面状态'"><component :is="item.component" :size="18" />深色</button>
+            <button type="button" class="icon-audit-state selected" aria-pressed="true" :aria-label="item.name + ' 选中状态'"><component :is="item.component" :size="18" />选中</button>
           </div>
         </article>
       </div>
       <footer class="icon-audit-footer">
-        <span>预览基准：24×24 母版 · 光学描边补偿 · 7 种状态 · 6 档尺寸</span>
+        <span>预览基准：24×24 母版 · 光学描边补偿 · 交互状态 · 6 档尺寸</span>
         <button @click="emit('close')">完成审查</button>
       </footer>
     </section>
