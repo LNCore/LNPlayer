@@ -2712,7 +2712,7 @@ color: inherit;
   .window-buttons { margin-left: 2px; padding-right: 2px; }
   .window-buttons button { width: 32px; }
   .control-dock { padding-left: 8px; padding-right: 8px; }
-  .optional-control,.playing-label { display: none; }
+  .optional-control { display:none; }
   .transport,.utility-controls { gap: 2px; }
 }
 @media (max-width: 460px) {
