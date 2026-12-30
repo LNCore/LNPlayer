@@ -89,7 +89,9 @@ export function createPlayerIcon(name) {
         'stroke-linecap': 'round', 'stroke-linejoin': 'round',
         'aria-hidden': attrs['aria-label'] ? undefined : 'true',
         focusable: 'false', ...attrs
-        }, paths.map((d, i) => h('path', solidPaths[name]?.includes(i) ? { key: i, d, fill: 'currentColor', stroke: 'none' } : { key: i, d })))
+        }, paths.map((d, i) => h('path', solidPaths[name]?.includes(i)
+          ? { key: i, d, fill: 'currentColor', stroke: 'none' }
+          : { key: i, d, transform: name === 'Settings' ? 'translate(0.72 0.72) scale(0.94)' : undefined })))
       }
     }
   })
