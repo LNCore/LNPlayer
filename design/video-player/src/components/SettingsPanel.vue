@@ -1,20 +1,16 @@
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Search, RotateCcw } from '../icons/index.js'
+import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, PlayCircle, Camera, Settings2, Search, RotateCcw } from '../icons/index.js'
 
 const props=defineProps({autoNext:{type:Boolean,default:true},settings:{type:Object,default:()=>({})}})
 const emit=defineEmits(['close','update:auto-next','apply'])
 const groups=[
   {name:'常规',icon:Settings2},
   {name:'播放',icon:PlayCircle},
-  {name:'界面',icon:Palette},
-  {name:'视频输出',icon:Monitor},
-  {name:'画面调整',icon:SlidersHorizontal},
-  {name:'字幕',icon:Captions},
-  {name:'音轨',icon:AudioLines},
+  {name:'视频',icon:Monitor},
+  {name:'字幕与音频',icon:Captions},
   {name:'快捷键',icon:Keyboard},
-  {name:'截图',icon:Camera},
-  {name:'性能',icon:Gauge}
+  {name:'截图',icon:Camera}
 ]
 const defaults={
   rememberWindow:true,rememberPosition:true,autoNext:props.autoNext,openLastQueue:false,confirmClear:true,
@@ -25,7 +21,6 @@ const defaults={
   autoSubtitle:true,subtitleEnabled:true,subtitleFont:'Segoe UI',subtitleSize:'标准',subtitleColor:'白色',subtitlePosition:'底部',subtitleDelay:0,subtitleEncoding:'自动检测',
   preferredAudio:'自动选择',channel:'自动',audioLanguage:'跟随媒体首选语言',
   shortcutQuery:'',shotFormat:'PNG',shotDirectory:'Data/Screenshots',shotPattern:'{filename}_{timestamp}',shotQuality:92,
-  diagnostics:'标准'
 }
 const draft=ref({...defaults,...props.settings,autoNext:props.settings.autoNext??props.autoNext})
 const active=ref('常规'),dirty=ref(false),saved=ref(false),query=ref(''),discardConfirm=ref(false)
@@ -66,16 +61,12 @@ function apply(){const applied={...draft.value,shortcuts:{...shortcutMap.value}}
 function reset(){
   if(active.value==='快捷键'){shortcutMap.value={};recording.value=null;shortcutConflict.value='';changed();return}
   const keys={
-    '常规':['rememberWindow','rememberPosition','openLastQueue','confirmClear'],
+    '常规':['rememberWindow','rememberPosition','openLastQueue','confirmClear','showPlaylist','autoHide','autoHideDelay','alwaysOnTop','mouseWheel','doubleClick'],
     '播放':['speed','repeat','autoNext','shuffle','rememberVolume'],
-    '界面':['showPlaylist','autoHide','autoHideDelay','alwaysOnTop','mouseWheel','doubleClick'],
-    '视频输出':['renderer','decode','vsync'],
-    '画面调整':['aspect','customRatioW','customRatioH','scale','rotation','brightness','contrast','saturation','hue','sharpen','denoise','grayscale'],
-    '字幕':['autoSubtitle','subtitleEnabled','subtitleFont','subtitleSize','subtitleColor','subtitlePosition','subtitleDelay','subtitleEncoding'],
-    '音轨':['preferredAudio','channel','audioLanguage'],
+    '视频':['renderer','decode','vsync','aspect','customRatioW','customRatioH','scale','rotation','brightness','contrast','saturation','hue','sharpen','denoise','grayscale'],
+    '字幕与音频':['autoSubtitle','subtitleEnabled','subtitleFont','subtitleSize','subtitleColor','subtitlePosition','subtitleDelay','subtitleEncoding','preferredAudio','channel','audioLanguage'],
     '快捷键':[],
-    '截图':['shotFormat','shotDirectory','shotPattern','shotQuality'],
-    '性能':['diagnostics']
+    '截图':['shotFormat','shotDirectory','shotPattern','shotQuality']
   }[active.value]||[]
   for(const key of keys)draft.value[key]=key==='autoNext'?props.autoNext:defaults[key]
   changed()
@@ -107,118 +98,91 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
         <button v-for="g in groups" :key="g.name" :class="{active:active===g.name}" :aria-current="active===g.name?'page':undefined" @click="active=g.name"><component :is="g.icon" :size="16"/>{{g.name}}</button>
       </nav>
       <main class="settings-main" :key="active">
-
         <template v-if="active==='常规'">
-          <section class="settings-section"><h3>启动与恢复</h3>
+          <section class="settings-section">
+            <h3>启动与恢复</h3>
             <label class="setting-toggle"><span><b>记住窗口大小与位置</b></span><input type="checkbox" :checked="draft.rememberWindow" @change="set('rememberWindow',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>记住每个视频的播放位置</b></span><input type="checkbox" :checked="draft.rememberPosition" @change="set('rememberPosition',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>恢复上次播放队列</b></span><input type="checkbox" :checked="draft.openLastQueue" @change="set('openLastQueue',$event.target.checked)"/></label>
-          </section>
-          <section class="settings-section"><h3>操作确认</h3>
             <label class="setting-toggle"><span><b>清空队列前确认</b></span><input type="checkbox" :checked="draft.confirmClear" @change="set('confirmClear',$event.target.checked)"/></label>
           </section>
+          <section class="settings-section">
+            <h3>窗口行为</h3>
+            <label class="setting-toggle"><span><b>默认显示播放列表</b></span><input type="checkbox" :checked="draft.showPlaylist" @change="set('showPlaylist',$event.target.checked)"/></label>
+            <label class="setting-toggle"><span><b>自动隐藏播放控制栏</b></span><input type="checkbox" :checked="draft.autoHide" @change="set('autoHide',$event.target.checked)"/></label>
+            <div class="setting-field"><label for="setting-hide-delay">控制栏隐藏延迟</label><select id="setting-hide-delay" :value="draft.autoHideDelay" @change="set('autoHideDelay',$event.target.value)"><option>1 秒</option><option>2 秒</option><option>3 秒</option><option>5 秒</option><option>永不</option></select></div>
+            <label class="setting-toggle"><span><b>窗口始终置顶</b></span><input type="checkbox" :checked="draft.alwaysOnTop" @change="set('alwaysOnTop',$event.target.checked)"/></label>
+            <div class="setting-field"><label for="setting-wheel">滚轮行为</label><select id="setting-wheel" :value="draft.mouseWheel" @change="set('mouseWheel',$event.target.value)"><option>调节音量</option><option>±5 秒定位</option><option>画面缩放</option></select></div>
+            <div class="setting-field"><label for="setting-double">双击视频画面</label><select id="setting-double" :value="draft.doubleClick" @change="set('doubleClick',$event.target.value)"><option>切换全屏</option><option>播放 / 暂停</option><option>无操作</option></select></div>
+          </section>
         </template>
-
         <template v-else-if="active==='播放'">
-          <section class="settings-section"><h3>默认播放行为</h3>
+          <section class="settings-section">
+            <h3>播放行为</h3>
             <div class="setting-field"><label for="setting-speed">默认播放速度</label><select id="setting-speed" :value="draft.speed" @change="set('speed',$event.target.value)"><option>0.5×</option><option>0.75×</option><option>1.0×</option><option>1.25×</option><option>1.5×</option><option>2.0×</option></select></div>
-            <div class="setting-field"><label for="setting-repeat">默认循环模式</label><select id="setting-repeat" :value="draft.repeat" @change="set('repeat',$event.target.value)"><option>关闭</option><option>列表循环</option><option>单项循环</option></select></div>
+            <div class="setting-field"><label for="setting-repeat">循环模式</label><select id="setting-repeat" :value="draft.repeat" @change="set('repeat',$event.target.value)"><option>关闭</option><option>列表循环</option><option>单项循环</option></select></div>
             <label class="setting-toggle"><span><b>播放结束后自动播放下一个</b></span><input type="checkbox" :checked="draft.autoNext" @change="set('autoNext',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>随机播放</b></span><input type="checkbox" :checked="draft.shuffle" @change="set('shuffle',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>记住音量</b></span><input type="checkbox" :checked="draft.rememberVolume" @change="set('rememberVolume',$event.target.checked)"/></label>
           </section>
         </template>
-
-        <template v-else-if="active==='界面'">
-          <section class="settings-section"><h3>窗口与外观</h3>
-            
-            <label class="setting-toggle"><span><b>默认显示播放列表</b></span><input type="checkbox" :checked="draft.showPlaylist" @change="set('showPlaylist',$event.target.checked)"/></label>
-            <label class="setting-toggle"><span><b>自动隐藏播放控制栏</b></span><input type="checkbox" :checked="draft.autoHide" @change="set('autoHide',$event.target.checked)"/></label>
-            <div class="setting-field"><label for="setting-hide-delay">控制栏隐藏延迟</label><select id="setting-hide-delay" :value="draft.autoHideDelay" @change="set('autoHideDelay',$event.target.value)"><option>1 秒</option><option>2 秒</option><option>3 秒</option><option>5 秒</option><option>永不</option></select></div>
-            <label class="setting-toggle"><span><b>窗口始终置顶</b></span><input type="checkbox" :checked="draft.alwaysOnTop" @change="set('alwaysOnTop',$event.target.checked)"/></label>
-          </section>
-          <section class="settings-section"><h3>鼠标行为</h3>
-            <div class="setting-field"><label for="setting-wheel">滚轮行为</label><select id="setting-wheel" :value="draft.mouseWheel" @change="set('mouseWheel',$event.target.value)"><option>调节音量</option><option>±5 秒定位</option><option>画面缩放</option></select></div>
-            <div class="setting-field"><label for="setting-double">双击视频画面</label><select id="setting-double" :value="draft.doubleClick" @change="set('doubleClick',$event.target.value)"><option>切换全屏</option><option>播放 / 暂停</option><option>无操作</option></select></div>
-          </section>
-        </template>
-
-        <template v-else-if="active==='视频输出'">
-          <section class="settings-section"><h3>视频输出</h3>
+        <template v-else-if="active==='视频'">
+          <section class="settings-section">
+            <h3>输出</h3>
             <div class="setting-field"><label for="setting-renderer">视频渲染器</label><select id="setting-renderer" :value="draft.renderer" @change="set('renderer',$event.target.value)"><option>自动选择</option><option>Direct3D 11（Windows）</option><option>Direct3D 12（Windows）</option></select></div>
             <div class="setting-field"><label for="setting-decode">硬件解码</label><select id="setting-decode" :value="draft.decode" @change="set('decode',$event.target.value)"><option>自动选择</option><option>启用</option><option>禁用</option></select></div>
             <div class="setting-field"><label for="setting-vsync">垂直同步</label><select id="setting-vsync" :value="draft.vsync" @change="set('vsync',$event.target.value)"><option>自动</option><option>启用</option><option>禁用</option></select></div>
           </section>
-        </template>
-
-        <template v-else-if="active==='画面调整'">
-          <section class="settings-section"><h3>画面显示</h3>
+          <section class="settings-section">
+            <h3>画面</h3>
             <div class="setting-field"><label for="setting-aspect">画面比例</label><select id="setting-aspect" :value="draft.aspect" @change="set('aspect',$event.target.value)"><option>自动（保持原始比例）</option><option>16:9</option><option>4:3</option><option>21:9</option><option>铺满窗口</option><option>自定义比例</option></select></div>
             <div v-if="draft.aspect==='自定义比例'" class="setting-field setting-ratio-fields"><label>自定义比例</label><div><input aria-label="比例宽度" type="number" min="1" max="10000" :value="draft.customRatioW" @input="set('customRatioW',Math.max(1,Number($event.target.value)||1))"/><span>:</span><input aria-label="比例高度" type="number" min="1" max="10000" :value="draft.customRatioH" @input="set('customRatioH',Math.max(1,Number($event.target.value)||1))"/></div></div>
             <div class="setting-field"><label for="setting-scale">缩放模式</label><select id="setting-scale" :value="draft.scale" @change="set('scale',$event.target.value)"><option>适应窗口</option><option>实际尺寸</option><option>填充窗口</option></select></div>
             <div class="setting-field"><label for="setting-rotation">画面旋转</label><select id="setting-rotation" :value="draft.rotation" @change="set('rotation',$event.target.value)"><option>0°</option><option>90°</option><option>180°</option><option>270°</option></select></div>
-          </section>
-          <section class="settings-section"><h3>图像滤镜</h3>
             <div v-for="f in [{key:'brightness',label:'亮度'},{key:'contrast',label:'对比度'},{key:'saturation',label:'饱和度'},{key:'hue',label:'色调'},{key:'sharpen',label:'锐化'},{key:'denoise',label:'降噪'}]" :key="f.key" class="setting-range"><label :for="'filter-'+f.key">{{f.label}}</label><input :id="'filter-'+f.key" type="range" min="-100" max="100" :value="draft[f.key]" @input="set(f.key,Number($event.target.value))"/><output>{{draft[f.key]}}</output></div>
             <label class="setting-toggle"><span><b>灰度</b></span><input type="checkbox" :checked="draft.grayscale" @change="set('grayscale',$event.target.checked)"/></label>
           </section>
         </template>
-
-        <template v-else-if="active==='字幕'">
-          <section class="settings-section"><h3>字幕加载</h3>
+        <template v-else-if="active==='字幕与音频'">
+          <section class="settings-section">
+            <h3>字幕</h3>
             <label class="setting-toggle"><span><b>启用字幕</b></span><input type="checkbox" :checked="draft.subtitleEnabled" @change="set('subtitleEnabled',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>自动加载同名外挂字幕</b></span><input type="checkbox" :checked="draft.autoSubtitle" @change="set('autoSubtitle',$event.target.checked)"/></label>
             <div class="setting-field"><label for="setting-encoding">字幕编码</label><select id="setting-encoding" :value="draft.subtitleEncoding" @change="set('subtitleEncoding',$event.target.value)"><option>自动检测</option><option>UTF-8</option><option>GB18030</option><option>Big5</option></select></div>
-          </section>
-          <section class="settings-section"><h3>字幕样式与同步</h3>
             <div class="setting-field"><label for="setting-font">字体</label><select id="setting-font" :value="draft.subtitleFont" @change="set('subtitleFont',$event.target.value)"><option>Segoe UI</option><option>Microsoft YaHei UI</option><option>Noto Sans CJK SC</option></select></div>
             <div class="setting-field"><label for="setting-size">字号</label><select id="setting-size" :value="draft.subtitleSize" @change="set('subtitleSize',$event.target.value)"><option>较小</option><option>标准</option><option>较大</option><option>特大</option></select></div>
             <div class="setting-field"><label for="setting-color">颜色</label><select id="setting-color" :value="draft.subtitleColor" @change="set('subtitleColor',$event.target.value)"><option>白色</option><option>黄色</option><option>青色</option></select></div>
             <div class="setting-field"><label for="setting-position">垂直位置</label><select id="setting-position" :value="draft.subtitlePosition" @change="set('subtitlePosition',$event.target.value)"><option>底部</option><option>偏上</option><option>顶部</option></select></div>
-            <div class="setting-range"><label for="setting-delay">默认同步偏移</label><input id="setting-delay" type="range" min="-10000" max="10000" step="100" :value="draft.subtitleDelay" @input="set('subtitleDelay',Number($event.target.value))"/><output>{{draft.subtitleDelay}} ms</output></div>
+            <div class="setting-range"><label for="setting-delay">同步偏移</label><input id="setting-delay" type="range" min="-10000" max="10000" step="100" :value="draft.subtitleDelay" @input="set('subtitleDelay',Number($event.target.value))"/><output>{{draft.subtitleDelay}} ms</output></div>
           </section>
-        </template>
-
-        <template v-else-if="active==='音轨'">
-          <section class="settings-section"><h3>音轨偏好</h3>
+          <section class="settings-section">
+            <h3>音频</h3>
             <div class="setting-field"><label for="setting-audio-language">首选语言</label><select id="setting-audio-language" :value="draft.audioLanguage" @change="set('audioLanguage',$event.target.value)"><option>跟随媒体首选语言</option><option>中文</option><option>English</option><option>日语</option><option>不指定</option></select></div>
-            <div class="setting-field"><label for="setting-audio-track">默认音轨选择</label><select id="setting-audio-track" :value="draft.preferredAudio" @change="set('preferredAudio',$event.target.value)"><option>自动选择</option><option>优先默认轨道</option><option>优先高质量轨道</option></select></div>
+            <div class="setting-field"><label for="setting-audio-track">默认音轨</label><select id="setting-audio-track" :value="draft.preferredAudio" @change="set('preferredAudio',$event.target.value)"><option>自动选择</option><option>优先默认轨道</option><option>优先高质量轨道</option></select></div>
             <div class="setting-field"><label for="setting-channel">声道布局</label><select id="setting-channel" :value="draft.channel" @change="set('channel',$event.target.value)"><option>自动</option><option>立体声</option><option>5.1 环绕声</option><option>7.1 环绕声</option></select></div>
-            
           </section>
-          
         </template>
-
         <template v-else-if="active==='快捷键'">
-          <section class="settings-section"><h3>快捷键映射</h3>
-            <label class="shortcut-search"><Search :size="16"/><input v-model="query" aria-label="搜索快捷键" placeholder="搜索操作名称或按键"/></label>
+          <section class="settings-section">
+            <label class="shortcut-search"><Search :size="16"/><input v-model="query" aria-label="搜索快捷键" placeholder="搜索快捷键"/></label>
             <div v-for="item in filteredShortcuts" :key="item[0]" class="shortcut-line"><span>{{item[0]}}</span><kbd>{{shortcutMap[item[0]]||item[1]}}</kbd><button class="shortcut-edit" :class="{recording:recording===item[0]}" @click="beginRecord(item[0])">{{recording===item[0]?'请按下组合键':'更改'}}</button></div>
-            <p v-if="recording" class="settings-note">正在录制「{{recording}}」快捷键。按 Esc 取消；按下组合键完成录制。</p><p v-if="shortcutConflict" class="settings-error" role="alert">{{shortcutConflict}}</p>
-            <div v-if="!filteredShortcuts.length" class="settings-empty"><b>没有匹配的快捷键</b><p>请尝试其他操作名称或按键。</p></div>
-            
+            <p v-if="recording" class="settings-note">正在录制「{{recording}}」。按 Esc 取消。</p>
+            <p v-if="shortcutConflict" class="settings-error" role="alert">{{shortcutConflict}}</p>
+            <div v-if="!filteredShortcuts.length" class="settings-empty">没有匹配的快捷键</div>
           </section>
         </template>
-
-        <template v-else-if="active==='截图'">
-          <section class="settings-section"><h3>保存格式</h3>
+        <template v-else>
+          <section class="settings-section">
+            <h3>截图</h3>
             <div class="setting-field"><label for="setting-format">图片格式</label><select id="setting-format" :value="draft.shotFormat" @change="set('shotFormat',$event.target.value)"><option>PNG</option><option>JPEG</option></select></div>
             <div v-if="draft.shotFormat==='JPEG'" class="setting-range"><label for="setting-quality">JPEG 质量</label><input id="setting-quality" type="range" min="50" max="100" :value="draft.shotQuality" @input="set('shotQuality',Number($event.target.value))"/><output>{{draft.shotQuality}}</output></div>
-          </section>
-          <section class="settings-section"><h3>保存位置与命名</h3>
-            <div class="setting-field"><label for="setting-directory">默认保存目录</label><input id="setting-directory" class="setting-text-input" :value="draft.shotDirectory" @input="set('shotDirectory',$event.target.value)"/></div>
-            <div class="setting-field"><label for="setting-pattern">文件命名模板</label><input id="setting-pattern" class="setting-text-input" :value="draft.shotPattern" @input="set('shotPattern',$event.target.value)"/></div>
-            
-          </section>
-        </template>
-
-        <template v-else>
-          <section class="settings-section"><h3>诊断</h3>
-            <div class="setting-field"><label for="setting-diagnostics">信息详细程度</label><select id="setting-diagnostics" :value="draft.diagnostics" @change="set('diagnostics',$event.target.value)"><option>精简</option><option>标准</option><option>详细</option></select></div>
+            <div class="setting-field"><label for="setting-directory">保存目录</label><input id="setting-directory" class="setting-text-input" :value="draft.shotDirectory" @input="set('shotDirectory',$event.target.value)"/></div>
+            <div class="setting-field"><label for="setting-pattern">文件命名</label><input id="setting-pattern" class="setting-text-input" :value="draft.shotPattern" @input="set('shotPattern',$event.target.value)"/></div>
           </section>
         </template>
       </main>
     </div>
-    <footer class="settings-footer"><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用</span><button class="secondary-button" @click="reset"><RotateCcw :size="14"/> 恢复当前分类默认值</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="16"/> 应用</button></div></footer>
+    <footer class="settings-footer"><div class="settings-actions"><span v-if="saved" class="saved-label"><Check :size="14"/> 已应用</span><button class="secondary-button" @click="reset"><RotateCcw :size="14"/> 恢复默认值</button><button class="primary-button" :disabled="!dirty" @click="apply"><Check :size="16"/> 应用</button></div></footer>
     <div v-if="discardConfirm" class="settings-confirm-backdrop"><section class="settings-confirm" role="alertdialog" aria-modal="true" aria-labelledby="discard-title"><h3 id="discard-title">放弃未应用的更改？</h3><p>当前设置尚未应用。关闭后，这些更改将不会保留。</p><div><button class="secondary-button" @click="discardConfirm=false">继续编辑</button><button class="primary-button" @click="discardChanges">放弃更改</button></div></section></div>
   </section>
 </div>
