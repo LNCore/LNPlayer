@@ -384,6 +384,16 @@ button:disabled {
   display:flex;
   align-items:center;
 }
+.meta-chip {
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.65px;
+  color:#f7f8fa;
+  background:#111923c9;
+  border:1px solid #ffffff25;
+  padding:5px 7px;
+  border-radius:4px
+}
 .meta-name {
   font-size:12px;
   color:#f2f4f6d9;
