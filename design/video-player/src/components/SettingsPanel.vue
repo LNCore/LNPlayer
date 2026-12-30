@@ -59,6 +59,7 @@ function changed(){dirty.value=true;saved.value=false}
 function set(key,value){draft.value[key]=value;changed()}
 function apply(){const applied={...draft.value,shortcuts:{...shortcutMap.value}};emit('apply',applied);emit('update:auto-next',applied.autoNext);dirty.value=false;saved.value=true}
 function reset(){
+  if(active.value==='视频')advancedVideo.value=false
   if(active.value==='快捷键'){shortcutMap.value={...defaultShortcutMap};recording.value=null;shortcutConflict.value='';changed();return}
   const keys={
     '常规':['rememberWindow','rememberPosition','openLastQueue','confirmClear','showPlaylist','autoHide','autoHideDelay','alwaysOnTop','mouseWheel','doubleClick'],
