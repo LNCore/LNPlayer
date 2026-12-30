@@ -2265,28 +2265,7 @@ body {
   outline:2px solid #e98790;
   outline-offset:-2px
 }
-@media(max-width:1180px) {
 
-body {
-    padding:12px
-  }
-.app-frame {
-    width:calc(100vw - 24px);
-    height:calc(100vh - 24px)
-  }
-.playlist-panel {
-    width:290px
-  }
-.playing-label {
-    display:none
-  }
-.control-line {
-    justify-content:space-between
-  }
-.optional-control {
-    display:none
-  }
-}
 @media(max-width:1020px) {
 
 .playlist-panel {
@@ -2422,6 +2401,8 @@ body {
   outline:2px solid #d52b3a;
   outline-offset:-2px
 }
+.status-right { margin-left: auto; }
+
 /* Icon geometry and optical stroke weight are authored by src/icons/index.js. */
 .ln-icon {
   stroke-linecap: round;
@@ -2771,14 +2752,7 @@ color: inherit;
 .settings-actions button {
   min-height: 36px;
 }
-@media (prefers-reduced-motion: reduce) {
-  *,*::before,*::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-}
+
 @media (max-width: 860px) {
   .playlist-panel {
     width: min(300px, 42vw);
@@ -2796,58 +2770,14 @@ color: inherit;
     display: none;
   }
 }
-@media (max-width: 620px) {
-  .playlist-panel {
-    width: min(270px, 48vw);
-  }
-  .title-separator,.window-title,.preview-pill {
-    display: none;
-  }
-  .titlebar {
-    padding-left: 8px;
-  }
-  .title-actions {
-    gap: 0;
-  }
-  .window-buttons {
-    margin-left: 2px;
-    padding-right: 2px;
-  }
-  .window-buttons button {
-    width: 32px;
-  }
-  .control-dock {
-    padding-left: 8px;
-    padding-right: 8px;
-  }
-  .optional-control,.playing-label {
-    display: none;
-  }
-  .transport,.utility-controls {
-    gap: 2px;
-  }
-}
-@media (max-width: 460px) {
-  .playlist-panel {
-    position: absolute;
-    z-index: 25;
-    inset: 0 0 0 auto;
-    width: min(320px, 88vw);
-    box-shadow: -18px 0 48px rgba(0,0,0,.3);
-  }
-  .control-line {
-    gap: 4px;
-  }
-  .volume-slider {
-    width: 42px;
-  }
-  .utility-controls > .popup-anchor:nth-of-type(2) {
-    display: none;
-  }
-}
+
+
 
 
 /* Small-window layout: the prototype must remain usable below desktop width. */
+
+
+/* Consolidated small-window rules. Keep breakpoints ordered from wide to narrow. */
 @media (max-width: 960px) {
   body { min-width: 0; padding: 12px; }
   .app-frame { width: calc(100vw - 24px); height: calc(100dvh - 24px); min-height: 0; }
@@ -2858,6 +2788,26 @@ color: inherit;
   .workspace { min-height: 0; }
   .stage { min-width: 0; }
   .playlist-panel { min-width: 0; }
+  .title-separator,.window-title,.preview-pill { display: none; }
+  .titlebar { padding-left: 8px; }
+  .title-actions { gap: 0; }
+  .window-buttons { margin-left: 2px; padding-right: 2px; }
+  .window-buttons button { width: 32px; }
+  .control-dock { padding-left: 8px; padding-right: 8px; }
+  .optional-control,.playing-label { display: none; }
+  .transport,.utility-controls { gap: 2px; }
+}
+@media (max-width: 460px) {
+  .playlist-panel {
+    position: absolute;
+    z-index: 25;
+    inset: 0 0 0 auto;
+    width: min(320px, 88vw);
+    box-shadow: -18px 0 48px rgba(0,0,0,.3);
+  }
+  .control-line { gap: 4px; }
+  .volume-slider { width: 42px; }
+  .utility-controls > .popup-anchor:nth-of-type(2) { display: none; }
 }
 @media (max-height: 620px) {
   body { padding-top: 0; padding-bottom: 0; }
