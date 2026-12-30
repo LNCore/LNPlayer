@@ -36,6 +36,6 @@ watch(()=>props.items.map(x=>x.id),ids=>{selected.value=selected.value.filter(id
       </div>
       <div v-if="!items.length" class="queue-empty"><div class="queue-empty-icon"><ListVideo :size="24"/></div><b>{{ search?'没有匹配的视频':'播放队列为空' }}</b><p>{{ search?'尝试其他关键词，或清除搜索条件。':'打开视频后，文件会显示在当前播放队列中。' }}</p><button v-if="search" class="text-action" @click="emit('update:search','')">清除搜索</button><button v-else-if="isPrototype" class="small-primary" @click="emit('add-demo')"><Plus :size="14"/> 载入演示队列</button></div>
     </div>
-    <footer class="queue-footer"><span><Film :size="14"/> {{ allCount }} 个视频</span><span><Clock3 :size="14"/> {{ allCount?formatMediaTime(total):'—' }}</span></footer>
+    <footer class="queue-footer"><span><Clock3 :size="14"/> {{ allCount?formatMediaTime(total):'—' }}</span></footer>
   </aside>
 </template>
