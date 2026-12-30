@@ -760,11 +760,6 @@ button:disabled {
   display:grid;
   place-items:center
 }
-.queue-summary b {
-  color:#515965;
-  font-weight:650;
-  margin-left:4px
-}
 .queue-list {
   flex:1;
   min-height:0;
