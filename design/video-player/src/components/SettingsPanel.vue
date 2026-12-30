@@ -6,7 +6,7 @@ import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, G
 const props=defineProps({autoNext:{type:Boolean,default:true},settings:{type:Object,default:()=>({})}})
 const emit=defineEmits(['close','update:auto-next','apply'])
 const groups=[
-  {name:'常规',icon:Settings2,desc:'启动、文件关联与配置位置'},
+  {name:'常规',icon:Settings2,desc:'启动恢复与操作确认'},
   {name:'播放',icon:PlayCircle,desc:'播放行为、队列策略与默认速度'},
   {name:'界面',icon:Palette,desc:'窗口、控制栏、鼠标与外观'},
   {name:'视频输出',icon:Monitor,desc:'视频渲染路径与解码能力说明'},
@@ -117,7 +117,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
             <label class="setting-toggle"><span><b>记住每个视频的播放位置</b><small>重新打开视频时从上次位置继续</small></span><input type="checkbox" :checked="draft.rememberPosition" @change="set('rememberPosition',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>恢复上次播放队列</b><small>启动时恢复退出前的队列，不自动开始播放</small></span><input type="checkbox" :checked="draft.openLastQueue" @change="set('openLastQueue',$event.target.checked)"/></label>
           </section>
-          <section class="settings-section"><h3>文件与确认</h3>
+          <section class="settings-section"><h3>操作确认</h3>
             <label class="setting-toggle"><span><b>清空队列前确认</b><small>避免误操作清除当前会话队列</small></span><input type="checkbox" :checked="draft.confirmClear" @change="set('confirmClear',$event.target.checked)"/></label>
           </section>
         </template>
