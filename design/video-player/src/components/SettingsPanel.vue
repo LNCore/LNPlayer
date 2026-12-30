@@ -41,7 +41,26 @@ const shortcuts=[
 const recording=ref(null),shortcutMap=ref({...props.settings.shortcuts}),shortcutConflict=ref('')
 const filteredShortcuts=computed(()=>shortcuts.filter(x=>(x[0]+' '+(shortcutMap.value[x[0]]||x[1])).toLocaleLowerCase().includes(query.value.toLocaleLowerCase())))
 function beginRecord(name){recording.value=name;shortcutConflict.value=''}
-function recordKey(e){if(!recording.value)return;e.preventDefault();e.stopPropagation();if(['Control','Alt','Shift','Meta'].includes(e.key))return;if(e.key==='Escape'){recording.value=null;return}const parts=[];if(e.ctrlKey)parts.push('Ctrl');if(e.altKey)parts.push('Alt');if(e.shiftKey)parts.push('Shift');if(e.metaKey)parts.push('Win');const key=e.key===' '?'Space':e.key.length===1?e.key.toUpperCase():e.key;parts.push(key);const value=parts.join(' + ');const conflict=shortcuts.find(x=>x[0]!==recording.value&&(shortcutMap.value[x[0]]||x[1])===value);if(conflict){shortcutConflict.value='与「'+conflict[0]+'」冲突，请录制其他组合键。';return}shortcutMap.value={...shortcutMap.value,[recording.value]:value};recording.value=null;shortcutConflict.value='';changed()}
+function normalizeShortcut(value){return String(value||'').split('+').map(part=>part.trim().toLocaleLowerCase()).join('+')}
+function recordKey(e){
+  if(!recording.value)return
+  e.preventDefault();e.stopPropagation()
+  if(['Control','Alt','Shift','Meta'].includes(e.key))return
+  if(e.key==='Escape'){recording.value=null;return}
+  const parts=[]
+  if(e.ctrlKey)parts.push('Ctrl')
+  if(e.altKey)parts.push('Alt')
+  if(e.shiftKey)parts.push('Shift')
+  if(e.metaKey)parts.push('Win')
+  const aliases={' ':'Space',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Escape:'Esc'}
+  const key=aliases[e.key]||(e.key.length===1?e.key.toUpperCase():e.key)
+  parts.push(key)
+  const value=parts.join(' + ')
+  const conflict=shortcuts.find(x=>x[0]!==recording.value&&normalizeShortcut(shortcutMap.value[x[0]]||x[1])===normalizeShortcut(value))
+  if(conflict){shortcutConflict.value='与「'+conflict[0]+'」冲突，请录制其他组合键。';return}
+  shortcutMap.value={...shortcutMap.value,[recording.value]:value}
+  recording.value=null;shortcutConflict.value='';changed()
+}
 
 function changed(){dirty.value=true;saved.value=false}
 function set(key,value){draft.value[key]=value;changed()}
