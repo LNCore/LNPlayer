@@ -23,6 +23,8 @@ test('every registered LNPlayer icon has a named Vue component export', () => {
     assert.equal(typeof icons[name], 'object', `${name} is not a Vue component`)
     assert.equal(icons[name].name, `Player${name}`)
   }
+  const componentExports = Object.keys(icons).filter(name => !['iconNames', 'createPlayerIcon'].includes(name)).sort()
+  assert.deepEqual(componentExports, [...icons.iconNames].sort(), 'exports must not contain stale or undocumented icon components')
 })
 
 test('unknown icon names fail explicitly', () => {
