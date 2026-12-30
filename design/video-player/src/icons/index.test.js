@@ -130,3 +130,23 @@ test('application icon geometry is scaled from the shared BrandMark geometry', (
   assert.match(asset, /M8 10h8v32h14v8H8z/)
   assert.match(asset, /M30 10h8l10 24V10h8v40h-8L38 26v24h-8z/)
 })
+
+
+test('custom keyboard shortcuts are dispatched by the main player', () => {
+  const app = readFileSync(resolve(here, '../App.vue'), 'utf8')
+  const settings = readFileSync(resolve(here, '../components/SettingsPanel.vue'), 'utf8')
+  for (const action of ['播放 / 暂停','停止','上一项','下一项','快退 5 秒','快进 5 秒','音量降低','音量提高','静音切换','全屏切换','播放列表','字幕开关','截图','播放速度降低','播放速度提高','退出 / 关闭菜单']) {
+    assert.ok(app.includes("'" + action + "'"), `main player is missing shortcut action: ${action}`)
+  }
+  assert.match(app, /settingsState\.value\.shortcuts/)
+  assert.match(app, /normalizeShortcut\(eventShortcut\(e\)\)/)
+  assert.match(settings, /normalizeShortcut\(shortcutMap\.value\[x\[0\]\]\|\|x\[1\]\)/)
+  assert.match(settings, /ArrowLeft:'←'.*ArrowRight:'→'.*ArrowUp:'↑'.*ArrowDown:'↓'/)
+})
+
+test('keyboard shortcut settings preserve defaults and reject normalized duplicates', () => {
+  const settings = readFileSync(resolve(here, '../components/SettingsPanel.vue'), 'utf8')
+  assert.match(settings, /shortcutMap=ref\(\{\.\.\.props\.settings\.shortcuts\}\)/)
+  assert.match(settings, /normalizeShortcut\(shortcutMap\.value\[x\[0\]\]\|\|x\[1\]\)===normalizeShortcut\(value\)/)
+  assert.match(settings, /const applied=\{\.\.\.draft\.value,shortcuts:\{\.\.\.shortcutMap\.value\}\}/)
+})
