@@ -21,7 +21,6 @@ const drawings = {
   Camera: ['M4 8h3l1.5-2h7L17 8h3v10H4z','M12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z'],
   FileVideo: ['M6 3.8h8l4 4v12.4H6z','M14 3.8v4h4','m10 11 5 3-5 3z'],
   AlertTriangle: ['m12 4 9 15.5H3z','M12 9v4.5','M12 16.5h.1'],
-  Minus: ['M5 12h14'],
   Copy: ['M9 8h10v12H9z','M5 16V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2'],
   Ratio: ['M2.5 7h8v10h-8z','M13.5 9h8v6h-8z'],
   RotateCw: ['M18 6a8 8 0 1 1 2 7','M20 13l-3.5-1m3.5 1-1.5 3'],
@@ -33,13 +32,10 @@ const drawings = {
   ChevronDown: ['m6 10 6 6 6-6'],
   FolderSearch: ['M3.5 7.5h6l2 2h5','M3.5 7.5v9.8h7','M16.5 13a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z','m19 19.5 2 2'],
   Monitor: ['M3.5 5h17v12h-17z','M9 21h6','M12 17v4'],
-  SlidersHorizontal: ['M4 6h5','M13 6h7','M9 3.8v4.4','M4 12h9','M17 12h3','M13 9.8v4.4','M4 18h3','M11 18h9','M7 15.8v4.4'],
   Captions: ['M4 5.5h16v10.5H9l-5 3.5z','M7.5 9.5h9','M7.5 13h6'],
   Keyboard: ['M3.5 6h17v12h-17z','M6 10h2','M11 10h2','M16 10h2','M6 13h2','M11 13h2','M16 13h2','M8 16h8'],
   PlayCircle: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z','m10 8 6 4-6 4z'],
-  Palette: ['M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2 2 0 0 0 1.3-3.5 1.6 1.6 0 0 1 1.1-2.8h1a2.9 2.9 0 0 0 2.9-2.9A8 8 0 0 0 12 3.5Z','M7.5 10h.01','M10 7.5h.01','M14.5 7.5h.01','M17 10h.01'],
   Settings2: ['M4 7h7','M15 7h5','M11 4.8v4.4','M4 17h3','M11 17h9','M7 14.8v4.4','M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z','M5 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z'],
-  AlertCircle: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z','M12 8v4.5','M12 16h.1'],
   CheckCircle2: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z','m7.8 12.2 2.7 2.7 5.8-6.1'],
   RotateCcw: ['M6 6a8 8 0 1 0-2 7','M4 13l3.5-1m-3.5 1 1.5 3'],
   Volume2: ['M4 9h3l4-3.5v13L7 15H4z','M15 9a4 4 0 0 1 0 6','M17.5 6.5a8 8 0 0 1 0 11'],
@@ -64,8 +60,6 @@ const compactDrawings = {
   RotateCw: ['M18.5 7.5A7.5 7.5 0 1 0 19 14','M18.5 4.5v3.5H15'],
   FolderSearch: ['M3.5 7h6l2 2H17v9H4z','M15.5 13.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z','m17.3 17.3 2 2'],
   Keyboard: ['M3.5 6h17v12h-17z','M7 10h.1','M12 10h.1','M17 10h.1','M8 14h8'],
-  Palette: ['M12 3.5a8.5 8.5 0 1 0 0 17h1a2 2 0 0 0 1.4-3.4 1.7 1.7 0 0 1 1.2-2.9h.7a2.7 2.7 0 0 0 2.7-2.7A8 8 0 0 0 12 3.5z','M8 9h.1','M12 7.5h.1','M16 9h.1'],
-  AlertCircle: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z','M12 8v6'],
   RotateCcw: ['M5.5 7.5A7.5 7.5 0 1 1 5 14','M5.5 4.5v3.5H9'],
   Restore: ['M8 8V4.5h12v12h-3.5','M4 8h12v12H4z']
 }
@@ -105,8 +99,8 @@ export function createPlayerIcon(name) {
 export const {
   Play, Pause, SkipBack, SkipForward, ListVideo, Subtitles, AudioLines, Settings,
   MoreHorizontal, FolderOpen, Repeat, X, Check, Gauge, Film, Info, Camera,
-  FileVideo, AlertTriangle, Minus, Copy, Ratio, RotateCw, Search, Clock3,
+  FileVideo, AlertTriangle, Copy, Ratio, RotateCw, Search, Clock3,
   Trash2, Plus, ChevronUp, ChevronDown, FolderSearch, Monitor, SlidersHorizontal,
-  Captions, Keyboard, PlayCircle, Palette, Settings2, AlertCircle, RotateCcw,
+  Captions, Keyboard, PlayCircle, Settings2, RotateCcw,
   Volume2, VolumeX, Maximize, CheckCircle2, Restore, Minimize, WindowMinimize, WindowMaximize, WindowClose
 } = Object.fromEntries(iconNames.map(name => [name, createPlayerIcon(name)]))
