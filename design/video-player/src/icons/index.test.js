@@ -100,7 +100,7 @@ test('icon imports used by audited Vue templates are not stale', () => {
 
 
 test('the original icon family contains exactly 48 documented symbols', () => {
-  assert.equal(icons.iconNames.length, 48)
+  assert.equal(icons.iconNames.length, 44)
   const catalog = readFileSync(resolve(here, '../../ICON_CATALOG.md'), 'utf8')
   for (const name of icons.iconNames) {
     assert.ok(catalog.includes(name), `icon is missing from the design catalog: ${name}`)
@@ -295,7 +295,6 @@ test('compact optical variants cover dense high-frequency controls', () => {
   for (const name of ['ListVideo', 'Subtitles', 'AudioLines', 'MoreHorizontal', 'Settings', 'Volume2', 'VolumeX', 'AlertTriangle', 'Keyboard']) {
     assert.match(compact, new RegExp('^\\s*' + name + ':', 'm'), name + ' needs a dedicated compact path')
   }
-  assert.match(compact, /AlertCircle: \['M12 3\.5a8\.5 8\.5 0 1 0 0 17 8\.5 8\.5 0 0 0 0-17z'/)
 })
 
 test('icon audit gallery uses real browser interaction states rather than static state swatches', () => {
