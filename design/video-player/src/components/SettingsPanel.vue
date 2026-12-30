@@ -31,7 +31,7 @@ const shortcuts=[
  ['音量降低','↓'],['音量提高','↑'],['静音切换','M'],['全屏切换','F'],['播放列表','P'],['字幕开关','V'],
  ['截图','Ctrl + Alt + S'],['播放速度降低','['],['播放速度提高',']']
 ]
-const recording=ref(null),shortcutMap=ref({...props.settings.shortcuts}),shortcutConflict=ref('')
+const defaultShortcutMap=Object.fromEntries(shortcuts)\nconst recording=ref(null),shortcutMap=ref({...defaultShortcutMap,...(props.settings.shortcuts||{})}),shortcutConflict=ref('')\nconst advancedVideo=ref(false)
 const filteredShortcuts=computed(()=>shortcuts.filter(x=>(x[0]+' '+(shortcutMap.value[x[0]]||x[1])).toLocaleLowerCase().includes(query.value.toLocaleLowerCase())))
 function beginRecord(name){recording.value=name;shortcutConflict.value=''}
 function normalizeShortcut(value){return String(value||'').split('+').map(part=>part.trim().toLocaleLowerCase()).join('+')}
@@ -59,7 +59,7 @@ function changed(){dirty.value=true;saved.value=false}
 function set(key,value){draft.value[key]=value;changed()}
 function apply(){const applied={...draft.value,shortcuts:{...shortcutMap.value}};emit('apply',applied);emit('update:auto-next',applied.autoNext);dirty.value=false;saved.value=true}
 function reset(){
-  if(active.value==='快捷键'){shortcutMap.value={};recording.value=null;shortcutConflict.value='';changed();return}
+  if(active.value==='快捷键'){shortcutMap.value={...defaultShortcutMap};recording.value=null;shortcutConflict.value='';changed();return}
   const keys={
     '常规':['rememberWindow','rememberPosition','openLastQueue','confirmClear','showPlaylist','autoHide','autoHideDelay','alwaysOnTop','mouseWheel','doubleClick'],
     '播放':['speed','repeat','autoNext','shuffle','rememberVolume'],
@@ -110,7 +110,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
             <h3>窗口行为</h3>
             <label class="setting-toggle"><span><b>默认显示播放列表</b></span><input type="checkbox" :checked="draft.showPlaylist" @change="set('showPlaylist',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>自动隐藏播放控制栏</b></span><input type="checkbox" :checked="draft.autoHide" @change="set('autoHide',$event.target.checked)"/></label>
-            <div class="setting-field"><label for="setting-hide-delay">控制栏隐藏延迟</label><select id="setting-hide-delay" :value="draft.autoHideDelay" @change="set('autoHideDelay',$event.target.value)"><option>1 秒</option><option>2 秒</option><option>3 秒</option><option>5 秒</option><option>永不</option></select></div>
+            <div v-if="draft.autoHide" class="setting-field"><label for="setting-hide-delay">控制栏隐藏延迟</label><select id="setting-hide-delay" :value="draft.autoHideDelay" @change="set('autoHideDelay',$event.target.value)"><option>1 秒</option><option>2 秒</option><option>3 秒</option><option>5 秒</option><option>永不</option></select></div>
             <label class="setting-toggle"><span><b>窗口始终置顶</b></span><input type="checkbox" :checked="draft.alwaysOnTop" @change="set('alwaysOnTop',$event.target.checked)"/></label>
             <div class="setting-field"><label for="setting-wheel">滚轮行为</label><select id="setting-wheel" :value="draft.mouseWheel" @change="set('mouseWheel',$event.target.value)"><option>调节音量</option><option>±5 秒定位</option><option>画面缩放</option></select></div>
             <div class="setting-field"><label for="setting-double">双击视频画面</label><select id="setting-double" :value="draft.doubleClick" @change="set('doubleClick',$event.target.value)"><option>切换全屏</option><option>播放 / 暂停</option><option>无操作</option></select></div>
@@ -139,8 +139,11 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
             <div v-if="draft.aspect==='自定义比例'" class="setting-field setting-ratio-fields"><label>自定义比例</label><div><input aria-label="比例宽度" type="number" min="1" max="10000" :value="draft.customRatioW" @input="set('customRatioW',Math.max(1,Number($event.target.value)||1))"/><span>:</span><input aria-label="比例高度" type="number" min="1" max="10000" :value="draft.customRatioH" @input="set('customRatioH',Math.max(1,Number($event.target.value)||1))"/></div></div>
             <div class="setting-field"><label for="setting-scale">缩放模式</label><select id="setting-scale" :value="draft.scale" @change="set('scale',$event.target.value)"><option>适应窗口</option><option>实际尺寸</option><option>填充窗口</option></select></div>
             <div class="setting-field"><label for="setting-rotation">画面旋转</label><select id="setting-rotation" :value="draft.rotation" @change="set('rotation',$event.target.value)"><option>0°</option><option>90°</option><option>180°</option><option>270°</option></select></div>
-            <div v-for="f in [{key:'brightness',label:'亮度'},{key:'contrast',label:'对比度'},{key:'saturation',label:'饱和度'},{key:'hue',label:'色调'},{key:'sharpen',label:'锐化'},{key:'denoise',label:'降噪'}]" :key="f.key" class="setting-range"><label :for="'filter-'+f.key">{{f.label}}</label><input :id="'filter-'+f.key" type="range" min="-100" max="100" :value="draft[f.key]" @input="set(f.key,Number($event.target.value))"/><output>{{draft[f.key]}}</output></div>
-            <label class="setting-toggle"><span><b>灰度</b></span><input type="checkbox" :checked="draft.grayscale" @change="set('grayscale',$event.target.checked)"/></label>
+            <button class="settings-disclosure" type="button" :aria-expanded="advancedVideo" @click="advancedVideo=!advancedVideo">{{advancedVideo?'收起画面调整':'画面调整'}} <span>{{advancedVideo?'−':'＋'}}</span></button>
+            <div v-if="advancedVideo" class="settings-advanced-filters">
+              <div v-for="f in [{key:'brightness',label:'亮度'},{key:'contrast',label:'对比度'},{key:'saturation',label:'饱和度'},{key:'hue',label:'色调'},{key:'sharpen',label:'锐化'},{key:'denoise',label:'降噪'}]" :key="f.key" class="setting-range"><label :for="'filter-'+f.key">{{f.label}}</label><input :id="'filter-'+f.key" type="range" min="-100" max="100" :value="draft[f.key]" @input="set(f.key,Number($event.target.value))"/><output>{{draft[f.key]}}</output></div>
+              <label class="setting-toggle"><span><b>灰度</b></span><input type="checkbox" :checked="draft.grayscale" @change="set('grayscale',$event.target.checked)"/></label>
+            </div>
           </section>
         </template>
         <template v-else-if="active==='字幕与音频'">
@@ -148,12 +151,14 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
             <h3>字幕</h3>
             <label class="setting-toggle"><span><b>启用字幕</b></span><input type="checkbox" :checked="draft.subtitleEnabled" @change="set('subtitleEnabled',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>自动加载同名外挂字幕</b></span><input type="checkbox" :checked="draft.autoSubtitle" @change="set('autoSubtitle',$event.target.checked)"/></label>
-            <div class="setting-field"><label for="setting-encoding">字幕编码</label><select id="setting-encoding" :value="draft.subtitleEncoding" @change="set('subtitleEncoding',$event.target.value)"><option>自动检测</option><option>UTF-8</option><option>GB18030</option><option>Big5</option></select></div>
-            <div class="setting-field"><label for="setting-font">字体</label><select id="setting-font" :value="draft.subtitleFont" @change="set('subtitleFont',$event.target.value)"><option>Segoe UI</option><option>Microsoft YaHei UI</option><option>Noto Sans CJK SC</option></select></div>
-            <div class="setting-field"><label for="setting-size">字号</label><select id="setting-size" :value="draft.subtitleSize" @change="set('subtitleSize',$event.target.value)"><option>较小</option><option>标准</option><option>较大</option><option>特大</option></select></div>
-            <div class="setting-field"><label for="setting-color">颜色</label><select id="setting-color" :value="draft.subtitleColor" @change="set('subtitleColor',$event.target.value)"><option>白色</option><option>黄色</option><option>青色</option></select></div>
-            <div class="setting-field"><label for="setting-position">垂直位置</label><select id="setting-position" :value="draft.subtitlePosition" @change="set('subtitlePosition',$event.target.value)"><option>底部</option><option>偏上</option><option>顶部</option></select></div>
-            <div class="setting-range"><label for="setting-delay">同步偏移</label><input id="setting-delay" type="range" min="-10000" max="10000" step="100" :value="draft.subtitleDelay" @input="set('subtitleDelay',Number($event.target.value))"/><output>{{draft.subtitleDelay}} ms</output></div>
+            <template v-if="draft.subtitleEnabled">
+              <div class="setting-field"><label for="setting-encoding">字幕编码</label><select id="setting-encoding" :value="draft.subtitleEncoding" @change="set('subtitleEncoding',$event.target.value)"><option>自动检测</option><option>UTF-8</option><option>GB18030</option><option>Big5</option></select></div>
+              <div class="setting-field"><label for="setting-font">字体</label><select id="setting-font" :value="draft.subtitleFont" @change="set('subtitleFont',$event.target.value)"><option>Segoe UI</option><option>Microsoft YaHei UI</option><option>Noto Sans CJK SC</option></select></div>
+              <div class="setting-field"><label for="setting-size">字号</label><select id="setting-size" :value="draft.subtitleSize" @change="set('subtitleSize',$event.target.value)"><option>较小</option><option>标准</option><option>较大</option><option>特大</option></select></div>
+              <div class="setting-field"><label for="setting-color">颜色</label><select id="setting-color" :value="draft.subtitleColor" @change="set('subtitleColor',$event.target.value)"><option>白色</option><option>黄色</option><option>青色</option></select></div>
+              <div class="setting-field"><label for="setting-position">垂直位置</label><select id="setting-position" :value="draft.subtitlePosition" @change="set('subtitlePosition',$event.target.value)"><option>底部</option><option>偏上</option><option>顶部</option></select></div>
+              <div class="setting-range"><label for="setting-delay">同步偏移</label><input id="setting-delay" type="range" min="-10000" max="10000" step="100" :value="draft.subtitleDelay" @input="set('subtitleDelay',Number($event.target.value))"/><output>{{draft.subtitleDelay}} ms</output></div>
+            </template>
           </section>
           <section class="settings-section settings-grid">
             <h3>音频</h3>
