@@ -99,14 +99,14 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
       </nav>
       <main class="settings-main" :key="active">
         <template v-if="active==='常规'">
-          <section class="settings-section">
+          <section class="settings-section settings-grid">
             <h3>启动与恢复</h3>
             <label class="setting-toggle"><span><b>记住窗口大小与位置</b></span><input type="checkbox" :checked="draft.rememberWindow" @change="set('rememberWindow',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>记住每个视频的播放位置</b></span><input type="checkbox" :checked="draft.rememberPosition" @change="set('rememberPosition',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>恢复上次播放队列</b></span><input type="checkbox" :checked="draft.openLastQueue" @change="set('openLastQueue',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>清空队列前确认</b></span><input type="checkbox" :checked="draft.confirmClear" @change="set('confirmClear',$event.target.checked)"/></label>
           </section>
-          <section class="settings-section">
+          <section class="settings-section settings-grid">
             <h3>窗口行为</h3>
             <label class="setting-toggle"><span><b>默认显示播放列表</b></span><input type="checkbox" :checked="draft.showPlaylist" @change="set('showPlaylist',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>自动隐藏播放控制栏</b></span><input type="checkbox" :checked="draft.autoHide" @change="set('autoHide',$event.target.checked)"/></label>
@@ -117,7 +117,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
           </section>
         </template>
         <template v-else-if="active==='播放'">
-          <section class="settings-section">
+          <section class="settings-section settings-grid">
             <h3>播放行为</h3>
             <div class="setting-field"><label for="setting-speed">默认播放速度</label><select id="setting-speed" :value="draft.speed" @change="set('speed',$event.target.value)"><option>0.5×</option><option>0.75×</option><option>1.0×</option><option>1.25×</option><option>1.5×</option><option>2.0×</option></select></div>
             <div class="setting-field"><label for="setting-repeat">循环模式</label><select id="setting-repeat" :value="draft.repeat" @change="set('repeat',$event.target.value)"><option>关闭</option><option>列表循环</option><option>单项循环</option></select></div>
@@ -127,13 +127,13 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
           </section>
         </template>
         <template v-else-if="active==='视频'">
-          <section class="settings-section">
+          <section class="settings-section settings-grid">
             <h3>输出</h3>
             <div class="setting-field"><label for="setting-renderer">视频渲染器</label><select id="setting-renderer" :value="draft.renderer" @change="set('renderer',$event.target.value)"><option>自动选择</option><option>Direct3D 11（Windows）</option><option>Direct3D 12（Windows）</option></select></div>
             <div class="setting-field"><label for="setting-decode">硬件解码</label><select id="setting-decode" :value="draft.decode" @change="set('decode',$event.target.value)"><option>自动选择</option><option>启用</option><option>禁用</option></select></div>
             <div class="setting-field"><label for="setting-vsync">垂直同步</label><select id="setting-vsync" :value="draft.vsync" @change="set('vsync',$event.target.value)"><option>自动</option><option>启用</option><option>禁用</option></select></div>
           </section>
-          <section class="settings-section">
+          <section class="settings-section settings-grid">
             <h3>画面</h3>
             <div class="setting-field"><label for="setting-aspect">画面比例</label><select id="setting-aspect" :value="draft.aspect" @change="set('aspect',$event.target.value)"><option>自动（保持原始比例）</option><option>16:9</option><option>4:3</option><option>21:9</option><option>铺满窗口</option><option>自定义比例</option></select></div>
             <div v-if="draft.aspect==='自定义比例'" class="setting-field setting-ratio-fields"><label>自定义比例</label><div><input aria-label="比例宽度" type="number" min="1" max="10000" :value="draft.customRatioW" @input="set('customRatioW',Math.max(1,Number($event.target.value)||1))"/><span>:</span><input aria-label="比例高度" type="number" min="1" max="10000" :value="draft.customRatioH" @input="set('customRatioH',Math.max(1,Number($event.target.value)||1))"/></div></div>
@@ -144,7 +144,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
           </section>
         </template>
         <template v-else-if="active==='字幕与音频'">
-          <section class="settings-section">
+          <section class="settings-section settings-grid">
             <h3>字幕</h3>
             <label class="setting-toggle"><span><b>启用字幕</b></span><input type="checkbox" :checked="draft.subtitleEnabled" @change="set('subtitleEnabled',$event.target.checked)"/></label>
             <label class="setting-toggle"><span><b>自动加载同名外挂字幕</b></span><input type="checkbox" :checked="draft.autoSubtitle" @change="set('autoSubtitle',$event.target.checked)"/></label>
@@ -155,7 +155,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
             <div class="setting-field"><label for="setting-position">垂直位置</label><select id="setting-position" :value="draft.subtitlePosition" @change="set('subtitlePosition',$event.target.value)"><option>底部</option><option>偏上</option><option>顶部</option></select></div>
             <div class="setting-range"><label for="setting-delay">同步偏移</label><input id="setting-delay" type="range" min="-10000" max="10000" step="100" :value="draft.subtitleDelay" @input="set('subtitleDelay',Number($event.target.value))"/><output>{{draft.subtitleDelay}} ms</output></div>
           </section>
-          <section class="settings-section">
+          <section class="settings-section settings-grid">
             <h3>音频</h3>
             <div class="setting-field"><label for="setting-audio-language">首选语言</label><select id="setting-audio-language" :value="draft.audioLanguage" @change="set('audioLanguage',$event.target.value)"><option>跟随媒体首选语言</option><option>中文</option><option>English</option><option>日语</option><option>不指定</option></select></div>
             <div class="setting-field"><label for="setting-audio-track">默认音轨</label><select id="setting-audio-track" :value="draft.preferredAudio" @change="set('preferredAudio',$event.target.value)"><option>自动选择</option><option>优先默认轨道</option><option>优先高质量轨道</option></select></div>
@@ -163,7 +163,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
           </section>
         </template>
         <template v-else-if="active==='快捷键'">
-          <section class="settings-section">
+          <section class="settings-section settings-grid">
             <label class="shortcut-search"><Search :size="16"/><input v-model="query" aria-label="搜索快捷键" placeholder="搜索快捷键"/></label>
             <div v-for="item in filteredShortcuts" :key="item[0]" class="shortcut-line"><span>{{item[0]}}</span><kbd>{{shortcutMap[item[0]]||item[1]}}</kbd><button class="shortcut-edit" :class="{recording:recording===item[0]}" @click="beginRecord(item[0])">{{recording===item[0]?'请按下组合键':'更改'}}</button></div>
             <p v-if="recording" class="settings-note">正在录制「{{recording}}」。按 Esc 取消。</p>
@@ -172,7 +172,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
           </section>
         </template>
         <template v-else>
-          <section class="settings-section">
+          <section class="settings-section settings-grid">
             <h3>截图</h3>
             <div class="setting-field"><label for="setting-format">图片格式</label><select id="setting-format" :value="draft.shotFormat" @change="set('shotFormat',$event.target.value)"><option>PNG</option><option>JPEG</option></select></div>
             <div v-if="draft.shotFormat==='JPEG'" class="setting-range"><label for="setting-quality">JPEG 质量</label><input id="setting-quality" type="range" min="50" max="100" :value="draft.shotQuality" @input="set('shotQuality',Number($event.target.value))"/><output>{{draft.shotQuality}}</output></div>
