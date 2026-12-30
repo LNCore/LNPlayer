@@ -403,3 +403,21 @@ IconAuditGallery 当前展示：
 ### 验收边界
 源码已提交并通过 GitHub 文件回读核对；当前运行环境没有挂载 LNPlayer 本地仓库，未执行 Node 测试、Vue SFC 编译、Vite 构建、浏览器交互或多尺寸截图。上述测试仅已写入仓库，不能视为已运行通过。Qt 桌面端设置持久化和实际渲染/解码能力仍需独立验证。
 
+
+
+## 19. 图标小尺寸与交互状态专项修订（2026-12-31）
+
+### 已完成的源码修订
+- 为 Subtitles、MoreHorizontal、Settings、Volume2、VolumeX 增加 14–16px 专用 compact 路径；原有高密度图标 compact 路径保留。
+- 修正 compact AlertCircle 路径，避免圆形轮廓闭合参数错误。
+- 图标审查面板的状态样本由静态 span 色块改为真实 button：悬停由 `:hover` 驱动、按压由 `:active` 驱动、焦点由 `:focus-visible` 驱动、禁用使用原生 `disabled`、选中使用 `aria-pressed`。
+- 同步更新 CSS 与图标目录，明确只有 15 个高频/高密度图标具备专用 compact path；其余图标使用母版路径和描边光学补偿。
+- 增加回归测试，检查 compact 路径覆盖和状态预览的真实交互语义。
+
+### 本轮发现的原有问题
+- 原审查面板虽然标注“悬停、按下、焦点、禁用、选中”，实际却只是静态 span + 固定 CSS 外观，不能验证浏览器真实交互状态。
+- Settings、MoreHorizontal、Subtitles、Volume2、VolumeX 属于常用或高密度符号，但此前缺少专用 compact path。
+- compact AlertCircle 路径存在错误的圆弧参数。
+
+### 验收边界
+本轮完成的是源码级图标修订和回归测试补充。尚未运行 Node 测试、Vue SFC 编译、Vite 构建，也未生成浏览器截图；因此不能宣称全部 48 个图标通过视觉验收。后续仍需在 14/16/18/20/24/32px、浅色/深色/品牌红表面及 100%/125%/150%/200% 缩放下检查真实栅格化结果，并核对 Qt 端最终资源表现。
