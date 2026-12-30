@@ -1959,6 +1959,15 @@ kbd {
 .design-modal-footer {
     padding:12px 16px
   }
+
+  .design-modal-backdrop { padding: 8px; }
+  .design-modal { width: 100%; max-height: calc(100vh - 16px); }
+  .settings-window-expanded { width: calc(100vw - 16px); height: calc(100vh - 16px); min-height: 0; }
+  .settings-layout { min-width: 0; }
+  .settings-nav { width: 132px; padding: 12px 7px; }
+  .settings-nav button { font-size: 10px; gap: 6px; padding: 0 7px; }
+  .settings-main { padding: 14px; }
+  .settings-footer { height: auto; min-height: 56px; }
 }
 /* Final design pass: playback end, editable shortcut mapping and explicit empty states. */
 .playback-ended {
@@ -2334,40 +2343,7 @@ body {
     margin-top:12px
   }
 }
-@media(max-width:700px) {
 
-.design-modal-backdrop {
-    padding:8px
-  }
-.design-modal {
-    width:100%;
-    max-height:calc(100vh - 16px)
-  }
-.settings-window-expanded {
-    width:calc(100vw - 16px);
-    height:calc(100vh - 16px);
-    min-height:0
-  }
-.settings-layout {
-    min-width:0
-  }
-.settings-nav {
-    width:132px;
-    padding:12px 7px
-  }
-.settings-nav button {
-    font-size:10px;
-    gap:6px;
-    padding:0 7px
-  }
-.settings-main {
-    padding:14px
-  }
-.settings-footer {
-    height:auto;
-    min-height:56px
-  }
-}
 .queue-context-menu {
   position:absolute;
   z-index:35;
