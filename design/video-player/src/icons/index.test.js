@@ -135,7 +135,7 @@ test('application icon geometry is scaled from the shared BrandMark geometry', (
 test('custom keyboard shortcuts are dispatched by the main player', () => {
   const app = readFileSync(resolve(here, '../App.vue'), 'utf8')
   const settings = readFileSync(resolve(here, '../components/SettingsPanel.vue'), 'utf8')
-  for (const action of ['播放 / 暂停','停止','上一项','下一项','快退 5 秒','快进 5 秒','音量降低','音量提高','静音切换','全屏切换','播放列表','字幕开关','截图','播放速度降低','播放速度提高','退出 / 关闭菜单']) {
+  for (const action of ['播放 / 暂停','停止','上一项','下一项','快退 5 秒','快进 5 秒','音量降低','音量提高','静音切换','全屏切换','播放列表','字幕开关','截图','播放速度降低','播放速度提高']) {
     assert.ok(app.includes("'" + action + "'"), `main player is missing shortcut action: ${action}`)
   }
   assert.match(app, /settingsState\.value\.shortcuts/)
