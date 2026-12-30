@@ -167,3 +167,9 @@ test('mobile playlist overlay is positioned inside the workspace, not over the t
   assert.match(workspace, /position:\s*relative/)
   assert.match(css, /@media\s*\(max-width:\s*460px\)[\s\S]*?\.playlist-panel\s*\{[^}]*position:\s*absolute/)
 })
+
+
+test('modal overlays and open menus suppress background player shortcuts', () => {
+  const app = readFileSync(resolve(here, '../App.vue'), 'utf8')
+  assert.match(app, /if \(overlay\.value\) return[\s\S]*?if \(popup\.value \|\| menuOpen\.value\)[\s\S]*?return\s*\}/)
+})
