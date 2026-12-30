@@ -245,7 +245,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
     <footer class="statusbar"><span><span class="status-light"></span>{{ current ? (playing?'演示播放中':'已载入演示媒体') : '就绪' }}</span><span class="status-right">{{ current ? '媒体参数为演示数据' : '本地视频播放器' }} <span v-if="isDesignPreview" class="status-divider">·</span><span v-if="isDesignPreview">Vue 3 交互原型</span></span></footer>
     <div v-if="notice" class="notice-toast" role="status" aria-live="polite"><Info :size="16"/>{{ notice }}<button aria-label="关闭提示" @click="notice=''"><X :size="14"/></button></div>
     <IconAuditGallery v-if="iconAuditOpen" @close="iconAuditOpen=false"/>
-    <SettingsPanel v-if="settingsOpen" :is-prototype="isDesignPreview" :auto-next="autoNext" :settings="settingsState" @update:auto-next="autoNext=$event" @apply="applySettings" @close="settingsOpen=false"/>
+    <SettingsPanel v-if="settingsOpen" :auto-next="autoNext" :settings="settingsState" @update:auto-next="autoNext=$event" @apply="applySettings" @close="settingsOpen=false"/>
     <DesignOverlays v-if="overlay" :is-prototype="isDesignPreview" :kind="overlay" :current="current" :queue-count="items.length" @close="overlay=''" @action="handleOverlayAction"/>
   </main>
 </template>
