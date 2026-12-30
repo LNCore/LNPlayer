@@ -36,7 +36,7 @@ const page=computed(()=>groups.find(x=>x.name===active.value))
 const shortcuts=[
  ['播放 / 暂停','Space'],['停止','S'],['上一项','Ctrl + ←'],['下一项','Ctrl + →'],['快退 5 秒','←'],['快进 5 秒','→'],
  ['音量降低','↓'],['音量提高','↑'],['静音切换','M'],['全屏切换','F'],['播放列表','P'],['字幕开关','V'],
- ['截图','Ctrl + Alt + S'],['播放速度降低','['],['播放速度提高',']'],['退出 / 关闭菜单','Esc']
+ ['截图','Ctrl + Alt + S'],['播放速度降低','['],['播放速度提高',']']
 ]
 const recording=ref(null),shortcutMap=ref({...props.settings.shortcuts}),shortcutConflict=ref('')
 const filteredShortcuts=computed(()=>shortcuts.filter(x=>(x[0]+' '+(shortcutMap.value[x[0]]||x[1])).toLocaleLowerCase().includes(query.value.toLocaleLowerCase())))
