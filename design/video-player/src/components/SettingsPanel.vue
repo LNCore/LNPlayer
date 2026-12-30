@@ -1,21 +1,20 @@
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import BrandMark from './BrandMark.vue'
 import { X, Check, Monitor, SlidersHorizontal, Captions, AudioLines, Keyboard, Gauge, PlayCircle, Palette, Camera, Settings2, Info, Search, RotateCcw } from '../icons/index.js'
 
 const props=defineProps({autoNext:{type:Boolean,default:true},settings:{type:Object,default:()=>({})}})
 const emit=defineEmits(['close','update:auto-next','apply'])
 const groups=[
-  {name:'常规',icon:Settings2,desc:'启动恢复与操作确认'},
-  {name:'播放',icon:PlayCircle,desc:'播放行为、队列策略与默认速度'},
-  {name:'界面',icon:Palette,desc:'窗口、控制栏、鼠标与外观'},
-  {name:'视频输出',icon:Monitor,desc:'视频渲染路径与解码能力说明'},
-  {name:'画面调整',icon:SlidersHorizontal,desc:'比例、缩放、旋转与图像滤镜'},
-  {name:'字幕',icon:Captions,desc:'字幕加载、样式、位置与同步'},
-  {name:'音轨',icon:AudioLines,desc:'视频内嵌音轨与声道偏好'},
-  {name:'快捷键',icon:Keyboard,desc:'查看、搜索与编辑键盘映射'},
-  {name:'截图',icon:Camera,desc:'截图格式、目录与文件命名'},
-  {name:'性能',icon:Gauge,desc:'运行时诊断与性能信息'}
+  {name:'常规',icon:Settings2},
+  {name:'播放',icon:PlayCircle},
+  {name:'界面',icon:Palette},
+  {name:'视频输出',icon:Monitor},
+  {name:'画面调整',icon:SlidersHorizontal},
+  {name:'字幕',icon:Captions},
+  {name:'音轨',icon:AudioLines},
+  {name:'快捷键',icon:Keyboard},
+  {name:'截图',icon:Camera},
+  {name:'性能',icon:Gauge}
 ]
 const defaults={
   rememberWindow:true,rememberPosition:true,autoNext:props.autoNext,openLastQueue:false,confirmClear:true,
@@ -32,7 +31,6 @@ const draft=ref({...defaults,...props.settings,autoNext:props.settings.autoNext?
 const active=ref('常规'),dirty=ref(false),saved=ref(false),query=ref(''),discardConfirm=ref(false)
 const dialogRef=ref(null)
 let previousFocus=null
-const page=computed(()=>groups.find(x=>x.name===active.value))
 const shortcuts=[
  ['播放 / 暂停','Space'],['停止','S'],['上一项','Ctrl + ←'],['下一项','Ctrl + →'],['快退 5 秒','←'],['快进 5 秒','→'],
  ['音量降低','↓'],['音量提高','↑'],['静音切换','M'],['全屏切换','F'],['播放列表','P'],['字幕开关','V'],
@@ -101,7 +99,7 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
 <div class="modal-backdrop" @click.self="close">
   <section ref="dialogRef" class="settings-window settings-window-expanded" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" @keydown.tab="trapTab">
     <header class="settings-header">
-      <div class="settings-title"><span class="settings-logo"><BrandMark :size="18" /></span><div><b id="settings-dialog-title">播放器设置</b></div></div>
+      <div class="settings-title"><b id="settings-dialog-title">播放器设置</b></div>
       <button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button>
     </header>
     <div class="settings-layout">
@@ -109,7 +107,6 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
         <button v-for="g in groups" :key="g.name" :class="{active:active===g.name}" :aria-current="active===g.name?'page':undefined" @click="active=g.name"><component :is="g.icon" :size="16"/>{{g.name}}</button>
       </nav>
       <main class="settings-main" :key="active">
-        <div class="settings-page-title"><div><h2>{{active}}</h2><p>{{page.desc}}</p></div></div>
 
         <template v-if="active==='常规'">
           <section class="settings-section"><h3>启动与恢复</h3>
