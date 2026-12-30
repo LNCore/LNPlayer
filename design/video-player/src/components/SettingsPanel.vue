@@ -19,7 +19,7 @@ const groups=[
 const defaults={
   rememberWindow:true,rememberPosition:true,autoNext:props.autoNext,openLastQueue:false,confirmClear:true,
   speed:'1.0×',repeat:'关闭',shuffle:false,rememberVolume:true,
-  theme:'浅色 · 红白',showPlaylist:true,autoHide:true,autoHideDelay:'3 秒',alwaysOnTop:false,mouseWheel:'调节音量',doubleClick:'切换全屏',
+  showPlaylist:true,autoHide:true,autoHideDelay:'3 秒',alwaysOnTop:false,mouseWheel:'调节音量',doubleClick:'切换全屏',
   renderer:'Direct3D 11（Windows）',decode:'自动选择',vsync:'自动',
   aspect:'自动（保持原始比例）',customRatioW:16,customRatioH:9,scale:'适应窗口',rotation:'0°',brightness:0,contrast:0,saturation:0,hue:0,sharpen:0,denoise:0,grayscale:false,
   autoSubtitle:true,subtitleEnabled:true,subtitleFont:'Segoe UI',subtitleSize:'标准',subtitleColor:'白色',subtitlePosition:'底部',subtitleDelay:0,subtitleEncoding:'自动检测',
@@ -68,7 +68,7 @@ function reset(){
   const keys={
     '常规':['rememberWindow','rememberPosition','openLastQueue','confirmClear'],
     '播放':['speed','repeat','autoNext','shuffle','rememberVolume'],
-    '界面':['theme','showPlaylist','autoHide','autoHideDelay','alwaysOnTop','mouseWheel','doubleClick'],
+    '界面':['showPlaylist','autoHide','autoHideDelay','alwaysOnTop','mouseWheel','doubleClick'],
     '视频输出':['renderer','decode','vsync'],
     '画面调整':['aspect','customRatioW','customRatioH','scale','rotation','brightness','contrast','saturation','hue','sharpen','denoise','grayscale'],
     '字幕':['autoSubtitle','subtitleEnabled','subtitleFont','subtitleSize','subtitleColor','subtitlePosition','subtitleDelay','subtitleEncoding'],
