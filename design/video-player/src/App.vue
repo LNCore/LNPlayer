@@ -68,20 +68,87 @@ function clearQueue() { if(settingsState.value.confirmClear!==false){overlay.val
 function performClearQueue(){items.value=[];currentId.value=null;progress.value=0;playing.value=false;notify('演示队列已清空')}
 function handleOverlayAction(action){if(action==='confirm-clear'){performClearQueue();overlay.value='';return}notify(action)}
 function applySettings(settings) { settingsState.value={...settings};autoNext.value=settings.autoNext;speed.value=settings.speed||'1.0×';repeatMode.value=({'关闭':'off','列表循环':'all','单项循环':'one'})[settings.repeat]||'off';shuffleEnabled.value=Boolean(settings.shuffle);playlistOpen.value=settings.showPlaylist!==false; }
+const defaultShortcuts = {
+  '播放 / 暂停': 'Space', '停止': 'S', '上一项': 'Ctrl + ←', '下一项': 'Ctrl + →',
+  '快退 5 秒': '←', '快进 5 秒': '→', '音量降低': '↓', '音量提高': '↑',
+  '静音切换': 'M', '全屏切换': 'F', '播放列表': 'P', '字幕开关': 'V',
+  '截图': 'Ctrl + Alt + S', '播放速度降低': '[', '播放速度提高': ']', '退出 / 关闭菜单': 'Esc'
+}
+const shortcutActions = {
+  '播放 / 暂停': () => togglePlay(),
+  '停止': () => { playing.value = false; progress.value = 0; if (current.value) previewState.value = 'ready' },
+  '上一项': () => previousItem(),
+  '下一项': () => nextItem(),
+  '快退 5 秒': () => seekBySeconds(-5),
+  '快进 5 秒': () => seekBySeconds(5),
+  '音量降低': () => setVolume(volume.value - 5),
+  '音量提高': () => setVolume(volume.value + 5),
+  '静音切换': () => toggleMute(),
+  '全屏切换': () => toggleFullscreen(),
+  '播放列表': () => { playlistOpen.value = !playlistOpen.value },
+  '字幕开关': () => openPopup('subtitle'),
+  '截图': () => { overlay.value = 'screenshot'; closeTransient() },
+  '播放速度降低': () => changeSpeed(-1),
+  '播放速度提高': () => changeSpeed(1),
+  '退出 / 关闭菜单': () => { if (overlay.value) overlay.value = ''; else if (popup.value || menuOpen.value) closeTransient(); else if (fullscreen.value) fullscreen.value = false }
+}
+const speedSteps = ['0.25×','0.5×','0.75×','1.0×','1.25×','1.5×','1.75×','2.0×','3.0×','4.0×']
+function changeSpeed(direction) {
+  const index = speedSteps.indexOf(speed.value)
+  speed.value = speedSteps[Math.max(0, Math.min(speedSteps.length - 1, (index < 0 ? 3 : index) + direction))]
+  feedback('演示速度：' + speed.value)
+}
+function normalizeShortcut(value) {
+  return String(value || '').split('+').map(part => part.trim().toLocaleLowerCase()).join('+')
+}
+function shortcutFor(name) {
+  return settingsState.value.shortcuts?.[name] || defaultShortcuts[name]
+}
+function eventShortcut(e) {
+  const modifiers = []
+  if (e.ctrlKey) modifiers.push('Ctrl')
+  if (e.altKey) modifiers.push('Alt')
+  if (e.shiftKey) modifiers.push('Shift')
+  if (e.metaKey) modifiers.push('Win')
+  const aliases = { ' ': 'Space', Escape: 'Esc', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' }
+  const key = aliases[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key)
+  return [...modifiers, key].join(' + ')
+}
 function onKey(e) {
-  if (settingsOpen.value || overlay.value) return
   if (iconAuditOpen.value) {
     if (e.key === 'Escape') { iconAuditOpen.value = false; e.preventDefault() }
     return
   }
-  if(e.key==='Escape'){e.preventDefault();if(overlay.value)overlay.value='';else if(popup.value||menuOpen.value)closeTransient();else if(fullscreen.value)fullscreen.value=false;return}
-  if(popup.value||menuOpen.value){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const root=document.querySelector('.stage-context, .control-popover');const buttons=[...(root?.querySelectorAll('button:not(:disabled)')||[])];if(buttons.length){const index=buttons.indexOf(document.activeElement);buttons[(index+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()}return}if(e.key==='Enter'&&document.activeElement?.tagName==='BUTTON'){e.preventDefault();document.activeElement.click();return}if(e.key==='Tab')return}
-  if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName) || e.altKey || e.ctrlKey || e.metaKey) return
-  if(e.code==='Space'&&!e.repeat){e.preventDefault();togglePlay()}
-  if(e.key.toLowerCase()==='f')toggleFullscreen()
-  if(e.key.toLowerCase()==='m')toggleMute()
-  if(e.key==='ArrowRight'&&current.value){e.preventDefault();seekBySeconds(5)}
-  if(e.key==='ArrowLeft'&&current.value){e.preventDefault();seekBySeconds(-5)}
+  if (settingsOpen.value) return
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    shortcutActions['退出 / 关闭菜单']()
+    return
+  }
+  if (popup.value || menuOpen.value) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      const root = document.querySelector('.stage-context, .control-popover')
+      const buttons = [...(root?.querySelectorAll('button:not(:disabled)') || [])]
+      if (buttons.length) {
+        const index = buttons.indexOf(document.activeElement)
+        buttons[(index + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length].focus()
+      }
+      return
+    }
+    if (e.key === 'Enter' && document.activeElement?.tagName === 'BUTTON') {
+      e.preventDefault()
+      document.activeElement.click()
+      return
+    }
+    if (e.key === 'Tab') return
+  }
+  if (e.target?.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(e.target?.tagName)) return
+  const pressed = normalizeShortcut(eventShortcut(e))
+  const action = Object.entries(shortcutActions).find(([name]) => normalizeShortcut(shortcutFor(name)) === pressed)?.[1]
+  if (!action || e.repeat) return
+  e.preventDefault()
+  action()
 }
 onMounted(()=>{window.addEventListener('keydown',onKey);playbackTimer=setInterval(()=>{if(!playing.value||!current.value)return;const rate=Number.parseFloat(speed.value)||1;const next=progress.value+(100/current.value.duration)*rate;if(next>=100)finishDemoPlayback();else progress.value=next},1000)})
 onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(osdTimer);clearTimeout(noticeTimer);clearInterval(playbackTimer)})
