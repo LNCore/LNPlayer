@@ -935,7 +935,7 @@ button:disabled {
   backdrop-filter:blur(3px);
   display:grid;
   place-items:center;
-  padding:22px
+  padding:16px
 }
 .settings-window {
   width:min(920px,100%);
@@ -950,7 +950,7 @@ button:disabled {
   overflow:hidden
 }
 .settings-header {
-  height:65px;
+  height:56px;
   flex:none;
   border-bottom:1px solid var(--line);
   display:flex;
@@ -991,9 +991,9 @@ button:disabled {
   flex:1
 }
 .settings-nav {
-  width:205px;
+  width:180px;
   flex:none;
-  padding:18px 12px;
+  padding:14px 10px;
   background:#f8f9fa;
   border-right:1px solid var(--line);
   display:flex;
@@ -1001,7 +1001,7 @@ button:disabled {
   gap:3px
 }
 .settings-nav button {
-  height:37px;
+  height:36px;
   border:0;
   border-radius:6px;
   background:transparent;
@@ -1026,7 +1026,7 @@ button:disabled {
   flex:1;
   min-width:0;
   overflow:auto;
-  padding:26px 32px
+  padding:20px 24px
 }
 .settings-page-title {
   display:flex;
@@ -1052,7 +1052,7 @@ button:disabled {
   margin:0 0 11px
 }
 .setting-toggle {
-  min-height:60px;
+  min-height:54px;
   border-bottom:1px solid #eff0f2;
   display:flex;
   align-items:center;
@@ -1172,7 +1172,7 @@ kbd {
   padding:3px 7px
 }
 .settings-footer {
-  height:62px;
+  height:56px;
   flex:none;
   border-top:1px solid var(--line);
   display:flex;
@@ -1353,17 +1353,18 @@ kbd {
 }
 /* Expanded settings center and accessible queue management */
 .settings-window-expanded {
-  width:min(1040px,calc(100vw - 40px));
-  height:min(760px,calc(100vh - 40px))
+  width:min(820px,calc(100vw - 40px));
+  height:min(620px,calc(100vh - 40px));
+  min-height:440px
 }
 .settings-main {
   scrollbar-gutter:stable
 }
 .settings-section {
-  margin-bottom:28px
+  margin-bottom:20px
 }
 .settings-section+.settings-section {
-  padding-top:18px;
+  padding-top:14px;
   border-top:1px solid #eceef1
 }
 .setting-range {
