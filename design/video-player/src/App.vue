@@ -162,7 +162,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
 <template>
   <main class="app-frame"  :class="{ 'is-fullscreen': fullscreen, 'is-maximized': maximized }" @click="closeTransient">
     <header class="titlebar">
-      <div class="brand-area"><span class="brand-mark"><BrandMark :size="16"/></span><strong>LNPlayer</strong><span class="title-separator"></span><span class="window-title">{{ current?.name || '视频播放器' }}</span><span v-if="current" class="preview-pill">演示数据</span></div>
+      <div class="brand-area"><span class="brand-mark"><BrandMark :size="16"/></span><strong>LNPlayer</strong><span class="title-separator"></span><span class="window-title">{{ current?.name || '视频播放器' }}</span></div>
       <div class="title-actions">
         <button v-if="isDesignPreview" class="title-button" aria-label="载入演示视频" title="载入演示视频" @click.stop="loadDemo"><FolderOpen :size="16"/></button>
         <button class="title-button" aria-label="打开设置" title="设置" @click.stop="settingsOpen=true"><Settings :size="16"/></button>
@@ -180,7 +180,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',onKey);clearTimeout(os
             <div class="scene-horizon"></div><div class="scene-sun"></div><div class="scene-ridge ridge-back"></div><div class="scene-ridge ridge-mid"></div><div class="scene-ridge ridge-front"></div><div class="scene-lake"></div><div class="scene-reflection"></div>
           </div>
           <div class="stage-shade"></div>
-          <div class="stage-meta"><span class="meta-chip">演示媒体</span><span class="meta-chip">{{ current.resolution }}</span><span class="meta-name">{{ current.name }}</span></div>
+          <div class="stage-meta"><span class="meta-chip">{{ current.resolution }}</span><span class="meta-name">{{ current.name }}</span></div>
           <div class="demo-disclaimer"><Info :size="14"/> 演示画面与媒体参数，不代表真实解码输出</div>
           <div v-if="['loading','buffering','error','noVideo','deviceLost','frozen'].includes(previewState)" class="stage-state-overlay" :class="'state-'+previewState" role="status"><div class="state-card"><div v-if="previewState==='loading'||previewState==='buffering'" class="loading-spinner"></div><AlertTriangle v-else :size="24"/><strong>{{({loading:'正在打开视频',buffering:'正在缓冲',error:'无法播放此视频',noVideo:'未找到可播放的视频流',deviceLost:'视频输出设备不可用',frozen:'检测到画面停止更新'})[previewState]}}</strong><span>{{({loading:'正在读取媒体信息并初始化解码器。',buffering:'正在等待数据，当前媒体与播放队列已保留。',error:'文件可能已损坏，或当前编码格式不受支持。',noVideo:'该文件中没有可用的视频轨道。',deviceLost:'渲染设备可能已断开或重置。',frozen:'视频帧未继续更新，建议重新打开媒体或切换解码路径。'})[previewState]}}</span><div class="state-actions"><button v-if="previewState==='loading'||previewState==='buffering'" class="outline-button" @click.stop="previewScenario('ready')">取消</button><template v-else><button class="primary-button" @click.stop="previewScenario('ready');playing=true">重试</button><button class="outline-button" @click.stop="overlay='error'">查看详情</button><button class="outline-button" @click.stop="previewScenario('ready')">返回播放</button></template></div><small>设计状态预览 · 队列与当前媒体已保留</small></div></div>
           <div v-if="previewState==='ended'" class="playback-ended" role="status"><span class="ended-icon"><Check :size="24"/></span><strong>播放已结束</strong><span>{{ current.name }}</span><div><button class="primary-button" @click.stop="progress=0;previewState='ready';playing=true">重新播放</button><button class="outline-button" :disabled="!items.length" @click.stop="nextItem()">播放下一项</button></div></div>
