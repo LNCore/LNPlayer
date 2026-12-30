@@ -134,7 +134,10 @@ function onKey(e) {
       const buttons = [...(root?.querySelectorAll('button:not(:disabled)') || [])]
       if (buttons.length) {
         const index = buttons.indexOf(document.activeElement)
-        buttons[(index + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length].focus()
+        const nextIndex = index < 0
+          ? (e.key === 'ArrowDown' ? 0 : buttons.length - 1)
+          : (index + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length
+        buttons[nextIndex].focus()
       }
       return
     }
