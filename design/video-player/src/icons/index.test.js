@@ -177,5 +177,5 @@ test('modal overlays and open menus suppress background player shortcuts', () =>
 
 test('menu arrow navigation starts at the correct edge when focus is outside the menu', () => {
   const app = readFileSync(resolve(here, '../App.vue'), 'utf8')
-  assert.match(app, /index < 0[\\s\\S]*?e\.key === 'ArrowDown' \? 0 : buttons\.length - 1/)
+  assert.match(app, /index < 0[\s\S]*?e\.key === 'ArrowDown' \? 0 : buttons\.length - 1/)
 })
