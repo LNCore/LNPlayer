@@ -42,6 +42,13 @@
 | RotateCw / RotateCcw | 易与刷新/撤销混淆 | 只用于画面旋转，并配文字或菜单语义 |
 | AlertCircle / AlertTriangle | 错误等级语义相近 | 由状态文案和状态色共同区分 |
 
-## 4. 当前状态
+## 4. 小尺寸专用路径与状态预览
 
-48 个图标已存在原创 SVG 路径和具名导出，且具备 compact 变体；这仅证明资产存在，不等于逐项视觉定稿。审查面板提供尺寸与静态状态样本，真实控件状态截图、跨 DPI 栅格化、语义识别测试仍需逐项完成。未经这些证据，不得将图标标记为最终验收通过。
+- 14–16px 使用专用 compact path 的图标：ListVideo、Subtitles、AudioLines、MoreHorizontal、Settings、Volume2、VolumeX、AlertTriangle、RotateCw、FolderSearch、Keyboard、Palette、AlertCircle、RotateCcw、Restore。
+- 其余图标使用母版路径并按目标尺寸进行描边光学补偿；不得仅因尺寸小就机械压缩或删减语义结构。
+- 审查面板状态样本必须使用真实按钮交互：`:hover`、`:active`、`:focus-visible`、原生 `disabled` 和 `aria-pressed`。静态模拟色块不能作为交互状态验收证据。
+- 选中态只用于具有切换语义的控件；普通动作图标不得长期显示选中态。
+
+## 5. 当前状态
+
+48 个图标已存在原创 SVG 路径和具名导出；其中 15 个高频/高密度图标具备 compact 变体，其余使用母版路径与光学描边补偿。这仅证明资产存在，不等于逐项视觉定稿。审查面板提供尺寸与静态状态样本，真实控件状态截图、跨 DPI 栅格化、语义识别测试仍需逐项完成。未经这些证据，不得将图标标记为最终验收通过。
