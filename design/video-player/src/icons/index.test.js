@@ -179,3 +179,27 @@ test('menu arrow navigation starts at the correct edge when focus is outside the
   const app = readFileSync(resolve(here, '../App.vue'), 'utf8')
   assert.match(app, /index < 0[\s\S]*?e\.key === 'ArrowDown' \? 0 : buttons\.length - 1/)
 })
+
+
+test('Settings gear uses a centered inset eight-tooth outline', () => {
+  const source = readFileSync(resolve(here, './index.js'), 'utf8')
+  assert.match(source, /Settings:\s*\['M10 2\.75h4l/)
+  assert.match(source, /name === 'Settings' \? 'translate\(0\.72 0\.72\) scale\(0\.94\)'/)
+})
+
+test('redundant player labels and duplicate playlist commands stay removed', () => {
+  const app = readFileSync(resolve(here, '../App.vue'), 'utf8')
+  const playlist = readFileSync(resolve(here, '../components/PlaylistPanel.vue'), 'utf8')
+  const settings = readFileSync(resolve(here, '../components/SettingsPanel.vue'), 'utf8')
+  const css = readFileSync(resolve(here, '../style.css'), 'utf8')
+  for (const stale of ['meta-name', 'demo-disclaimer', 'playing-label', 'Vue 3 交互原型']) {
+    assert.ok(!app.includes(stale), `main window retains redundant UI: ${stale}`)
+  }
+  assert.ok(playlist.includes('playlist-header-actions'))
+  assert.ok(!playlist.includes("emit('remove',item);contextItemId=null"))
+  assert.ok(!settings.includes('配置你的播放体验'))
+  assert.ok(!settings.includes('Data/settings.ini'))
+  for (const staleSelector of ['.meta-name', '.demo-disclaimer', '.playing-label', '.playlist-actions']) {
+    assert.ok(!css.includes(staleSelector), `obsolete CSS selector remains: ${staleSelector}`)
+  }
+})
