@@ -533,12 +533,6 @@ button:disabled {
 .play-button:hover {
   background:var(--red-hover)
 }
-.playing-label>span:last-child {
-  max-width:270px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap
-}
 .volume-wrap {
   display:flex;
   align-items:center;
