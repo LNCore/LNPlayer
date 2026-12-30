@@ -411,8 +411,12 @@ IconAuditGallery 当前展示：
 - 为 Subtitles、MoreHorizontal、Settings、Volume2、VolumeX 增加 14–16px 专用 compact 路径；原有高密度图标 compact 路径保留。
 - 修正 compact AlertCircle 路径，避免圆形轮廓闭合参数错误。
 - 图标审查面板的状态样本由静态 span 色块改为真实 button：悬停由 `:hover` 驱动、按压由 `:active` 驱动、焦点由 `:focus-visible` 驱动、禁用使用原生 `disabled`、选中使用 `aria-pressed`。
-- 同步更新 CSS 与图标目录，明确只有 15 个高频/高密度图标具备专用 compact path；其余图标使用母版路径和描边光学补偿。
+- 同步更新 CSS 与图标目录，明确只有 13 个高频/高密度图标具备专用 compact path；其余图标使用母版路径和描边光学补偿。
 - 增加回归测试，检查 compact 路径覆盖和状态预览的真实交互语义。
+
+### 图标资产精简
+- 对照 App、播放列表、设置和弹窗四个实际 UI 组件的导入与引用，确认 Minus、SlidersHorizontal、Palette、AlertCircle 没有实际使用；其中 AlertCircle 与 Info/AlertTriangle 的当前用途存在语义重叠。
+- 删除以上 4 个未使用资产及其 compact 路径/导出，图标家族由 48 个精简为 44 个；同步更新目录和回归测试。后续若产品 UI 真正需要对应语义，再按实际使用场景新增，不保留无调用的预置符号。
 
 ### 本轮发现的原有问题
 - 原审查面板虽然标注“悬停、按下、焦点、禁用、选中”，实际却只是静态 span + 固定 CSS 外观，不能验证浏览器真实交互状态。
