@@ -101,12 +101,11 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
 <div class="modal-backdrop" @click.self="close">
   <section ref="dialogRef" class="settings-window settings-window-expanded" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" @keydown.tab="trapTab">
     <header class="settings-header">
-      <div class="settings-title"><span class="settings-logo"><BrandMark :size="18" /></span><div><b id="settings-dialog-title">播放器设置</b><small>配置你的播放体验</small></div></div>
+      <div class="settings-title"><span class="settings-logo"><BrandMark :size="18" /></span><div><b id="settings-dialog-title">播放器设置</b></div></div>
       <button class="quiet-icon" aria-label="关闭设置" @click="close"><X :size="18"/></button>
     </header>
     <div class="settings-layout">
       <nav class="settings-nav" aria-label="设置分类">
-        <span class="nav-overline">偏好设置</span>
         <button v-for="g in groups" :key="g.name" :class="{active:active===g.name}" :aria-current="active===g.name?'page':undefined" @click="active=g.name"><component :is="g.icon" :size="16"/>{{g.name}}</button>
       </nav>
       <main class="settings-main" :key="active">
@@ -119,8 +118,6 @@ watch(()=>props.autoNext,v=>{if(!dirty.value)draft.value.autoNext=v})
             <label class="setting-toggle"><span><b>恢复上次播放队列</b><small>启动时恢复退出前的队列，不自动开始播放</small></span><input type="checkbox" :checked="draft.openLastQueue" @change="set('openLastQueue',$event.target.checked)"/></label>
           </section>
           <section class="settings-section"><h3>文件与确认</h3>
-            <div class="info-row"><span>配置文件</span><b>Data/settings.ini（桌面端）</b></div>
-            <div class="info-row"><span>文件关联</span><b>由 Windows 默认应用设置管理</b></div>
             <label class="setting-toggle"><span><b>清空队列前确认</b><small>避免误操作清除当前会话队列</small></span><input type="checkbox" :checked="draft.confirmClear" @change="set('confirmClear',$event.target.checked)"/></label>
           </section>
         </template>
