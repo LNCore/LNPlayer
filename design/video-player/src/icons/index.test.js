@@ -173,3 +173,9 @@ test('modal overlays and open menus suppress background player shortcuts', () =>
   const app = readFileSync(resolve(here, '../App.vue'), 'utf8')
   assert.match(app, /if \(overlay\.value\) return[\s\S]*?if \(popup\.value \|\| menuOpen\.value\)[\s\S]*?return\s*\}/)
 })
+
+
+test('menu arrow navigation starts at the correct edge when focus is outside the menu', () => {
+  const app = readFileSync(resolve(here, '../App.vue'), 'utf8')
+  assert.match(app, /index < 0[\\s\\S]*?e\.key === 'ArrowDown' \? 0 : buttons\.length - 1/)
+})
