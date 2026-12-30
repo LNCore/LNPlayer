@@ -258,7 +258,7 @@ test('settings navigation consolidates categories and removes low-value performa
     assert.ok(!component.includes(removed), `obsolete settings category or control remains: ${removed}`)
   }
   assert.match(component, /active==='常规'[\s\S]*?窗口行为/)
-  assert.match(component, /active==='视频'[\s\S]*?setting-renderer[\s\S]*?filter-brightness/)
-  assert.match(component, /active==='字幕与音频'[\s\S]*?setting-subtitle/)
+  assert.match(component, /active==='视频'[\s\S]*?setting-renderer[\s\S]*?key:'brightness'/)
+  assert.match(component, /active==='字幕与音频'[\s\S]*?subtitleEnabled/)
   assert.match(component, /恢复默认值/)
 })
