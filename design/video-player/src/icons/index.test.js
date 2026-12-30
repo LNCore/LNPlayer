@@ -90,7 +90,7 @@ test('icon imports used by audited Vue templates are not stale', () => {
     )
     for (const name of imported) {
       if (!icons.iconNames.includes(name)) continue
-      const usedAsTag = new RegExp('<' + name + '(?:\\s|/|>)').test(template)
+      const usedAsTag = new RegExp('<' + name + '(?:\s|/|>)').test(template)
       const usedDynamically = [...template.matchAll(/:is="([^"]+)"/g)]
         .some(match => match[1].split(/[^A-Za-z0-9_$]+/).includes(name))
       assert.ok(usedAsTag || usedDynamically, `${relativePath} imports unused icon: ${name}`)
@@ -154,8 +154,8 @@ test('keyboard shortcut settings preserve defaults and reject normalized duplica
 
 test('responsive breakpoints are unique and status metadata aligns to the trailing edge', () => {
   const css = readFileSync(resolve(here, '../style.css'), 'utf8')
-  const conditions = [...css.matchAll(/@media\\s*\\(([^)]*)\\)/g)]
-    .map(match => match[1].replace(/\\s+/g, ''))
+  const conditions = [...css.matchAll(/@media\s*\\(([^)]*)\\)/g)]
+    .map(match => match[1].replace(/\s+/g, ''))
   assert.equal(new Set(conditions).size, conditions.length, 'duplicate media-query breakpoints must be consolidated')
-  assert.match(css, /\\.status-right\\s*\\{\\s*margin-left:\\s*auto/)
+  assert.match(css, /\.status-right\s*\\{\s*margin-left:\s*auto/)
 })
