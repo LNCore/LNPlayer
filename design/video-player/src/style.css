@@ -963,27 +963,8 @@ button:disabled {
   align-items:center;
   gap:11px
 }
-.settings-title>div {
-  display:flex;
-  flex-direction:column;
-  gap:3px
-}
 .settings-title b {
   font-size:14px
-}
-.settings-title small {
-  font-size:10px;
-  color:#9299a4
-}
-.settings-logo {
-  width:29px;
-  height:29px;
-  border-radius:8px;
-  background:var(--red);
-  color:white;
-  display:grid;
-  place-items:center;
-  font-weight:750
 }
 .settings-layout {
   display:flex;
@@ -1027,24 +1008,6 @@ button:disabled {
   min-width:0;
   overflow:auto;
   padding:20px 24px
-}
-.settings-page-title {
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  padding-bottom:21px;
-  border-bottom:1px solid #eceef1;
-  margin-bottom:22px
-}
-.settings-page-title h2 {
-  font-size:20px;
-  margin:0 0 6px;
-  font-weight:680
-}
-.settings-page-title p {
-  font-size:11px;
-  color:#858d98;
-  margin:0
 }
 .settings-section h3 {
   font-size:12px;
