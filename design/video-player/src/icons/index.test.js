@@ -247,3 +247,18 @@ test('settings pages contain actionable controls without redundant explanations 
     assert.ok(!css.includes(selector), `obsolete settings style remains: ${selector}`)
   }
 })
+
+
+test('settings navigation consolidates categories and removes low-value performance controls', () => {
+  const component = readFileSync(resolve(here, '../components/SettingsPanel.vue'), 'utf8')
+  const nav = component.match(/const groups=\[([\s\S]*?)\]/)?.[1] || ''
+  const categories = [...nav.matchAll(/name:'([^']+)'/g)].map(match => match[1])
+  assert.deepEqual(categories, ['常规', '播放', '视频', '字幕与音频', '快捷键', '截图'])
+  for (const removed of ["name:'界面'", "name:'视频输出'", "name:'画面调整'", "name:'字幕'", "name:'音轨'", "name:'性能'", "diagnostics:'标准'"]) {
+    assert.ok(!component.includes(removed), `obsolete settings category or control remains: ${removed}`)
+  }
+  assert.match(component, /active==='常规'[\s\S]*?窗口行为/)
+  assert.match(component, /active==='视频'[\s\S]*?setting-renderer[\s\S]*?filter-brightness/)
+  assert.match(component, /active==='字幕与音频'[\s\S]*?setting-subtitle/)
+  assert.match(component, /恢复默认值/)
+})
