@@ -159,3 +159,11 @@ test('responsive breakpoints are unique and status metadata aligns to the traili
   assert.equal(new Set(conditions).size, conditions.length, 'duplicate media-query breakpoints must be consolidated')
   assert.match(css, /\.status-right\s*\{\s*margin-left:\s*auto/)
 })
+
+
+test('mobile playlist overlay is positioned inside the workspace, not over the title and status bars', () => {
+  const css = readFileSync(resolve(here, '../style.css'), 'utf8')
+  const workspace = css.match(/\\.workspace\\s*\{([^}]*)\}/)?.[1] || ''
+  assert.match(workspace, /position:\\s*relative/)
+  assert.match(css, /@media\\s*\(max-width:\\s*460px\)[\\s\\S]*?\\.playlist-panel\\s*\{[^}]*position:\\s*absolute/)
+})
