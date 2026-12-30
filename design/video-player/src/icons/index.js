@@ -100,7 +100,7 @@ export const {
   Play, Pause, SkipBack, SkipForward, ListVideo, Subtitles, AudioLines, Settings,
   MoreHorizontal, FolderOpen, Repeat, X, Check, Gauge, Film, Info, Camera,
   FileVideo, AlertTriangle, Copy, Ratio, RotateCw, Search, Clock3,
-  Trash2, Plus, ChevronUp, ChevronDown, FolderSearch, Monitor, SlidersHorizontal,
+  Trash2, Plus, ChevronUp, ChevronDown, FolderSearch, Monitor,
   Captions, Keyboard, PlayCircle, Settings2, RotateCcw,
   Volume2, VolumeX, Maximize, CheckCircle2, Restore, Minimize, WindowMinimize, WindowMaximize, WindowClose
 } = Object.fromEntries(iconNames.map(name => [name, createPlayerIcon(name)]))
