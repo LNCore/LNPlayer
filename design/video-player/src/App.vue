@@ -72,7 +72,7 @@ const defaultShortcuts = {
   '播放 / 暂停': 'Space', '停止': 'S', '上一项': 'Ctrl + ←', '下一项': 'Ctrl + →',
   '快退 5 秒': '←', '快进 5 秒': '→', '音量降低': '↓', '音量提高': '↑',
   '静音切换': 'M', '全屏切换': 'F', '播放列表': 'P', '字幕开关': 'V',
-  '截图': 'Ctrl + Alt + S', '播放速度降低': '[', '播放速度提高': ']', '退出 / 关闭菜单': 'Esc'
+  '截图': 'Ctrl + Alt + S', '播放速度降低': '[', '播放速度提高': ']'
 }
 const shortcutActions = {
   '播放 / 暂停': () => togglePlay(),
@@ -90,7 +90,6 @@ const shortcutActions = {
   '截图': () => { overlay.value = 'screenshot'; closeTransient() },
   '播放速度降低': () => changeSpeed(-1),
   '播放速度提高': () => changeSpeed(1),
-  '退出 / 关闭菜单': () => { if (overlay.value) overlay.value = ''; else if (popup.value || menuOpen.value) closeTransient(); else if (fullscreen.value) fullscreen.value = false }
 }
 const speedSteps = ['0.25×','0.5×','0.75×','1.0×','1.25×','1.5×','1.75×','2.0×','3.0×','4.0×']
 function changeSpeed(direction) {
@@ -122,7 +121,9 @@ function onKey(e) {
   if (settingsOpen.value) return
   if (e.key === 'Escape') {
     e.preventDefault()
-    shortcutActions['退出 / 关闭菜单']()
+    if (overlay.value) overlay.value = ''
+    else if (popup.value || menuOpen.value) closeTransient()
+    else if (fullscreen.value) fullscreen.value = false
     return
   }
   if (popup.value || menuOpen.value) {
