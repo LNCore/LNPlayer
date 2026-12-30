@@ -99,7 +99,7 @@ test('icon imports used by audited Vue templates are not stale', () => {
 })
 
 
-test('the original icon family contains exactly 48 documented symbols', () => {
+test('the active icon family contains exactly 44 documented symbols', () => {
   assert.equal(icons.iconNames.length, 44)
   const catalog = readFileSync(resolve(here, '../../ICON_CATALOG.md'), 'utf8')
   for (const name of icons.iconNames) {
