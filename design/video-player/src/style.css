@@ -205,7 +205,7 @@ button:disabled {
   display:flex;
   min-height:0;
   flex:1;
-  background:var(--video)
+  background:var(--video);
   position: relative;
 }
 .stage {
